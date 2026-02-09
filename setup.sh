@@ -1,0 +1,98 @@
+#!/bin/bash
+
+SCRIPTDIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
+
+CMAKE_CONFIG=Debug
+BUILD=false
+RUN=false
+JOBS=1
+
+SHORT_OPTS=\
+c:\
+b\
+r\
+a\
+j:
+LONG_OPTS=\
+config:,\
+build,\
+run,\
+all,\
+jobs:
+
+main(){
+    parse "$@"
+    set_config
+    choices
+    build $CMAKE_CONFIG $SCRIPTDIR build
+    run
+    choices
+}
+
+parse(){
+    local TEMP=$(getopt \
+        -o "$SHORT_OPTS" \
+        --long "$LONG_OPTS" \
+        -n 'setup' -- "$@")
+
+    if [ $? != 0 ] ; then echo "Terminating..." >&2 ; exit 1 ; fi
+
+    # Note the quotes around '$TEMP': they are essential!
+    eval set -- "$TEMP"
+    echo "$@"
+
+    while true; do
+        case "$1" in
+            -c | --config ) CMAKE_CONFIG="$2"; shift 2 ;;
+            -b | --build )  BUILD=true; shift ;;
+            -r | --run )    RUN=true; shift ;;
+            -a | --all )    ENGINE=true; BUILD=true; RUN=true; shift ;;
+            -j | --jobs )   JOBS="$2"; shift 2 ;;
+            -- ) shift; break ;;
+            * ) break ;;
+        esac
+    done
+}
+
+choices(){
+    echo "================="
+    echo "OS:               $OSTYPE"
+    echo "CMAKE_CONFIG:     $CMAKE_CONFIG"
+    echo "BUILD:            $BUILD"
+    echo "RUN:              $RUN"
+    echo "JOBS:             $JOBS"
+    echo "================="
+}
+
+build(){
+    if [ "$BUILD" = "false" ]; then
+        return
+    fi
+    local CMAKE_CONFIG="$1"
+    local CMAKE_DIR="$2"
+    local BUILD_DIR="$3"
+    echo "Building $CMAKE_CONFIG at $CMAKE_DIR ..."
+
+    mkdir -p $CMAKE_DIR/$BUILD_DIR/$CMAKE_CONFIG
+    cd $CMAKE_DIR/$BUILD_DIR/$CMAKE_CONFIG
+    local COMMON_SETTINGS=(
+        -S ../.. 
+        -B . 
+        # --log-level=VERBOSE 
+        # --trace-expand 
+        -DCMAKE_BUILD_TYPE=$CMAKE_CONFIG
+    )
+    cmake "${COMMON_SETTINGS[@]}" || exit $?
+    cmake --build ./ --parallel ${JOBS}
+
+    echo "Finished building $CMAKE_CONFIG at $CMAKE_DIR"
+}
+
+run(){
+    if [ "$RUN" = "false" ]; then
+        return
+    fi
+    $SCRIPTDIR/build/$CMAKE_CONFIG/bin/gdgame.Linux.Debug.x86_64
+}
+
+main "$@"
