@@ -27,10 +27,18 @@ FetchContent_Declare(sdl
     # GIT_TAG        f1a7a64eb444f05b358afe7e766692c78926d1b6
     SOURCE_DIR     ${CMAKE_SOURCE_DIR}/../SDL
 )
-FetchContent_Declare(bgfx
-    GIT_REPOSITORY https://github.com/bkaradzic/bgfx.git
-    GIT_TAG        4cec34f4a1233ce23c7df5ebd84b55515cf9112a
+FetchContent_Declare(imgui
+    GIT_REPOSITORY https://github.com/ocornut/imgui.git
+    GIT_TAG        1bcc23ef123869240971427902b32109c8157e24
 )
+# FetchContent_Declare(bgfx
+#     GIT_REPOSITORY https://github.com/bkaradzic/bgfx.git
+#     GIT_TAG        4cec34f4a1233ce23c7df5ebd84b55515cf9112a
+# )
+# FetchContent_Declare(bx
+#     GIT_REPOSITORY https://github.com/bkaradzic/bx.git
+#     GIT_TAG        36ad6131f4d292f62db64236d1d7f9f70eb26b13
+# )
 FetchContent_Declare(flatbuffers
     GIT_REPOSITORY https://github.com/google/flatbuffers.git
     GIT_TAG        8914d06ab7123167424438cf293bb349833bcb7d
@@ -55,7 +63,9 @@ set(SDL_SHARED OFF CACHE BOOL "" FORCE)
 # Make dependencies avalable
 FetchContent_MakeAvailable(
     sdl
-    bgfx
+    imgui
+    # bgfx
+    # bx
     flatbuffers
     glaze
     mio
@@ -68,9 +78,21 @@ file(GLOB_RECURSE PROJECT_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_SOURCE_DIR}/src/*.cpp"
     "${CMAKE_SOURCE_DIR}/src/*.cppm"
     )
+set(DEP_IMGUI_SOURCES 
+    ${imgui_SOURCE_DIR}/imgui.cpp
+    ${imgui_SOURCE_DIR}/imgui_demo.cpp
+    ${imgui_SOURCE_DIR}/imgui_draw.cpp
+    ${imgui_SOURCE_DIR}/imgui_tables.cpp
+    ${imgui_SOURCE_DIR}/imgui_widgets.cpp
+    ${imgui_SOURCE_DIR}/backends/imgui_impl_sdl3.cpp
+    ${imgui_SOURCE_DIR}/backends/imgui_impl_sdlgpu3.cpp
+    )
 
 # dynamic library for game to use
-add_executable(${PROJECT_NAME} ${PROJECT_SOURCES})
+add_executable(${PROJECT_NAME} 
+    ${PROJECT_SOURCES}
+    ${DEP_IMGUI_SOURCES}
+    )
 
 # Run flatc before building
 # add_subdirectory(${CMAKE_SOURCE_DIR}/src/language)
@@ -126,6 +148,10 @@ target_include_directories(${PROJECT_NAME} PRIVATE
     ${CMAKE_SOURCE_DIR}/src/utils
 
     ${sdl_SOURCE_DIR}/include
+    ${imgui_SOURCE_DIR}
+    # ${bgfx_SOURCE_DIR}/include
+    # ${bgfx_SOURCE_DIR}/3rdparty/dear-imgui
+    # ${bx_SOURCE_DIR}/include
     ${glaze_SOURCE_DIR}/include
     ${flatbuffers_SOURCE_DIR}/include
     ${mio_SOURCE_DIR}/include

@@ -83,7 +83,7 @@ build(){
         -DCMAKE_BUILD_TYPE=$CMAKE_CONFIG
     )
     cmake "${COMMON_SETTINGS[@]}" || exit $?
-    cmake --build ./ --parallel ${JOBS}
+    cmake --build ./ --parallel ${JOBS} ||  exit $?
 
     echo "Finished building $CMAKE_CONFIG at $CMAKE_DIR"
 }
