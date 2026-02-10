@@ -3,16 +3,10 @@ cmake_minimum_required(VERSION 3.13)
 # Setup settings
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+set(CMAKE_CXX_SCAN_FOR_MODULES ON)
 set(CMAKE_SKIP_RPATH TRUE)  # Prevents CMake from setting any RPATH
 set(SHARED_LIB_GODOT "gdgame")
-set(CMAKE_C_COMPILER "clang")
-set(CMAKE_CXX_COMPILER "clang++")
-# set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -stdlib=libc++")
-# set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -stdlib=libc++")
-if(UNIX)
-    # set(CMAKE_C_COMPILER "gcc")
-    # set(CMAKE_CXX_COMPILER "g++")
-endif(UNIX)
 
 if(WIN32)
     #add_compile_options(-fsanitize=address)
@@ -73,9 +67,9 @@ FetchContent_MakeAvailable(
 )
 
 file(GLOB_RECURSE PROJECT_SOURCES CONFIGURE_DEPENDS 
-    "${CMAKE_SOURCE_DIR}/src/*.h"
-    "${CMAKE_SOURCE_DIR}/src/*.hpp"
     "${CMAKE_SOURCE_DIR}/src/*.cpp"
+    )
+file(GLOB_RECURSE PROJECT_MODULES CONFIGURE_DEPENDS 
     "${CMAKE_SOURCE_DIR}/src/*.cppm"
     )
 set(DEP_IMGUI_SOURCES 
@@ -88,10 +82,13 @@ set(DEP_IMGUI_SOURCES
     ${imgui_SOURCE_DIR}/backends/imgui_impl_sdlgpu3.cpp
     )
 
-# dynamic library for game to use
-add_executable(${PROJECT_NAME} 
+add_executable(${PROJECT_NAME}
     ${PROJECT_SOURCES}
     ${DEP_IMGUI_SOURCES}
+    )
+target_sources(${PROJECT_NAME} PRIVATE
+    FILE_SET modules TYPE CXX_MODULES
+        FILES ${PROJECT_MODULES}
     )
 
 # Run flatc before building

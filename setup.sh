@@ -76,11 +76,16 @@ build(){
     mkdir -p $CMAKE_DIR/$BUILD_DIR/$CMAKE_CONFIG
     cd $CMAKE_DIR/$BUILD_DIR/$CMAKE_CONFIG
     local COMMON_SETTINGS=(
-        -S ../.. 
-        -B . 
-        # --log-level=VERBOSE 
-        # --trace-expand 
+        -S ../..
+        -B .
         -DCMAKE_BUILD_TYPE=$CMAKE_CONFIG
+        -DCMAKE_C_COMPILER=clang 
+        -DCMAKE_CXX_COMPILER=clang++
+        -DCMAKE_CXX_FLAGS="-stdlib=libc++"
+        -DCMAKE_EXE_LINKER_FLAGS="-stdlib=libc++"
+        -G Ninja
+        # --log-level=VERBOSE
+        # --trace-expand
     )
     cmake "${COMMON_SETTINGS[@]}" || exit $?
     cmake --build ./ --parallel ${JOBS} ||  exit $?
