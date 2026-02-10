@@ -27,6 +27,10 @@ FetchContent_Declare(sdl
     # GIT_TAG        f1a7a64eb444f05b358afe7e766692c78926d1b6
     SOURCE_DIR     ${CMAKE_SOURCE_DIR}/../SDL
 )
+FetchContent_Declare(bgfx
+    GIT_REPOSITORY https://github.com/bkaradzic/bgfx.git
+    GIT_TAG        4cec34f4a1233ce23c7df5ebd84b55515cf9112a
+)
 FetchContent_Declare(flatbuffers
     GIT_REPOSITORY https://github.com/google/flatbuffers.git
     GIT_TAG        8914d06ab7123167424438cf293bb349833bcb7d
@@ -51,6 +55,7 @@ set(SDL_SHARED OFF CACHE BOOL "" FORCE)
 # Make dependencies avalable
 FetchContent_MakeAvailable(
     sdl
+    bgfx
     flatbuffers
     glaze
     mio
