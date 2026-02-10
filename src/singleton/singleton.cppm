@@ -1,6 +1,8 @@
-export module singleton;
+module;
 
 #include <cassert>
+
+export module singleton;
 
 export template<typename T>
 class Singleton {
