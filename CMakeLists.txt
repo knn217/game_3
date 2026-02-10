@@ -23,8 +23,9 @@ project(${SHARED_LIB_GODOT})
 # Add dependencies
 include(FetchContent)
 FetchContent_Declare(sdl
-    GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
-    GIT_TAG        f1a7a64eb444f05b358afe7e766692c78926d1b6
+    # GIT_REPOSITORY https://github.com/knn217/SDL.git
+    # GIT_TAG        f1a7a64eb444f05b358afe7e766692c78926d1b6
+    SOURCE_DIR     ${CMAKE_SOURCE_DIR}/../SDL
 )
 FetchContent_Declare(flatbuffers
     GIT_REPOSITORY https://github.com/google/flatbuffers.git
