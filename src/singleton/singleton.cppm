@@ -1,6 +1,6 @@
 module;
 
-#include <cassert>
+#import <cassert>
 
 export module singleton;
 
