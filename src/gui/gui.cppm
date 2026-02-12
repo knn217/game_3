@@ -36,5 +36,5 @@ protected:
     void _load_menu();
     void _menu_main();
 private:
-    std::uint8_t _menu_id;
+    std::uint8_t _menu_id = e_main;
 };
