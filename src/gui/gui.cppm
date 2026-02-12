@@ -30,7 +30,11 @@ public:
     void _init(SDL_Window* _window, SDL_GPUDevice* _gpu_device);
     void _deinit();
     void _event(SDL_Event const &_event);
-    void _demo(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture* _swapchain_texture);
+    void _construct_frame(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture* _swapchain_texture);
 protected:
     void _switch_menu(Event::Button const &_menu);
+    void _load_menu();
+    void _menu_main();
+private:
+    std::uint8_t _menu_id;
 };

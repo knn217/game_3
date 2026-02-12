@@ -2,10 +2,11 @@ module;
 // Dependencies
 #include <SDL3/SDL.h>
 
-module app;
+// C++ standard
+#include <stdio.h>
+#include <stdlib.h>
 
-#import <stdio.h>
-#import <stdlib.h>
+module app;
 
 App::App(){}
 App::~App(){}
@@ -83,7 +84,7 @@ void App::_loop(){
         SDL_GPUTexture* swapchain_texture;
         SDL_WaitAndAcquireGPUSwapchainTexture(command_buffer, this->_window, &swapchain_texture, nullptr, nullptr); // Acquire a swapchain texture
 
-        this->_gui._demo(command_buffer, swapchain_texture);
+        this->_gui._construct_frame(command_buffer, swapchain_texture);
     }
 }
 
