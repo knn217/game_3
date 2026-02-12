@@ -5,7 +5,7 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_CXX_SCAN_FOR_MODULES ON)
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fmodules")
+# set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fmodules")
 set(CMAKE_SKIP_RPATH TRUE)  # Prevents CMake from setting any RPATH
 set(SHARED_LIB_GODOT "gdgame")
 
@@ -50,6 +50,10 @@ FetchContent_Declare(thread-pool
     GIT_REPOSITORY https://github.com/bshoshany/thread-pool.git
     GIT_TAG        bd4533f1f70c2b975cbd5769a60d8eaaea1d2233
 )
+FetchContent_Declare(entt
+    GIT_REPOSITORY https://github.com/skypjack/entt.git
+    GIT_TAG        e08302e169690a40500fe6547209fa82f17f913e
+)
 
 # Set custom args for dependencies
 set(SDL_STATIC ON CACHE BOOL "" FORCE)
@@ -65,6 +69,7 @@ FetchContent_MakeAvailable(
     glaze
     mio
     thread-pool
+    entt
 )
 
 file(GLOB_RECURSE PROJECT_SOURCES CONFIGURE_DEPENDS 
@@ -153,6 +158,7 @@ target_include_directories(${PROJECT_NAME} PRIVATE
     ${glaze_SOURCE_DIR}/include
     ${flatbuffers_SOURCE_DIR}/include
     ${mio_SOURCE_DIR}/include
+    ${entt_SOURCE_DIR}/src
 )
 
 # link libs
