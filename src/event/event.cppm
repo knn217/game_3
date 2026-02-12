@@ -1,2 +1,2 @@
 export module event;
-export import :gui;
+export import event.gui;

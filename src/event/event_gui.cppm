@@ -1,2 +1,23 @@
-export module event:gui;
+module;
 
+#import <cstdint>
+#import <string>
+
+export module event.gui;
+
+struct Widget{
+    std::uint32_t _id;
+};
+
+export namespace Event{
+    struct Button : public Widget{};
+    struct Slider : public Widget{
+        float _value;
+    };
+    struct CheckBox : public Widget{
+        bool _checked;
+    };
+    struct TextInput : public Widget{
+        std::string _text;
+    };
+}

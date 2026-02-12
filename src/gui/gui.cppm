@@ -1,11 +1,13 @@
 module;
 #include <SDL3/SDL.h>
 
+#include <cstdint>
+
 export module gui;
 
-#import <cstdint>
+import event.gui;
 
-export enum GuiId : std::uint8_t {
+export enum MenuId : std::uint8_t {
     e_main,
 /*  |--*/e_start,
 /*       |---*/e_in_game,
@@ -27,4 +29,6 @@ public:
     void _deinit();
     void _event(SDL_Event const &_event);
     void _demo(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture* _swapchain_texture);
+protected:
+    void _switch_menu(Event::Button const &_menu);
 };

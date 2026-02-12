@@ -4,7 +4,13 @@ module;
 #include <backends/imgui_impl_sdl3.h>
 #include <backends/imgui_impl_sdlgpu3.h>
 
+#include <stdio.h>
+#include <functional>
+
 module gui;
+
+import event.manager;
+import event.gui;
 
 Gui::Gui(){}
 Gui::~Gui(){}
@@ -55,10 +61,18 @@ void Gui::_init(SDL_Window* _window, SDL_GPUDevice* _gpu_device)
     //io.Fonts->AddFontFromFileTTF("../../misc/fonts/Cousine-Regular.ttf");
     //ImFont* font = io.Fonts->AddFontFromFileTTF("c:\\Windows\\Fonts\\ArialUni.ttf");
     //IM_ASSERT(font != nullptr);
+
+    // Subscribe to receive events
+    EventManager::_get_singleton().sink<Event::Button>().connect<&Gui::_switch_menu>(*this);
+    printf("connected\n");
+
 }
 
 void Gui::_deinit()
 {
+    // Unsubscribe from event manager
+    EventManager::_get_singleton().sink<Event::Button>().disconnect<&Gui::_switch_menu>(*this);
+
     ImGui_ImplSDL3_Shutdown();
     ImGui_ImplSDLGPU3_Shutdown();
     ImGui::DestroyContext();
@@ -67,6 +81,11 @@ void Gui::_deinit()
 void Gui::_event(SDL_Event const &_event)
 {
     ImGui_ImplSDL3_ProcessEvent(&_event);
+}
+
+void Gui::_switch_menu(Event::Button const &_menu)
+{
+    printf("Switching menu\n");
 }
 
 void Gui::_demo(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture* _swapchain_texture)
@@ -94,7 +113,11 @@ void Gui::_demo(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture* _swapchai
         ImGui::SliderFloat("float", &f, 0.0f, 1.0f);            // Edit 1 float using a slider from 0.0f to 1.0f
         ImGui::ColorEdit3("clear color", (float*)&clear_color); // Edit 3 floats representing a color
         if (ImGui::Button("Button"))                            // Buttons return true when clicked (most widgets return true when edited/activated)
+        {
+            // trigger() for immediate handling, no need to wait for update()
+            EventManager::_get_singleton().trigger(Event::Button{3});
             counter++;
+        }
         ImGui::SameLine();
         ImGui::Text("counter = %d", counter);
         ImGuiIO& io = ImGui::GetIO(); (void)io;
