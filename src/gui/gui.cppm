@@ -1,6 +1,8 @@
 module;
+// Dependencies
 #include <SDL3/SDL.h>
 
+// C++ standard
 #include <cstdint>
 
 export module gui;

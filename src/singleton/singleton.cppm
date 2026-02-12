@@ -1,6 +1,7 @@
 module;
 
-#import <cassert>
+// C++ standard
+#include <cassert>
 
 export module singleton;
 

@@ -1,7 +1,8 @@
 module;
 
-#import <cstdint>
-#import <string>
+// C++ standard
+#include <cstdint>
+#include <string>
 
 export module event.gui;
 

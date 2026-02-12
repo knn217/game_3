@@ -1,9 +1,10 @@
 module;
-
+// Dependencies
 #include <imgui.h>
 #include <backends/imgui_impl_sdl3.h>
 #include <backends/imgui_impl_sdlgpu3.h>
 
+// C++ standard
 #include <stdio.h>
 #include <functional>
 

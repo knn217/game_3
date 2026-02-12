@@ -1,5 +1,5 @@
 module;
-
+// Dependencies
 #include <SDL3/SDL.h>
 
 module app;
