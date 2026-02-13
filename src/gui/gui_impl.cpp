@@ -15,12 +15,20 @@ import event.manager;
 import event.gui;
 import language;
 
+#define LANG_PATH           "./resources/language/"
+#define LANG_MMAP           "./resources/language/memmap/"
+#define LANG_DEFAULT        LANG_PATH "EN_default.json"
+#define LANG_DEFAULT_MMAP   LANG_MMAP "EN_default"
+
+#define FONT_PATH           "./resources/font/"
+#define FONT_DEFAULT        FONT_PATH "NotoSans-Regular.ttf"
+
 Gui::Gui(){}
 Gui::~Gui(){}
 
 void Gui::_init(SDL_Window* _window, SDL_GPUDevice* _gpu_device)
 {
-    LanguageManager::_get_singleton()._lang_try_load("./resources/language/EN_default.json", "./resources/language/memmap/EN_default");
+    LanguageManager::_get_singleton()._lang_try_load(LANG_DEFAULT, LANG_DEFAULT_MMAP);
 
     // Setup Dear ImGui context
     IMGUI_CHECKVERSION();
@@ -50,7 +58,7 @@ void Gui::_init(SDL_Window* _window, SDL_GPUDevice* _gpu_device)
     ImGui_ImplSDLGPU3_Init(&init_info);
 
     // Load Fonts
-    ImFont* font = io.Fonts->AddFontFromFileTTF("./resources/font/NotoSans-Regular.ttf");
+    ImFont* font = io.Fonts->AddFontFromFileTTF(FONT_DEFAULT);
     IM_ASSERT(font != nullptr);
 
     // Subscribe to receive events
@@ -160,7 +168,7 @@ void Gui::_load_menu()
     // Always center this window when appearing
     static ImVec2 full_size = ImGui::GetMainViewport()->Size;
     ImVec2 new_size = ImGui::GetMainViewport()->Size;
-    if (new_size.x != full_size.x){
+    if (new_size.x != full_size.x) {
         float scale = new_size.x / full_size.x; // or any reference resolution
         ImGui::GetIO().FontGlobalScale *= scale;
         ImGui::GetStyle().ScaleAllSizes(scale);
