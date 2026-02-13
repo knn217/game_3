@@ -4,6 +4,7 @@ module;
 
 // C++ standard
 #include <cstdint>
+#include <vector>
 
 export module gui;
 
@@ -23,6 +24,8 @@ export enum MenuId : std::uint8_t {
     //common gui-----------
 };
 
+using MenuButtons = std::vector<std::uint8_t>;
+
 export class Gui{
 public:
     Gui();
@@ -35,6 +38,7 @@ protected:
     void _switch_menu(Event::Button const &_menu);
     void _load_menu();
     void _find_menu();
+    void _menu_template(MenuButtons const &_menu_buttons);
     void _menu_main();
 private:
     std::uint8_t _menu_id = e_main;

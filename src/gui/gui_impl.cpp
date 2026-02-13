@@ -1,5 +1,7 @@
 module;
 // Dependencies
+#define IMGUI_DEFINE_MATH_OPERATORS
+#include <imgui_internal.h>
 #include <imgui.h>
 #include <backends/imgui_impl_sdl3.h>
 #include <backends/imgui_impl_sdlgpu3.h>
@@ -7,7 +9,6 @@ module;
 // C++ standard
 #include <stdio.h>
 #include <functional>
-#include <vector>
 
 module gui;
 
@@ -186,16 +187,35 @@ void Gui::_load_menu()
     ImGui::End();
 }
 
+void Gui::_menu_template(MenuButtons const &_menu_buttons)
+{
+    static ImVec2 button_size{0, 0};
+    ImVec2 offset = (ImGui::GetContentRegionAvail() - button_size) * 0.5f;
+    offset.y = (ImGui::GetContentRegionAvail().y - button_size.y * _menu_buttons.size()) * 0.5f;
+    ImGui::SetCursorPos(ImGui::GetCursorPos() + offset);
+    if (ImGui::BeginTable("CenteredTable", 1, ImGuiTableFlags_SizingFixedFit, button_size)) 
+    {
+        ImGui::TableNextRow();
+        ImGui::TableNextColumn();
+        for (auto const &_button : _menu_buttons) {
+            const char* button_text = LanguageManager::_get_singleton()._get_entry(_button).data();
+            button_size.x = std::max(button_size.x, ImGui::CalcTextSize(button_text).x + ImGui::GetStyle().FramePadding.x * 2.0f);
+            button_size.y = std::max(button_size.y, ImGui::CalcTextSize(button_text).y + ImGui::GetStyle().FramePadding.y * 2.0f);
+            if (ImGui::Button(button_text, button_size)) {
+                EventManager::_get_singleton().trigger(Event::Button{_button});
+            }
+        }
+        ImGui::EndTable();
+    }
+}
+
 void Gui::_menu_main()
 {
-    std::vector<std::uint8_t> buttons{
+    MenuButtons buttons{
         e_ntry__gui_start,
         e_ntry__gui_online,
         e_ntry__gui_settings,
         e_ntry__gui_exit,
     };
-    for (auto const &_button : buttons) {
-        std::string_view button_text = LanguageManager::_get_singleton()._get_entry(_button);
-        if (ImGui::Button((const char*)button_text.data())) { EventManager::_get_singleton().trigger(Event::Button{_button}); }
-    }
+    this->_menu_template(buttons);
 }
