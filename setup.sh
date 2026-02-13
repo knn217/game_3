@@ -20,6 +20,8 @@ run,\
 all,\
 jobs:
 
+URL_NOTO_REGULAR="https://github.com/notofonts/noto-fonts/raw/main/hinted/ttf/NotoSans/NotoSans-Regular.ttf"
+
 main(){
     parse "$@"
     set_config
@@ -96,7 +98,10 @@ build(){
 
 copy_resources(){
     mkdir -p $SCRIPTDIR/build/$CMAKE_CONFIG/bin/
+    mkdir -p $SCRIPTDIR/build/$CMAKE_CONFIG/bin/resources/font
     (cp -rf $SCRIPTDIR/resources $SCRIPTDIR/build/$CMAKE_CONFIG/bin/) || exit $?
+    (curl -L $URL_NOTO_REGULAR -o $SCRIPTDIR/build/$CMAKE_CONFIG/bin/resources/font/NotoSans-Regular.ttf) || exit $?
+
 }
 
 run(){

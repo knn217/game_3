@@ -50,22 +50,8 @@ void Gui::_init(SDL_Window* _window, SDL_GPUDevice* _gpu_device)
     ImGui_ImplSDLGPU3_Init(&init_info);
 
     // Load Fonts
-    // - If fonts are not explicitly loaded, Dear ImGui will call AddFontDefault() to select an embedded font: either AddFontDefaultVector() or AddFontDefaultBitmap().
-    //   This selection is based on (style.FontSizeBase * style.FontScaleMain * style.FontScaleDpi) reaching a small threshold.
-    // - You can load multiple fonts and use ImGui::PushFont()/PopFont() to select them.
-    // - If a file cannot be loaded, AddFont functions will return a nullptr. Please handle those errors in your code (e.g. use an assertion, display an error and quit).
-    // - Read 'docs/FONTS.md' for more instructions and details.
-    // - Use '#define IMGUI_ENABLE_FREETYPE' in your imconfig file to use FreeType for higher quality font rendering.
-    // - Remember that in C/C++ if you want to include a backslash \ in a string literal you need to write a double backslash \\ !
-    //style.FontSizeBase = 20.0f;
-    //io.Fonts->AddFontDefaultVector();
-    //io.Fonts->AddFontDefaultBitmap();
-    //io.Fonts->AddFontFromFileTTF("c:\\Windows\\Fonts\\segoeui.ttf");
-    //io.Fonts->AddFontFromFileTTF("../../misc/fonts/DroidSans.ttf");
-    //io.Fonts->AddFontFromFileTTF("../../misc/fonts/Roboto-Medium.ttf");
-    //io.Fonts->AddFontFromFileTTF("../../misc/fonts/Cousine-Regular.ttf");
-    //ImFont* font = io.Fonts->AddFontFromFileTTF("c:\\Windows\\Fonts\\ArialUni.ttf");
-    //IM_ASSERT(font != nullptr);
+    ImFont* font = io.Fonts->AddFontFromFileTTF("./resources/font/NotoSans-Regular.ttf");
+    IM_ASSERT(font != nullptr);
 
     // Subscribe to receive events
     EventManager::_get_singleton().sink<Event::Button>().connect<&Gui::_switch_menu>(*this);
@@ -191,6 +177,6 @@ void Gui::_menu_main()
     };
     for (auto const &_button : buttons) {
         std::string_view button_text = LanguageManager::_get_singleton()._get_entry(_button);
-        if (ImGui::Button(button_text.data())) { EventManager::_get_singleton().trigger(Event::Button{_button}); }
+        if (ImGui::Button((const char*)button_text.data())) { EventManager::_get_singleton().trigger(Event::Button{_button}); }
     }
 }

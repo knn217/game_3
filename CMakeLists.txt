@@ -96,6 +96,9 @@ target_sources(${PROJECT_NAME} PRIVATE
     FILE_SET modules TYPE CXX_MODULES
         FILES ${PROJECT_MODULES}
     )
+target_compile_definitions(${PROJECT_NAME} PRIVATE
+    IMGUI_DISABLE_DEFAULT_FONT
+    )
 
 # Run flatc before building
 # add_subdirectory(${CMAKE_SOURCE_DIR}/src/language)
