@@ -1,4 +1,7 @@
 build/
+src/language/generated/
+resources/input
+resources/language/memmap/
 
 # Prerequisites
 *.d

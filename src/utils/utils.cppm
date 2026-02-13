@@ -5,6 +5,8 @@ module;
 
 export module utils;
 
-namespace Utils{
-    export std::filesystem::path get_exe_dir();
+export namespace Utils{
+    void debug_printf(const char* fmt, ...);
+    std::filesystem::path get_exe_dir();
+    bool create_parent_path(std::filesystem::path const &file_path);
 }

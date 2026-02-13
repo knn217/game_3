@@ -1,0 +1,4 @@
+table LanguagePack {
+    entry:[string];
+}
+root_type LanguagePack;

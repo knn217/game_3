@@ -16,6 +16,20 @@ module;
 module utils;
 
 namespace Utils{
+    void debug_printf(const char* fmt, ...)
+    {
+#ifndef NDEBUG
+        std::printf("[DEBUG] ");
+        va_list args;
+        va_start(args, fmt);
+        std::vprintf(fmt, args);
+        va_end(args);
+        std::printf("\n");
+#else
+        (void)fmt; // avoid unused warning
+#endif
+    }
+
     std::filesystem::path get_exe_dir()
     {
 #if defined(_WIN32)
@@ -35,5 +49,17 @@ namespace Utils{
 #else
 #error Unsupported platform
 #endif
+    }
+
+    bool create_parent_path(std::filesystem::path const &file_path)
+    {
+        if (!file_path.has_parent_path()) { return true; }
+        std::error_code ec;
+        std::filesystem::create_directories(file_path.parent_path(), ec);
+        if (ec){
+            Utils::debug_printf("Failed to create directory(%s) with error code(%s)\n", file_path.string().c_str(), ec.message().c_str());
+            return false;
+        }
+        return true;
     }
 }

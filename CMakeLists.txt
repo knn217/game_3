@@ -65,7 +65,7 @@ FetchContent_MakeAvailable(
     imgui
     # bgfx
     # bx
-    # flatbuffers
+    flatbuffers
     glaze
     mio
     thread-pool

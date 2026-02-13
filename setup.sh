@@ -25,6 +25,7 @@ main(){
     set_config
     choices
     build $CMAKE_CONFIG $SCRIPTDIR build
+    copy_resources
     run
     choices
 }
@@ -91,6 +92,11 @@ build(){
     cmake --build ./ --parallel ${JOBS} || exit $?
 
     echo "Finished building $CMAKE_CONFIG at $CMAKE_DIR"
+}
+
+copy_resources(){
+    mkdir -p $SCRIPTDIR/build/$CMAKE_CONFIG/bin/
+    (cp -rf $SCRIPTDIR/resources $SCRIPTDIR/build/$CMAKE_CONFIG/bin/) || exit $?
 }
 
 run(){

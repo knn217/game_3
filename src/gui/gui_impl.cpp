@@ -7,17 +7,21 @@ module;
 // C++ standard
 #include <stdio.h>
 #include <functional>
+#include <vector>
 
 module gui;
 
 import event.manager;
 import event.gui;
+import language;
 
 Gui::Gui(){}
 Gui::~Gui(){}
 
 void Gui::_init(SDL_Window* _window, SDL_GPUDevice* _gpu_device)
 {
+    LanguageManager::_get_singleton()._lang_try_load("./resources/language/EN_default.json", "./resources/language/memmap/EN_default");
+
     // Setup Dear ImGui context
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
@@ -179,8 +183,14 @@ void Gui::_load_menu()
 
 void Gui::_menu_main()
 {
-    if (ImGui::Button("START")) { EventManager::_get_singleton().trigger(Event::Button{e_start}); }
-    if (ImGui::Button("ONLINE")) { EventManager::_get_singleton().trigger(Event::Button{e_online}); }
-    if (ImGui::Button("SETTINGS")) { EventManager::_get_singleton().trigger(Event::Button{e_settings}); }
-    if (ImGui::Button("EXIT")) { EventManager::_get_singleton().trigger(Event::Button{e_exit}); }
+    std::vector<std::uint8_t> buttons{
+        e_ntry__gui_start,
+        e_ntry__gui_online,
+        e_ntry__gui_settings,
+        e_ntry__gui_exit,
+    };
+    for (auto const &_button : buttons) {
+        std::string_view button_text = LanguageManager::_get_singleton()._get_entry(_button);
+        if (ImGui::Button(button_text.data())) { EventManager::_get_singleton().trigger(Event::Button{_button}); }
+    }
 }
