@@ -34,6 +34,7 @@ public:
 protected:
     void _switch_menu(Event::Button const &_menu);
     void _load_menu();
+    void _find_menu();
     void _menu_main();
 private:
     std::uint8_t _menu_id = e_main;

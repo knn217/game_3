@@ -127,9 +127,8 @@ void Gui::_construct_frame(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture
 
 }
 
-void Gui::_load_menu()
+void Gui::_find_menu()
 {
-    // this->_unload_menu();
     switch(this->_menu_id)
     {
     case e_main:
@@ -158,39 +157,30 @@ void Gui::_load_menu()
     }
 }
 
+void Gui::_load_menu()
+{
+    ImGuiWindowFlags window_flags = 0;
+    window_flags |= ImGuiWindowFlags_NoBackground;
+    window_flags |= ImGuiWindowFlags_NoTitleBar;
+    window_flags |= ImGuiWindowFlags_NoScrollbar;
+    window_flags |= ImGuiWindowFlags_HorizontalScrollbar;
+    window_flags |= ImGuiWindowFlags_NoMove;
+    window_flags |= ImGuiWindowFlags_NoResize;
+
+    // Always center this window when appearing
+    ImVec2 full_size = ImGui::GetMainViewport()->Size;
+    ImGui::SetNextWindowSize(full_size, ImGuiCond_Always);
+    // etc.
+    bool open_ptr = true;
+    ImGui::Begin("menu_window", &open_ptr, window_flags);
+    this->_find_menu();
+    ImGui::End();
+}
+
 void Gui::_menu_main()
 {
-    bool show_another_window = false;
-    ImVec4 clear_color = ImVec4(0.45f, 0.55f, 0.60f, 1.00f);
-
-    // 2. Show a simple window that we create ourselves. We use a Begin/End pair to create a named window.
-    {
-        static float f = 0.0f;
-        static int counter = 0;
-        ImGui::Begin("Hello, world!");                          // Create a window called "Hello, world!" and append into it.
-        ImGui::Text("This is some useful text.");               // Display some text (you can use a format strings too)
-        ImGui::Checkbox("Another Window", &show_another_window);
-        ImGui::SliderFloat("float", &f, 0.0f, 1.0f);            // Edit 1 float using a slider from 0.0f to 1.0f
-        ImGui::ColorEdit3("clear color", (float*)&clear_color); // Edit 3 floats representing a color
-        if (ImGui::Button("Button"))                            // Buttons return true when clicked (most widgets return true when edited/activated)
-        {
-            // trigger() for immediate handling, no need to wait for update()
-            EventManager::_get_singleton().trigger(Event::Button{3});
-            counter++;
-        }
-        ImGui::SameLine();
-        ImGui::Text("counter = %d", counter);
-        ImGuiIO& io = ImGui::GetIO(); (void)io;
-        ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / io.Framerate, io.Framerate);
-        ImGui::End();
-    }
-    // 3. Show another simple window.
-    if (show_another_window)
-    {
-        ImGui::Begin("Another Window", &show_another_window);   // Pass a pointer to our bool variable (the window will have a closing button that will clear the bool when clicked)
-        ImGui::Text("Hello from another window!");
-        if (ImGui::Button("Close Me"))
-            show_another_window = false;
-        ImGui::End();
-    }
+    if (ImGui::Button("START")) { EventManager::_get_singleton().trigger(Event::Button{e_start}); }
+    if (ImGui::Button("ONLINE")) { EventManager::_get_singleton().trigger(Event::Button{e_online}); }
+    if (ImGui::Button("SETTINGS")) { EventManager::_get_singleton().trigger(Event::Button{e_settings}); }
+    if (ImGui::Button("EXIT")) { EventManager::_get_singleton().trigger(Event::Button{e_exit}); }
 }
