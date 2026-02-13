@@ -86,9 +86,37 @@ void Gui::_event(SDL_Event const &_event)
 
 void Gui::_switch_menu(Event::Button const &_menu)
 {
-    const char* next_menu = LanguageManager::_get_singleton()._get_entry(_menu._id).data();
-    Utils::debug_printf("Switching menu to (%s)\n", next_menu);
-    this->_menu_id = _menu._id;
+    if (e_ntry__gui_back == _menu._id){ this->_history.pop_back(); }
+    else{ this->_history.push_back(_menu._id); }
+    const char* next_menu = LanguageManager::_get_singleton()._get_entry(this->_history.back()).data();
+    Utils::debug_printf("Switching menu to (%s)", next_menu);
+}
+
+void Gui::_find_menu()
+{
+    switch(this->_history.back())
+    {
+    case e_ntry__gui_start:
+        this->_menu_start();
+        break;
+    case e_ntry__gui_settings:
+        this->_menu_settings();
+        break;
+    case e_ntry__gui_language:
+        // this->_load_language();
+        break;
+    case e_ntry__gui_inputs:
+        // this->_load_inputs();
+        break;
+    case e_ntry__gui_back:
+        break; // Back is handled at _go_to already
+    case e_ntry__gui_exit:
+        // this->get_tree()->quit(); // Close the app
+        break;
+    default:
+        // this->_create_back_button();
+        break;
+    }
 }
 
 void Gui::_construct_frame(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture* _swapchain_texture)
@@ -127,33 +155,6 @@ void Gui::_construct_frame(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture
     // Submit the command buffer
     SDL_SubmitGPUCommandBuffer(_command_buffer);
 
-}
-
-void Gui::_find_menu()
-{
-    switch(this->_menu_id)
-    {
-    case e_ntry__gui_start:
-        this->_menu_start();
-        break;
-    case e_ntry__gui_settings:
-        this->_menu_settings();
-        break;
-    case e_ntry__gui_language:
-        // this->_load_language();
-        break;
-    case e_ntry__gui_inputs:
-        // this->_load_inputs();
-        break;
-    case e_ntry__gui_back:
-        break; // Back is handled at _go_to already
-    case e_ntry__gui_exit:
-        // this->get_tree()->quit(); // Close the app
-        break;
-    default:
-        // this->_create_back_button();
-        break;
-    }
 }
 
 void Gui::_load_menu()

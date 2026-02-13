@@ -29,5 +29,5 @@ protected:
     void _menu_start();
     void _menu_settings();
 private:
-    std::uint8_t _menu_id = e_ntry__gui_start;
+    std::vector<std::uint8_t> _history{e_ntry__gui_start};
 };
