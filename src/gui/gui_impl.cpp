@@ -84,7 +84,7 @@ void Gui::_event(SDL_Event const &_event)
 
 void Gui::_switch_menu(Event::Button const &_menu)
 {
-    printf("Switching menu\n");
+    printf("Switching menu to (%d)\n", _menu._id);
 }
 
 void Gui::_construct_frame(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture* _swapchain_texture)
@@ -157,6 +157,7 @@ void Gui::_find_menu()
 
 void Gui::_load_menu()
 {
+    // Default transparent GUI window flags
     ImGuiWindowFlags window_flags = 0;
     window_flags |= ImGuiWindowFlags_NoBackground;
     window_flags |= ImGuiWindowFlags_NoTitleBar;
@@ -166,15 +167,18 @@ void Gui::_load_menu()
     window_flags |= ImGuiWindowFlags_NoResize;
 
     // Always center this window when appearing
-    static ImVec2 full_size = ImGui::GetMainViewport()->Size;
-    ImVec2 new_size = ImGui::GetMainViewport()->Size;
-    if (new_size.x != full_size.x) {
-        float scale = new_size.x / full_size.x; // or any reference resolution
+    ImGuiViewport* view_port = ImGui::GetMainViewport();
+    static ImVec2 old_size = view_port->Size;
+    ImVec2 new_size = view_port->Size;
+    // Perform scaling when size change
+    if (new_size.x != old_size.x) {
+        float scale = new_size.x / old_size.x;
         ImGui::GetIO().FontGlobalScale *= scale;
         ImGui::GetStyle().ScaleAllSizes(scale);
-        full_size = new_size;
+        old_size = new_size;
     }
-    ImGui::SetNextWindowSize(full_size, ImGuiCond_Always);
+    ImGui::SetNextWindowPos(view_port->Pos, ImGuiCond_Always);
+    ImGui::SetNextWindowSize(view_port->Size, ImGuiCond_Always);
     // etc.
     bool open_ptr = true;
     ImGui::Begin("menu_window", &open_ptr, window_flags);
