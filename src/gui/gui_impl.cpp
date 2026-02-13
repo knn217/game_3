@@ -158,7 +158,14 @@ void Gui::_load_menu()
     window_flags |= ImGuiWindowFlags_NoResize;
 
     // Always center this window when appearing
-    ImVec2 full_size = ImGui::GetMainViewport()->Size;
+    static ImVec2 full_size = ImGui::GetMainViewport()->Size;
+    ImVec2 new_size = ImGui::GetMainViewport()->Size;
+    if (new_size.x != full_size.x){
+        float scale = new_size.x / full_size.x; // or any reference resolution
+        ImGui::GetIO().FontGlobalScale *= scale;
+        ImGui::GetStyle().ScaleAllSizes(scale);
+        full_size = new_size;
+    }
     ImGui::SetNextWindowSize(full_size, ImGuiCond_Always);
     // etc.
     bool open_ptr = true;
