@@ -107,7 +107,7 @@ void Gui::_construct_frame(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture
         ImGui_ImplSDLGPU3_PrepareDrawData(draw_data, _command_buffer);
         // Setup and start a render pass
         SDL_GPUColorTargetInfo target_info = {};
-        ImVec4 clear_color = ImVec4(0.45f, 0.55f, 0.60f, 1.00f);
+        ImVec4 clear_color = ImVec4(0.0f, 0.0f, 0.0f, 1.00f);
         target_info.texture = _swapchain_texture;
         target_info.clear_color = SDL_FColor { clear_color.x, clear_color.y, clear_color.z, clear_color.w };
         target_info.load_op = SDL_GPU_LOADOP_CLEAR;
