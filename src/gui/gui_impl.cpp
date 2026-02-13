@@ -15,6 +15,7 @@ module gui;
 import event.manager;
 import event.gui;
 import language;
+import utils;
 
 #define LANG_PATH           "./resources/language/"
 #define LANG_MMAP           "./resources/language/memmap/"
@@ -85,7 +86,9 @@ void Gui::_event(SDL_Event const &_event)
 
 void Gui::_switch_menu(Event::Button const &_menu)
 {
-    printf("Switching menu to (%d)\n", _menu._id);
+    const char* next_menu = LanguageManager::_get_singleton()._get_entry(_menu._id).data();
+    Utils::debug_printf("Switching menu to (%s)\n", next_menu);
+    this->_menu_id = _menu._id;
 }
 
 void Gui::_construct_frame(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture* _swapchain_texture)
@@ -130,24 +133,21 @@ void Gui::_find_menu()
 {
     switch(this->_menu_id)
     {
-    case e_main:
-        this->_menu_main();
+    case e_ntry__gui_start:
+        this->_menu_start();
         break;
-    case e_start:
-        // this->_load_start();
+    case e_ntry__gui_settings:
+        this->_menu_settings();
         break;
-    case e_settings:
-        // this->_load_settings();
-        break;
-    case e_language:
+    case e_ntry__gui_language:
         // this->_load_language();
         break;
-    case e_inputs:
+    case e_ntry__gui_inputs:
         // this->_load_inputs();
         break;
-    case e_back:
+    case e_ntry__gui_back:
         break; // Back is handled at _go_to already
-    case e_exit:
+    case e_ntry__gui_exit:
         // this->get_tree()->quit(); // Close the app
         break;
     default:
@@ -207,15 +207,4 @@ void Gui::_menu_template(MenuButtons const &_menu_buttons)
         }
         ImGui::EndTable();
     }
-}
-
-void Gui::_menu_main()
-{
-    MenuButtons buttons{
-        e_ntry__gui_start,
-        e_ntry__gui_online,
-        e_ntry__gui_settings,
-        e_ntry__gui_exit,
-    };
-    this->_menu_template(buttons);
 }

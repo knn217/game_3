@@ -9,20 +9,7 @@ module;
 export module gui;
 
 import event.gui;
-
-export enum MenuId : std::uint8_t {
-    e_main,
-/*  |--*/e_start,
-/*       |---*/e_in_game,
-/*  |--*/e_online,
-/*  |--*/e_settings,
-/*       |---*/e_language,
-/*       |---*/e_inputs,
-/*       |---*/e_audio,
-/*  |--*/e_exit,
-    e_back,
-    //common gui-----------
-};
+import language;
 
 using MenuButtons = std::vector<std::uint8_t>;
 
@@ -39,7 +26,8 @@ protected:
     void _load_menu();
     void _find_menu();
     void _menu_template(MenuButtons const &_menu_buttons);
-    void _menu_main();
+    void _menu_start();
+    void _menu_settings();
 private:
-    std::uint8_t _menu_id = e_main;
+    std::uint8_t _menu_id = e_ntry__gui_start;
 };
