@@ -16,7 +16,7 @@ public:
 
     void receveInput(const std::int8_t &dir, const std::uint8_t &x, const std::uint8_t &y){ mLevel[0] = this->mMotionData.mMotionBoth[dir][x][y]; mTimer[0] = 5; }
     void update(const std::uint8_t (&old_level)[4]);
-    std::string getDebugStr(){
+    std::string _get_debug_str(){
         return ("lvl1: "
             + std::to_string(mLevel[0])
             + "| lvl2: "

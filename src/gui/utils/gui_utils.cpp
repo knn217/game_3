@@ -43,11 +43,11 @@ namespace GuiUtils{
     {
         std::string button_text{std::to_string(_event._player_id) + ": "};
         InputDevKey input_dev_key{};
-        if ((InputManager::_get_singleton().Ctrl2Input(input_dev_key, _event._player_id, _event._control_id))
-            && (0 != input_dev_key.mKeyId))
+        if ((InputManager::_get_singleton()._ctrl_2_input(input_dev_key, _event._player_id, _event._control_id))
+            && (0 != input_dev_key._key_id))
         {
-            button_text += std::to_string(input_dev_key.mDevId)
-                + " | " + std::to_string(input_dev_key.mKeyId);
+            button_text += std::to_string(input_dev_key._dev_id)
+                + " | " + std::to_string(input_dev_key._key_id);
         } else {
             button_text.append(LanguageManager::_get_singleton()._get_entry(_event._id));
         }

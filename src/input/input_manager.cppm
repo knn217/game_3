@@ -23,21 +23,21 @@ using DeviceID = std::int32_t;
 using KeyID = SDL_Keycode;
 using InputToggle = std::uint16_t;
 export struct InputDevKey{
-    DeviceID    mDevId{};
-    KeyID       mKeyId{};
+    DeviceID    _dev_id{};
+    KeyID       _key_id{};
 };
-inline bool operator==(InputDevKey const &_x, InputDevKey const &_y){ return _x.mDevId == _y.mDevId && _x.mKeyId == _y.mKeyId; }
-inline bool operator< (InputDevKey const &_x, InputDevKey const &_y){ return _x.mDevId < _y.mDevId || (!(_y.mDevId < _x.mDevId) && _x.mKeyId < _y.mKeyId); }
+inline bool operator==(InputDevKey const &_x, InputDevKey const &_y){ return _x._dev_id == _y._dev_id && _x._key_id == _y._key_id; }
+inline bool operator< (InputDevKey const &_x, InputDevKey const &_y){ return _x._dev_id < _y._dev_id || (!(_y._dev_id < _x._dev_id) && _x._key_id < _y._key_id); }
 inline bool operator> (InputDevKey const &_x, InputDevKey const &_y){ return _y < _x; }
 //-------------------------------------------------------------------------
 // [2] Control layer: Define an input as a control concept,
 // depends on each game's definition
 export struct PlayerControl{
-    PlayerIndex     mPlayer{};
-    ControlEncoding mControl{};
+    PlayerIndex     _player_id{};
+    ControlEncoding _control_id{};
 };
-inline bool operator==(PlayerControl const &_x, PlayerControl const &_y){ return _x.mPlayer == _y.mPlayer && _x.mControl == _y.mControl; }
-inline bool operator< (PlayerControl const &_x, PlayerControl const &_y){ return _x.mPlayer < _y.mPlayer || (!(_y.mPlayer < _x.mPlayer) && _x.mControl < _y.mControl); }
+inline bool operator==(PlayerControl const &_x, PlayerControl const &_y){ return _x._player_id == _y._player_id && _x._control_id == _y._control_id; }
+inline bool operator< (PlayerControl const &_x, PlayerControl const &_y){ return _x._player_id < _y._player_id || (!(_y._player_id < _x._player_id) && _x._control_id < _y._control_id); }
 inline bool operator> (PlayerControl const &_x, PlayerControl const &_y){ return _y < _x; }
 //-------------------------------------------------------------------------
 // Bidirectional mapping between layer [1] and [2]
@@ -50,52 +50,50 @@ public:
     InputManager(){}
     ~InputManager(){}
 
-    PlayerControl getWaitInput(){ return (this->mWaitPlayerControl); }
+    PlayerControl _get_wait_input(){ return (this->_wait_player_control); }
 
-    void toggleWaitInput(PlayerIndex player_idx, ControlEncoding ctrl){ this->mWaitPlayerControl = PlayerControl(player_idx, ctrl); }
-    void toggleWaitInput(std::uint8_t player_idx, std::uint8_t ctrl){ this->mWaitPlayerControl = PlayerControl((PlayerIndex)player_idx, (ControlEncoding)ctrl); }
-    void clearWaitInput(){ this->mWaitPlayerControl = PlayerControl(e_pn, e_control__key_n); }
-    void setInputActive(std::uint8_t index, bool value){ this->mInputActive[index] = value; }
-    bool configInput(const DeviceID& dev_id, const KeyID& key_id);
+    void _toggle_wait_input(PlayerIndex player_idx, ControlEncoding ctrl){ this->_wait_player_control = PlayerControl(player_idx, ctrl); }
+    void _toggle_wait_input(std::uint8_t player_idx, std::uint8_t ctrl){ this->_wait_player_control = PlayerControl((PlayerIndex)player_idx, (ControlEncoding)ctrl); }
+    void _clear_wait_input(){ this->_wait_player_control = PlayerControl(e_pn, e_control__key_n); }
+    void _activate_input(std::uint8_t index, bool value){ this->_input_active[index] = value; }
+    bool _config_input(const DeviceID& dev_id, const KeyID& key_id);
 
-    void physInputOn(const DeviceID& dev_id, const KeyID& key_id);
-    void physInputOff(const DeviceID& dev_id, const KeyID& key_id);
+    void _input_on(const DeviceID& dev_id, const KeyID& key_id);
+    void _input_off(const DeviceID& dev_id, const KeyID& key_id);
 
-    bool saveConfig(std::string file_name);
-    bool loadConfig(std::string file_name);
+    bool _save_config(std::string file_name);
+    bool _load_config(std::string file_name);
 
-    InputToggle getToggleInput(std::uint8_t index) { return (this->mToggleInput[index]); }
-    InputAligned getInternalInput(std::uint8_t index) { return (this->mInternalInput[index]); }
-    InputCompressed getSendInput(std::uint8_t index) { return (this->mSendInput[index]); }
-    std::string getDebugStr(PlayerIndex index);
+    InputToggle _get_toggle_input(std::uint8_t index) { return (this->_toggle_input[index]); }
+    InputAligned _get_internal_input(std::uint8_t index) { return (this->_internal_input[index]); }
+    InputCompressed _get_send_input(std::uint8_t index) { return (this->_send_input[index]); }
+    std::string _get_debug_str(PlayerIndex index);
 
-    bool Input2Ctrl(PlayerControl& ret, InputDevKey input){ ret = this->mKeyMapControl.get_safe_value(input); return this->mKeyMapControl.has_key(input); }
-    bool Input2Ctrl(PlayerControl& ret, DeviceID dev_id, KeyID key_id){ return (this->Input2Ctrl(ret, InputDevKey(dev_id, key_id))); }
-    bool Ctrl2Input(InputDevKey& ret, PlayerControl play){ ret = this->mKeyMapControl.get_safe_key(play); return this->mKeyMapControl.has_value(play); }
-    bool Ctrl2Input(InputDevKey& ret, std::uint8_t index, std::uint8_t ctrl){ return (this->Ctrl2Input(ret, PlayerControl((PlayerIndex)index, (ControlEncoding)ctrl))); }
+    bool _input_2_ctrl(PlayerControl& ret, InputDevKey input){ ret = this->_key_map_control.get_safe_value(input); return this->_key_map_control.has_key(input); }
+    bool _input_2_ctrl(PlayerControl& ret, DeviceID dev_id, KeyID key_id){ return (this->_input_2_ctrl(ret, InputDevKey(dev_id, key_id))); }
+    bool _ctrl_2_input(InputDevKey& ret, PlayerControl play){ ret = this->_key_map_control.get_safe_key(play); return this->_key_map_control.has_value(play); }
+    bool _ctrl_2_input(InputDevKey& ret, std::uint8_t index, std::uint8_t ctrl){ return (this->_ctrl_2_input(ret, PlayerControl((PlayerIndex)index, (ControlEncoding)ctrl))); }
 
-    std::uint8_t getInput(std::uint8_t input, std::uint8_t index){ return this->extractBits(this->mToggleInput[index], 1, input); }
+    std::uint8_t getInput(std::uint8_t input, std::uint8_t index){ return this->_extract_bits(this->_toggle_input[index], 1, input); }
 private:
     // const std::endian mEndian{ std::endian::native };
-    InputData mInputData{};
-    bool mInputActive[e_pn]{ false };
-    InputToggle mToggleInput[e_pn]{ 0 }; // this class represent each button press as 1 bit, good for toggling by window DeviceID but has no context.
-    InputAligned mInternalInput[e_pn]{}; // this class is byte aligned, better for internal bit operations to find the context.
-    InputCompressed mSendInput[e_pn]{}; // this class is only 2 bytes but carry the same context as InputAligned, better for sending than toggle input since we can skip finding context on the other end 
+    InputData _input_data{};
+    bool _input_active[e_pn]{ false };
+    InputToggle _toggle_input[e_pn]{ 0 }; // this class represent each button press as 1 bit, good for toggling by window DeviceID but has no context.
+    InputAligned _internal_input[e_pn]{}; // this class is byte aligned, better for internal bit operations to find the context.
+    InputCompressed _send_input[e_pn]{}; // this class is only 2 bytes but carry the same context as InputAligned, better for sending than toggle input since we can skip finding context on the other end 
     // operation chart:
     // (window toggle input) -> (find context) -> (compress) -> (send over connection) -> (DeviceID context on other end)
 
-    PlayerControl mWaitPlayerControl{ PlayerControl(e_pn, e_control__key_n) };
-    KeyMapControl mKeyMapControl{ KeyMapControl() };
+    PlayerControl _wait_player_control{ PlayerControl(e_pn, e_control__key_n) };
+    KeyMapControl _key_map_control{ KeyMapControl() };
 
-    void updateSendFromToggle(PlayerIndex index);
-    void updateInternalFromSend(PlayerIndex index);
-    void toggleInputOn(const DeviceID& dev_id, const KeyID& key_id);
-    void toggleInputOff(const DeviceID& dev_id, const KeyID& key_id);
+    void _update_send_from_toggle(PlayerIndex index);
+    void _update_internal_from_send(PlayerIndex index);
 
-    inline std::uint8_t extractBits(std::uint16_t number, std::uint8_t size, std::uint8_t pos){ return (((1 << size) - 1) & (number >> pos)); }
+    inline std::uint8_t _extract_bits(std::uint16_t number, std::uint8_t size, std::uint8_t pos){ return (((1 << size) - 1) & (number >> pos)); }
 
-    void to_json(glz::generic& json_config);
-    void from_json(const glz::generic& json_config);
+    void _to_json(glz::generic& json_config);
+    void _from_json(const glz::generic& json_config);
 
 };

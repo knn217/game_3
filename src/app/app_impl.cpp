@@ -44,12 +44,12 @@ bool App::_init(){
     SDL_SetGPUSwapchainParameters(this->_gpu_device, this->_window, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, SDL_GPU_PRESENTMODE_VSYNC);
     // [5] Init gui, input manager
     this->_gui._init(this->_window, this->_gpu_device);
-    InputManager::_get_singleton().loadConfig("./resources/input/input.json");
+    InputManager::_get_singleton()._load_config("./resources/input/input.json");
     return true;
 }
 
 void App::_deinit(){
-    InputManager::_get_singleton().saveConfig("./resources/input/input.json");
+    InputManager::_get_singleton()._save_config("./resources/input/input.json");
     // Cleanup
     // [If using SDL_MAIN_USE_CALLBACKS: all code below would likely be your SDL_AppQuit() function]
     SDL_WaitForGPUIdle(this->_gpu_device);
@@ -74,11 +74,11 @@ void App::_event(SDL_Event &event){
         }
         break;
     case SDL_EVENT_KEY_DOWN:
-        InputManager::_get_singleton().physInputOn(event.key.which, event.key.key);
+        InputManager::_get_singleton()._input_on(event.key.which, event.key.key);
         Utils::debug_printf("Pressed (%s: %d)", SDL_GetKeyName(event.key.key), event.key.which);
         break;
     case SDL_EVENT_KEY_UP:
-        InputManager::_get_singleton().physInputOff(event.key.which, event.key.key);
+        InputManager::_get_singleton()._input_off(event.key.which, event.key.key);
         Utils::debug_printf("Released (%s: %d)", SDL_GetKeyName(event.key.key), event.key.which);
         break;
     default:

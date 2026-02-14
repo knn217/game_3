@@ -32,103 +32,91 @@ struct OptsInputJson : glz::opts {
 };
 
 //----------------------------------------------------------------
-bool InputManager::configInput(const DeviceID& dev_id, const KeyID& key_id)
+bool InputManager::_config_input(const DeviceID& dev_id, const KeyID& key_id)
 {
-    if (e_pn == this->mWaitPlayerControl.mPlayer || e_control__key_n == this->mWaitPlayerControl.mControl) // there is no player input waiting config
+    if (e_pn == this->_wait_player_control._player_id || e_control__key_n == this->_wait_player_control._control_id) // there is no player input waiting config
         {return false;}
     InputDevKey input_dev_key(dev_id, key_id);
-    this->mKeyMapControl.erase_key(input_dev_key); // erase the old index
-    this->mKeyMapControl.erase_value(this->mWaitPlayerControl); // erase the old input
-    this->mKeyMapControl.insert(input_dev_key, this->mWaitPlayerControl); // assign the new input
-    this->mWaitPlayerControl = PlayerControl(e_pn, e_control__key_n); // no longer waiting
+    this->_key_map_control.erase_key(input_dev_key); // erase the old index
+    this->_key_map_control.erase_value(this->_wait_player_control); // erase the old input
+    this->_key_map_control.insert(input_dev_key, this->_wait_player_control); // assign the new input
+    this->_wait_player_control = PlayerControl(e_pn, e_control__key_n); // no longer waiting
     return true;
 }
 //----------------------------------------------------------------
-void InputManager::physInputOn(const DeviceID& dev_id, const KeyID& key_id)
-{
-    this->toggleInputOn(dev_id, key_id);
-    return;
-}
-//----------------------------------------------------------------
-void InputManager::physInputOff(const DeviceID& dev_id, const KeyID& key_id)
-{
-    this->toggleInputOff(dev_id, key_id);
-    return;
-}
-//----------------------------------------------------------------
-void InputManager::toggleInputOn(const DeviceID& dev_id, const KeyID& key_id)
+void InputManager::_input_on(const DeviceID& dev_id, const KeyID& key_id)
 {
     InputDevKey input_dev_key(dev_id, key_id);
-    if (!this->mKeyMapControl.has_key(input_dev_key))
+    if (!this->_key_map_control.has_key(input_dev_key))
         {return;}
-    PlayerControl input_player = this->mKeyMapControl.get_value(input_dev_key);
-    if (!this->mInputActive[input_player.mPlayer])
+    PlayerControl input_player = this->_key_map_control.get_value(input_dev_key);
+    if (!this->_input_active[input_player._player_id])
         {return;}
-    this->mToggleInput[input_player.mPlayer] |= (1u << input_player.mControl);
-    this->updateSendFromToggle(input_player.mPlayer);
-    this->updateInternalFromSend(input_player.mPlayer);
-    // this->updateSavedFromSend(input_player.mPlayer);
+    this->_toggle_input[input_player._player_id] |= (1u << input_player._control_id);
+    this->_update_send_from_toggle(input_player._player_id);
+    this->_update_internal_from_send(input_player._player_id);
+    // this->updateSavedFromSend(input_player._player_id);
     return;
 }
 //----------------------------------------------------------------
-void InputManager::toggleInputOff(const DeviceID& dev_id, const KeyID& key_id)
+void InputManager::_input_off(const DeviceID& dev_id, const KeyID& key_id)
 {
     InputDevKey input_dev_key(dev_id, key_id);
-    if (!this->mKeyMapControl.has_key(input_dev_key))
+    if (!this->_key_map_control.has_key(input_dev_key))
         {return;}
-    PlayerControl input_player = this->mKeyMapControl.get_value(input_dev_key);
-    if (!this->mInputActive[input_player.mPlayer])
+    PlayerControl input_player = this->_key_map_control.get_value(input_dev_key);
+    if (!this->_input_active[input_player._player_id])
         {return;}
-    this->mToggleInput[input_player.mPlayer] &= ~(1u << input_player.mControl);
-    this->updateSendFromToggle(input_player.mPlayer);
-    this->updateInternalFromSend(input_player.mPlayer);
-    // this->updateSavedFromSend(input_player.mPlayer);
+    this->_toggle_input[input_player._player_id] &= ~(1u << input_player._control_id);
+    this->_update_send_from_toggle(input_player._player_id);
+    this->_update_internal_from_send(input_player._player_id);
+    // this->updateSavedFromSend(input_player._player_id);
     return;
 }
 //----------------------------------------------------------------
-auto InputManager::updateSendFromToggle(PlayerIndex index) -> void
+auto InputManager::_update_send_from_toggle(PlayerIndex index) -> void
 {
-    this->mSendInput[index].mMovementX = this->mInputData.mMovementHori[this->extractBits(this->mToggleInput[index], 2, 4 )];
-    this->mSendInput[index].mMovementY = this->mInputData.mMovementVert[this->extractBits(this->mToggleInput[index], 2, 0 )];
-    this->mSendInput[index].mMotionX   = this->mInputData.mMotionHori  [this->extractBits(this->mToggleInput[index], 4, 4 )];
-    this->mSendInput[index].mMotionY   = this->mInputData.mMotionVert  [this->extractBits(this->mToggleInput[index], 4, 0 )];
-    this->mSendInput[index].mAttack    = this->extractBits(this->mToggleInput[index], 4, 8 ); // edge input
-    this->mSendInput[index].mJump      = this->extractBits(this->mToggleInput[index], 1, 12); // edge input
-    this->mSendInput[index].mShield    = this->extractBits(this->mToggleInput[index], 1, 13);
-    this->mSendInput[index].mRun       = this->extractBits(this->mToggleInput[index], 1, 14);
+    this->_send_input[index].mMovementX = this->_input_data.mMovementHori[this->_extract_bits(this->_toggle_input[index], 2, 4 )];
+    this->_send_input[index].mMovementY = this->_input_data.mMovementVert[this->_extract_bits(this->_toggle_input[index], 2, 0 )];
+    this->_send_input[index].mMotionX   = this->_input_data.mMotionHori  [this->_extract_bits(this->_toggle_input[index], 4, 4 )];
+    this->_send_input[index].mMotionY   = this->_input_data.mMotionVert  [this->_extract_bits(this->_toggle_input[index], 4, 0 )];
+    this->_send_input[index].mAttack    = this->_extract_bits(this->_toggle_input[index], 4, 8 ); // edge input
+    this->_send_input[index].mJump      = this->_extract_bits(this->_toggle_input[index], 1, 12); // edge input
+    this->_send_input[index].mShield    = this->_extract_bits(this->_toggle_input[index], 1, 13);
+    this->_send_input[index].mRun       = this->_extract_bits(this->_toggle_input[index], 1, 14);
     return;
 }
 //----------------------------------------------------------------
-auto InputManager::updateInternalFromSend(PlayerIndex index) -> void
+auto InputManager::_update_internal_from_send(PlayerIndex index) -> void
 {
-    this->mInternalInput[index].mMovementX = this->mSendInput[index].mMovementX;
-    this->mInternalInput[index].mMovementY = this->mSendInput[index].mMovementY;
-    this->mInternalInput[index].mMotionX   = this->mSendInput[index].mMotionX;
-    this->mInternalInput[index].mMotionY   = this->mSendInput[index].mMotionY;
-    this->mInternalInput[index].mAttack    = this->mSendInput[index].mAttack;
-    this->mInternalInput[index].mJump      = this->mSendInput[index].mJump;
-    this->mInternalInput[index].mShield    = this->mSendInput[index].mShield;
-    this->mInternalInput[index].mRun       = this->mSendInput[index].mRun;
+    this->_internal_input[index].mMovementX = this->_send_input[index].mMovementX;
+    this->_internal_input[index].mMovementY = this->_send_input[index].mMovementY;
+    this->_internal_input[index].mMotionX   = this->_send_input[index].mMotionX;
+    this->_internal_input[index].mMotionY   = this->_send_input[index].mMotionY;
+    this->_internal_input[index].mAttack    = this->_send_input[index].mAttack;
+    this->_internal_input[index].mJump      = this->_send_input[index].mJump;
+    this->_internal_input[index].mShield    = this->_send_input[index].mShield;
+    this->_internal_input[index].mRun       = this->_send_input[index].mRun;
     return;
 }
 //----------------------------------------------------------------
-std::string InputManager::getDebugStr(PlayerIndex index)
+std::string InputManager::_get_debug_str(PlayerIndex index)
 {
-    std::string debug_str = std::bitset< 16 >(this->getToggleInput(index)).to_string();
+    std::string debug_str = std::bitset< 16 >(this->_get_toggle_input(index)).to_string();
     return debug_str;
 }
 //----------------------------------------------------------------
-void InputManager::to_json(glz::generic& json_config) {
+void InputManager::_to_json(glz::generic& json_config) {
     for (int i = 0; i < e_pn; i++){
         for (int j = 0; j < e_control__key_n; j++){
-            InputDevKey input_dev_key = this->mKeyMapControl.get_safe_key(PlayerControl((PlayerIndex)i, (ControlEncoding)j));
-            json_config[SAVE_JSON__KEY_MAP_CONTROL][std::to_string(i)][std::to_string(j)][SAVE_JSON__DEV_ID] = input_dev_key.mDevId;
-            json_config[SAVE_JSON__KEY_MAP_CONTROL][std::to_string(i)][std::to_string(j)][SAVE_JSON__KEY_ID] = input_dev_key.mKeyId;
+            InputDevKey input_dev_key = this->_key_map_control.get_safe_key(PlayerControl((PlayerIndex)i, (ControlEncoding)j));
+            json_config[SAVE_JSON__KEY_MAP_CONTROL][std::to_string(i)][std::to_string(j)][SAVE_JSON__DEV_ID] = input_dev_key._dev_id;
+            json_config[SAVE_JSON__KEY_MAP_CONTROL][std::to_string(i)][std::to_string(j)][SAVE_JSON__KEY_ID] = input_dev_key._key_id;
         }
     }
 }
 //----------------------------------------------------------------
-void InputManager::from_json(const glz::generic& json_config) {
+void InputManager::_from_json(const glz::generic& json_config) {
     if (!json_config.contains(SAVE_JSON__KEY_MAP_CONTROL))
         {return;}
     for (int i = 0; i < e_pn; i++){
@@ -136,12 +124,12 @@ void InputManager::from_json(const glz::generic& json_config) {
             InputDevKey input_dev_key(
                 json_config[SAVE_JSON__KEY_MAP_CONTROL][std::to_string(i)][std::to_string(j)][SAVE_JSON__DEV_ID].as<std::int32_t>(),
                 json_config[SAVE_JSON__KEY_MAP_CONTROL][std::to_string(i)][std::to_string(j)][SAVE_JSON__KEY_ID].as<KeyID>());
-            this->mKeyMapControl.insert(input_dev_key, PlayerControl((PlayerIndex)i, (ControlEncoding)j));
+            this->_key_map_control.insert(input_dev_key, PlayerControl((PlayerIndex)i, (ControlEncoding)j));
         }
     }
 }
 //----------------------------------------------------------------
-bool InputManager::saveConfig(std::string file_name)
+bool InputManager::_save_config(std::string file_name)
 {
     if (!Utils::create_parent_path(file_name)) {
         Utils::debug_printf("Error: Could not create path for config file: %s", file_name.c_str());
@@ -153,7 +141,7 @@ bool InputManager::saveConfig(std::string file_name)
         return false;
     }
     glz::generic json_config;
-    this->to_json(json_config);
+    this->_to_json(json_config);
     glz::basic_ostream_buffer<std::ofstream> output_buffer(output_file);
     auto error = glz::write<OptsInputJson{.prettify = true}>(json_config, output_buffer);
     if (error) {
@@ -165,7 +153,7 @@ bool InputManager::saveConfig(std::string file_name)
     return true;
 }
 //----------------------------------------------------------------
-bool InputManager::loadConfig(std::string file_name)
+bool InputManager::_load_config(std::string file_name)
 {
     std::ifstream input_file(file_name);
     if (!input_file.good()) {
@@ -181,6 +169,6 @@ bool InputManager::loadConfig(std::string file_name)
         // Utils::debug_printf("Error: %s", descriptive_error.c_str());
         return false;
     }
-    this->from_json(json_config);
+    this->_from_json(json_config);
     return true;
 }
