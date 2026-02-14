@@ -15,6 +15,8 @@ public:
     bool _init();
     void _loop();
     void _deinit();
+protected:
+    void _event(SDL_Event &event);
 private:
     SDL_WindowFlags _window_flags{};
     SDL_Window* _window = nullptr;
