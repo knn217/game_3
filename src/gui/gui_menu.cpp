@@ -27,10 +27,10 @@ void Gui::_menu_settings()
             Event::Button{e_ntry__gui_language},
             Event::Button{e_ntry__gui_inputs},
             Event::Button{e_ntry__gui_audio},
-            Event::Button{e_ntry__gui_back},
         }
     };
     GuiUtils::center_table(table);
+    GuiUtils::top_right_widget(Event::Button{e_ntry__gui_back});
 }
 
 void Gui::_menu_inputs()
@@ -72,4 +72,5 @@ void Gui::_menu_inputs()
         }
     };
     GuiUtils::center_table(table);
+    GuiUtils::top_right_widget(Event::Button{e_ntry__gui_back});
 }
