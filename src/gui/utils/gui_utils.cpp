@@ -6,6 +6,7 @@ module;
 // C++ standard
 #include <variant>
 #include <algorithm>
+#include <string>
 
 module gui.utils;
 
@@ -22,19 +23,32 @@ namespace GuiUtils{
 
     void create_event_widget(Event::Button const &_event, bool const &_fill)
     {
-        const char* button_text = LanguageManager::_get_singleton()._get_entry(_event._id).data();
-        ImVec2 button_size = ImGui::CalcTextSize(button_text) + ImGui::GetStyle().FramePadding * 2;
+        std::string button_text{LanguageManager::_get_singleton()._get_entry(_event._id)};
+        ImVec2 button_size = ImGui::CalcTextSize(button_text.c_str()) + ImGui::GetStyle().FramePadding * 2;
         ImVec2 group_size = ImGui::GetContentRegionAvail();
-        Utils::debug_printf("(%s) group_size: %.1f x %.1f", button_text, group_size.x, group_size.y);
+        Utils::debug_printf("(%s) group_size: %.1f x %.1f", button_text.c_str(), group_size.x, group_size.y);
         if (_fill && (button_size.x < group_size.x)) { button_size.x = group_size.x; }
-        if (ImGui::Button(button_text, button_size)) {
-           EventManager::_get_singleton().trigger(Event::Button{_event._id});
+        if (ImGui::Button(button_text.c_str(), button_size)) {
+           EventManager::_get_singleton().trigger(_event);
+        }
+    }
+
+    void create_event_widget(Event::ConfigKb const &_event, bool const &_fill)
+    {
+        std::string button_text{std::to_string(_event._dev_id) + " | "};
+        button_text.append(LanguageManager::_get_singleton()._get_entry(_event._id));
+        ImVec2 button_size = ImGui::CalcTextSize(button_text.c_str()) + ImGui::GetStyle().FramePadding * 2;
+        ImVec2 group_size = ImGui::GetContentRegionAvail();
+        Utils::debug_printf("(%s) group_size: %.1f x %.1f", button_text.c_str(), group_size.x, group_size.y);
+        if (_fill && (button_size.x < group_size.x)) { button_size.x = group_size.x; }
+        if (ImGui::Button(button_text.c_str(), button_size)) {
+           EventManager::_get_singleton().trigger(_event);
         }
     }
 
     void top_right_widget(Event::Variant const &_widget_event)
     {
-        static ImVec2 top_right = ImGui::GetStyle().FramePadding;
+        static ImVec2 top_right{ImGui::GetContentRegionAvail().x, ImGui::GetStyle().FramePadding.y};
         ImGui::SetCursorPos(top_right);
         std::visit([](auto&& _arg){ GuiUtils::create_event_widget(_arg); }, _widget_event);
         top_right.x = ImGui::GetContentRegionAvail().x - ImGui::GetItemRectSize().x;

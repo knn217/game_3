@@ -8,24 +8,29 @@ module;
 export module event.gui;
 
 struct Widget{
-    std::uint32_t _id;
+    std::uint32_t _id{};
 };
 
 export namespace Event{
     struct Button : public Widget{};
     struct Slider : public Widget{
-        float _value;
+        float _value{};
     };
     struct CheckBox : public Widget{
-        bool _checked;
+        bool _checked{};
     };
     struct TextInput : public Widget{
-        std::string _text;
+        std::string _text{};
+    };
+    struct ConfigKb : public Widget{
+        int _dev_id{};
+        int _key_id{};
     };
     using Variant =  std::variant<
         Button,
         Slider,
         CheckBox,
-        TextInput
+        TextInput,
+        ConfigKb
     >;
 }
