@@ -42,9 +42,22 @@ bool App::_init(){
         return false;
     }
     SDL_SetGPUSwapchainParameters(this->_gpu_device, this->_window, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, SDL_GPU_PRESENTMODE_VSYNC);
-    // [5] Init gui
+    // [5] Init gui, input manager
     this->_gui._init(this->_window, this->_gpu_device);
+    InputManager::_get_singleton().loadConfig("./resources/input/input.json");
     return true;
+}
+
+void App::_deinit(){
+    InputManager::_get_singleton().saveConfig("./resources/input/input.json");
+    // Cleanup
+    // [If using SDL_MAIN_USE_CALLBACKS: all code below would likely be your SDL_AppQuit() function]
+    SDL_WaitForGPUIdle(this->_gpu_device);
+    this->_gui._deinit();
+    SDL_ReleaseWindowFromGPUDevice(this->_gpu_device, this->_window);
+    SDL_DestroyGPUDevice(this->_gpu_device);
+    SDL_DestroyWindow(this->_window);
+    SDL_Quit();
 }
 
 void App::_event(SDL_Event &event){
@@ -93,15 +106,4 @@ void App::_loop(){
         SDL_WaitAndAcquireGPUSwapchainTexture(command_buffer, this->_window, &swapchain_texture, nullptr, nullptr); // Acquire a swapchain texture
         this->_gui._construct_frame(command_buffer, swapchain_texture);
     }
-}
-
-void App::_deinit(){
-    // Cleanup
-    // [If using SDL_MAIN_USE_CALLBACKS: all code below would likely be your SDL_AppQuit() function]
-    SDL_WaitForGPUIdle(this->_gpu_device);
-    this->_gui._deinit();
-    SDL_ReleaseWindowFromGPUDevice(this->_gpu_device, this->_window);
-    SDL_DestroyGPUDevice(this->_gpu_device);
-    SDL_DestroyWindow(this->_window);
-    SDL_Quit();
 }
