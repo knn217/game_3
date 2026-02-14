@@ -107,7 +107,7 @@ void Gui::_find_menu()
         // this->_load_language();
         break;
     case e_ntry__gui_inputs:
-        // this->_load_inputs();
+        this->_menu_inputs();
         break;
     case e_ntry__gui_back:
         break; // Back is handled at _go_to already
@@ -189,7 +189,7 @@ void Gui::_load_menu()
     ImGui::End();
 }
 
-void Gui::_menu_template(MenuEvents const &_menu_events)
+void Gui::_menu_template(MenuEventsTable const &_menu_events)
 {
     static ImVec2 table_size{1, 0};
     ImVec2 offset = (ImGui::GetContentRegionAvail() - table_size) * 0.5f;
@@ -198,18 +198,22 @@ void Gui::_menu_template(MenuEvents const &_menu_events)
         | ImGuiTableFlags_NoHostExtendX
         | ImGuiTableFlags_NoHostExtendY
         ;
-    if (ImGui::BeginTable("CenteredTable", 1, flags, table_size)) {
+    if (ImGui::BeginTable("CenteredTable", _menu_events.size(), flags, table_size)) {
         // ImGui::TableSetupColumn("StretchCol", ImGuiTableColumnFlags_WidthStretch);
         ImGui::TableNextRow();
         ImGui::TableNextColumn();
 
         ImGui::PushItemWidth(-1);
         table_size = ImVec2{1, 0};
-        for (auto const &_widget : _menu_events) {
-            std::visit([](auto&& _arg){ GuiUtils::create_event_widget(_arg); }, _widget);
-            ImVec2 size = ImGui::GetItemRectSize();
-            table_size.y += size.y + ImGui::GetStyle().FramePadding.y;
-            table_size.x = std::max(table_size.x, size.x);
+        for (auto const &_col : _menu_events) {
+            for (auto const &_widget : _col) {
+                std::visit([](auto&& _arg){ GuiUtils::create_event_widget(_arg); }, _widget);
+                ImVec2 size = ImGui::GetItemRectSize();
+                table_size.y += size.y + ImGui::GetStyle().FramePadding.y;
+                table_size.x = std::max(table_size.x, size.x);
+                ImGui::TableNextColumn();
+            }
+            ImGui::TableNextColumn();
         }
         ImGui::PopItemWidth();
 

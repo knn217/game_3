@@ -11,7 +11,8 @@ export module gui;
 import event.gui;
 import language;
 
-using MenuEvents = std::vector<Event::Variant>;
+using MenuEventsCol = std::vector<Event::Variant>;
+using MenuEventsTable = std::vector<MenuEventsCol>;
 
 export class Gui{
 public:
@@ -25,9 +26,10 @@ protected:
     void _switch_menu(Event::Button const &_menu);
     void _load_menu();
     void _find_menu();
-    void _menu_template(MenuEvents const &_menu_events);
+    void _menu_template(MenuEventsTable const &_menu_events);
     void _menu_start();
     void _menu_settings();
+    void _menu_inputs();
 private:
     std::vector<std::uint8_t> _history{e_ntry__gui_start};
 };
