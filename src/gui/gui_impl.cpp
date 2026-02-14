@@ -6,18 +6,12 @@ module;
 #include <backends/imgui_impl_sdl3.h>
 #include <backends/imgui_impl_sdlgpu3.h>
 
-// C++ standard
-#include <stdio.h>
-#include <functional>
-#include <variant>
-
 module gui;
 
 import event.manager;
 import event.gui;
 import language;
 import utils;
-import gui.utils;
 
 #define LANG_PATH           "./resources/language/"
 #define LANG_MMAP           "./resources/language/memmap/"
@@ -187,37 +181,4 @@ void Gui::_load_menu()
     ImGui::Begin("menu_window", &open_ptr, window_flags);
     this->_find_menu();
     ImGui::End();
-}
-
-void Gui::_menu_template(MenuEventsTable const &_menu_events)
-{
-    static ImVec2 table_size{1, 0};
-    ImVec2 offset = (ImGui::GetContentRegionAvail() - table_size) * 0.5f;
-    ImGui::SetCursorPos(ImGui::GetCursorPos() + offset);
-    ImGuiTableFlags flags = ImGuiTableFlags_SizingFixedFit
-        | ImGuiTableFlags_NoHostExtendX
-        | ImGuiTableFlags_NoHostExtendY
-        ;
-    if (ImGui::BeginTable("CenteredTable", _menu_events.size(), flags, table_size)) {
-        // ImGui::TableSetupColumn("StretchCol", ImGuiTableColumnFlags_WidthStretch);
-        ImGui::TableNextRow();
-        ImGui::TableNextColumn();
-
-        ImGui::PushItemWidth(-1);
-        table_size = ImVec2{1, 0};
-        for (auto const &_col : _menu_events) {
-            for (auto const &_widget : _col) {
-                std::visit([](auto&& _arg){ GuiUtils::create_event_widget(_arg); }, _widget);
-                ImVec2 size = ImGui::GetItemRectSize();
-                table_size.y += size.y + ImGui::GetStyle().FramePadding.y;
-                table_size.x = std::max(table_size.x, size.x);
-                ImGui::TableNextColumn();
-            }
-            ImGui::TableNextColumn();
-        }
-        ImGui::PopItemWidth();
-
-        ImGui::EndTable();
-        ImGui::Text("Table size: %.1f x %.1f", table_size.x, table_size.y);
-    }
 }

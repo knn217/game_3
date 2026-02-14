@@ -3,6 +3,10 @@ module;
 #define IMGUI_DEFINE_MATH_OPERATORS
 #include <imgui_internal.h>
 
+// C++ standard
+#include <variant>
+#include <algorithm>
+
 module gui.utils;
 
 import event.manager;
@@ -28,5 +32,39 @@ namespace GuiUtils{
            EventManager::_get_singleton().trigger(Event::Button{_event._id});
         }
     }
+
+    void center_table(MenuEventsTable const &_menu_events)
+    {
+        if (!_menu_events.size()) { return; }
+        static ImVec2 table_size{1, 0};
+        ImVec2 offset = (ImGui::GetContentRegionAvail() - table_size) * 0.5f;
+        ImGui::SetCursorPos(ImGui::GetCursorPos() + offset);
+        ImGuiTableFlags flags = ImGuiTableFlags_SizingFixedFit
+            | ImGuiTableFlags_NoHostExtendX
+            | ImGuiTableFlags_NoHostExtendY
+            ;
+        if (ImGui::BeginTable("CenteredTable", _menu_events.size(), flags, table_size)) {
+            // ImGui::TableSetupColumn("StretchCol", ImGuiTableColumnFlags_WidthStretch);
+            ImGui::PushItemWidth(-1);
+            table_size = ImVec2{0, 0};
+            ImGui::TableNextRow();
+            for (auto const &_col : _menu_events) {
+                float col_width = 0;
+                ImGui::TableNextColumn();
+                for (auto const &_widget : _col) {
+                    std::visit([](auto&& _arg){ GuiUtils::create_event_widget(_arg); }, _widget);
+                    ImVec2 size = ImGui::GetItemRectSize();
+                    table_size.y += size.y + ImGui::GetStyle().FramePadding.y;
+                    col_width = std::max(col_width, size.x);
+                }
+                table_size.x += col_width;
+            }
+            ImGui::PopItemWidth();
+            ImGui::EndTable();
+            // table_size = ImGui::GetItemRectSize();
+            ImGui::Text("Table size: %.1f x %.1f", table_size.x, table_size.y);
+        }
+    }
+
 
 }
