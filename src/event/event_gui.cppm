@@ -26,8 +26,8 @@ export namespace Event{
         std::string _text{};
     };
     struct ConfigKb : public Widget{
-        int _dev_id{};
-        int _key_id{};
+        int _player_id{};
+        int _control_id{};
     };
     using Variant =  std::variant<
         Button,

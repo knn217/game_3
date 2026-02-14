@@ -14,6 +14,7 @@ import event.manager;
 import event.gui;
 import language;
 import utils;
+import input.manager;
 
 namespace GuiUtils{
     void create_event_widget(Event::Variant const &_event, bool const &_fill)
@@ -32,7 +33,6 @@ namespace GuiUtils{
         std::string button_text{LanguageManager::_get_singleton()._get_entry(_event._id)};
         ImVec2 button_size = ImGui::CalcTextSize(button_text.c_str()) + ImGui::GetStyle().FramePadding * 2;
         ImVec2 group_size = ImGui::GetContentRegionAvail();
-        // Utils::debug_printf("(%s) group_size: %.1f x %.1f", button_text.c_str(), group_size.x, group_size.y);
         if (_fill && (button_size.x < group_size.x)) { button_size.x = group_size.x; }
         if (ImGui::Button(button_text.c_str(), button_size)) {
            EventManager::_get_singleton().trigger(_event);
@@ -41,11 +41,18 @@ namespace GuiUtils{
 
     void create_event_widget(Event::ConfigKb const &_event, bool const &_fill)
     {
-        std::string button_text{std::to_string(_event._dev_id) + " | "};
-        button_text.append(LanguageManager::_get_singleton()._get_entry(_event._id));
+        std::string button_text{std::to_string(_event._player_id) + ": "};
+        InputDevKey input_dev_key{};
+        if ((InputManager::_get_singleton().Ctrl2Input(input_dev_key, _event._player_id, _event._control_id))
+            && (0 != input_dev_key.mKeyId))
+        {
+            button_text += std::to_string(input_dev_key.mDevId)
+                + " | " + std::to_string(input_dev_key.mKeyId);
+        } else {
+            button_text.append(LanguageManager::_get_singleton()._get_entry(_event._id));
+        }
         ImVec2 button_size = ImGui::CalcTextSize(button_text.c_str()) + ImGui::GetStyle().FramePadding * 2;
         ImVec2 group_size = ImGui::GetContentRegionAvail();
-        // Utils::debug_printf("(%s) group_size: %.1f x %.1f", button_text.c_str(), group_size.x, group_size.y);
         if (_fill && (button_size.x < group_size.x)) { button_size.x = group_size.x; }
         if (ImGui::Button(button_text.c_str(), button_size)) {
            EventManager::_get_singleton().trigger(_event);

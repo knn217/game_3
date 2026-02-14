@@ -22,7 +22,7 @@ import singleton;
 using DeviceID = std::int32_t;
 using KeyID = SDL_Keycode;
 using InputToggle = std::uint16_t;
-struct InputDevKey{
+export struct InputDevKey{
     DeviceID    mDevId{};
     KeyID       mKeyId{};
 };
@@ -32,7 +32,7 @@ inline bool operator> (InputDevKey const &_x, InputDevKey const &_y){ return _y 
 //-------------------------------------------------------------------------
 // [2] Control layer: Define an input as a control concept,
 // depends on each game's definition
-struct PlayerControl{
+export struct PlayerControl{
     PlayerIndex     mPlayer{};
     ControlEncoding mControl{};
 };
