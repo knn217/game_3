@@ -99,9 +99,9 @@ build(){
 copy_resources(){
     mkdir -p $SCRIPTDIR/build/$CMAKE_CONFIG/bin/
     mkdir -p $SCRIPTDIR/build/$CMAKE_CONFIG/bin/resources/font
+    local TARGET_NOTO_REGULAR="$SCRIPTDIR/build/$CMAKE_CONFIG/bin/resources/font/NotoSans-Regular.ttf"
     (cp -rf $SCRIPTDIR/resources $SCRIPTDIR/build/$CMAKE_CONFIG/bin/) || exit $?
-    (curl -L $URL_NOTO_REGULAR -o $SCRIPTDIR/build/$CMAKE_CONFIG/bin/resources/font/NotoSans-Regular.ttf) || exit $?
-
+    [ ! -f $TARGET_NOTO_REGULAR ] && ((curl -L $URL_NOTO_REGULAR -o $TARGET_NOTO_REGULAR) || exit $?)
 }
 
 run(){

@@ -3,6 +3,7 @@ module;
 // C++ standard
 #include <cstdint>
 #include <string>
+#include <variant>
 
 export module event.gui;
 
@@ -21,4 +22,10 @@ export namespace Event{
     struct TextInput : public Widget{
         std::string _text;
     };
+    using Variant =  std::variant<
+        Button,
+        Slider,
+        CheckBox,
+        TextInput
+    >;
 }

@@ -9,6 +9,7 @@ module;
 // C++ standard
 #include <stdio.h>
 #include <functional>
+#include <variant>
 
 module gui;
 
@@ -16,6 +17,7 @@ import event.manager;
 import event.gui;
 import language;
 import utils;
+import gui.utils;
 
 #define LANG_PATH           "./resources/language/"
 #define LANG_MMAP           "./resources/language/memmap/"
@@ -65,7 +67,6 @@ void Gui::_init(SDL_Window* _window, SDL_GPUDevice* _gpu_device)
 
     // Subscribe to receive events
     EventManager::_get_singleton().sink<Event::Button>().connect<&Gui::_switch_menu>(*this);
-    printf("connected\n");
 
 }
 
@@ -188,24 +189,31 @@ void Gui::_load_menu()
     ImGui::End();
 }
 
-void Gui::_menu_template(MenuButtons const &_menu_buttons)
+void Gui::_menu_template(MenuEvents const &_menu_events)
 {
-    static ImVec2 button_size{0, 0};
-    ImVec2 offset = (ImGui::GetContentRegionAvail() - button_size) * 0.5f;
-    offset.y = (ImGui::GetContentRegionAvail().y - button_size.y * _menu_buttons.size()) * 0.5f;
+    static ImVec2 table_size{1, 0};
+    ImVec2 offset = (ImGui::GetContentRegionAvail() - table_size) * 0.5f;
     ImGui::SetCursorPos(ImGui::GetCursorPos() + offset);
-    if (ImGui::BeginTable("CenteredTable", 1, ImGuiTableFlags_SizingFixedFit, button_size)) 
-    {
+    ImGuiTableFlags flags = ImGuiTableFlags_SizingFixedFit
+        | ImGuiTableFlags_NoHostExtendX
+        | ImGuiTableFlags_NoHostExtendY
+        ;
+    if (ImGui::BeginTable("CenteredTable", 1, flags, table_size)) {
+        // ImGui::TableSetupColumn("StretchCol", ImGuiTableColumnFlags_WidthStretch);
         ImGui::TableNextRow();
         ImGui::TableNextColumn();
-        for (auto const &_button : _menu_buttons) {
-            const char* button_text = LanguageManager::_get_singleton()._get_entry(_button).data();
-            button_size.x = std::max(button_size.x, ImGui::CalcTextSize(button_text).x + ImGui::GetStyle().FramePadding.x * 2.0f);
-            button_size.y = std::max(button_size.y, ImGui::CalcTextSize(button_text).y + ImGui::GetStyle().FramePadding.y * 2.0f);
-            if (ImGui::Button(button_text, button_size)) {
-                EventManager::_get_singleton().trigger(Event::Button{_button});
-            }
+
+        ImGui::PushItemWidth(-1);
+        table_size = ImVec2{1, 0};
+        for (auto const &_widget : _menu_events) {
+            std::visit([](auto&& _arg){ GuiUtils::create_event_widget(_arg); }, _widget);
+            ImVec2 size = ImGui::GetItemRectSize();
+            table_size.y += size.y + ImGui::GetStyle().FramePadding.y;
+            table_size.x = std::max(table_size.x, size.x);
         }
+        ImGui::PopItemWidth();
+
         ImGui::EndTable();
+        ImGui::Text("Table size: %.1f x %.1f", table_size.x, table_size.y);
     }
 }
