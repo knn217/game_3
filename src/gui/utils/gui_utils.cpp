@@ -21,12 +21,18 @@ namespace GuiUtils{
         Utils::debug_printf("This is the default variant event, please implement the correct event type");
     }
 
+    void create_event_widget(Event::Text const &_event, bool const &_fill)
+    {
+        ImGui::AlignTextToFramePadding();
+        ImGui::Text("%s", _event._text.c_str());
+    }
+
     void create_event_widget(Event::Button const &_event, bool const &_fill)
     {
         std::string button_text{LanguageManager::_get_singleton()._get_entry(_event._id)};
         ImVec2 button_size = ImGui::CalcTextSize(button_text.c_str()) + ImGui::GetStyle().FramePadding * 2;
         ImVec2 group_size = ImGui::GetContentRegionAvail();
-        Utils::debug_printf("(%s) group_size: %.1f x %.1f", button_text.c_str(), group_size.x, group_size.y);
+        // Utils::debug_printf("(%s) group_size: %.1f x %.1f", button_text.c_str(), group_size.x, group_size.y);
         if (_fill && (button_size.x < group_size.x)) { button_size.x = group_size.x; }
         if (ImGui::Button(button_text.c_str(), button_size)) {
            EventManager::_get_singleton().trigger(_event);
@@ -39,7 +45,7 @@ namespace GuiUtils{
         button_text.append(LanguageManager::_get_singleton()._get_entry(_event._id));
         ImVec2 button_size = ImGui::CalcTextSize(button_text.c_str()) + ImGui::GetStyle().FramePadding * 2;
         ImVec2 group_size = ImGui::GetContentRegionAvail();
-        Utils::debug_printf("(%s) group_size: %.1f x %.1f", button_text.c_str(), group_size.x, group_size.y);
+        // Utils::debug_printf("(%s) group_size: %.1f x %.1f", button_text.c_str(), group_size.x, group_size.y);
         if (_fill && (button_size.x < group_size.x)) { button_size.x = group_size.x; }
         if (ImGui::Button(button_text.c_str(), button_size)) {
            EventManager::_get_singleton().trigger(_event);
@@ -59,6 +65,9 @@ namespace GuiUtils{
         if (!_menu_events.size()) { return; }
         static ImVec2 table_size{1, 0};
         ImVec2 offset = (ImGui::GetContentRegionAvail() - table_size) * 0.5f;
+        // Floor the offset to handle odd pixel count, which cause jitter
+        offset.x = floorf(offset.x);
+        offset.y = floorf(offset.y);
         ImGui::SetCursorPos(ImGui::GetCursorPos() + offset);
         ImGuiTableFlags flags = ImGuiTableFlags_SizingFixedFit
             | ImGuiTableFlags_NoHostExtendX

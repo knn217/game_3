@@ -38,6 +38,23 @@ void Gui::_menu_inputs()
 {
     GuiUtils::MenuEventsTable table{
         {
+            Event::Text{e_ntry__control__up,      LanguageManager::_get_singleton()._get_entry(e_ntry__control__up).data()},
+            Event::Text{e_ntry__control__down,    LanguageManager::_get_singleton()._get_entry(e_ntry__control__down).data()},
+            Event::Text{e_ntry__control__m_up,    LanguageManager::_get_singleton()._get_entry(e_ntry__control__m_up).data()},
+            Event::Text{e_ntry__control__m_down,  LanguageManager::_get_singleton()._get_entry(e_ntry__control__m_down).data()},
+            Event::Text{e_ntry__control__left,    LanguageManager::_get_singleton()._get_entry(e_ntry__control__left).data()},
+            Event::Text{e_ntry__control__right,   LanguageManager::_get_singleton()._get_entry(e_ntry__control__right).data()},
+            Event::Text{e_ntry__control__m_left,  LanguageManager::_get_singleton()._get_entry(e_ntry__control__m_left).data()},
+            Event::Text{e_ntry__control__m_right, LanguageManager::_get_singleton()._get_entry(e_ntry__control__m_right).data()},
+            Event::Text{e_ntry__control__t_punch, LanguageManager::_get_singleton()._get_entry(e_ntry__control__t_punch).data()},
+            Event::Text{e_ntry__control__t_kick,  LanguageManager::_get_singleton()._get_entry(e_ntry__control__t_kick).data()},
+            Event::Text{e_ntry__control__s_punch, LanguageManager::_get_singleton()._get_entry(e_ntry__control__s_punch).data()},
+            Event::Text{e_ntry__control__s_kick,  LanguageManager::_get_singleton()._get_entry(e_ntry__control__s_kick).data()},
+            Event::Text{e_ntry__control__jump,    LanguageManager::_get_singleton()._get_entry(e_ntry__control__jump).data()},
+            Event::Text{e_ntry__control__shield,  LanguageManager::_get_singleton()._get_entry(e_ntry__control__shield).data()},
+            Event::Text{e_ntry__control__run,     LanguageManager::_get_singleton()._get_entry(e_ntry__control__run).data()},
+        },
+        {
             Event::ConfigKb{e_ntry__control__up,      1, e_control__up},
             Event::ConfigKb{e_ntry__control__down,    1, e_control__down},
             Event::ConfigKb{e_ntry__control__m_up,    1, e_control__m_up},
