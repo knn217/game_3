@@ -49,15 +49,16 @@ namespace GuiUtils{
             table_size = ImVec2{0, 0};
             ImGui::TableNextRow();
             for (auto const &_col : _menu_events) {
-                float col_width = 0;
+                ImVec2 col_size{0, 0};
                 ImGui::TableNextColumn();
                 for (auto const &_widget : _col) {
                     std::visit([](auto&& _arg){ GuiUtils::create_event_widget(_arg); }, _widget);
                     ImVec2 size = ImGui::GetItemRectSize();
-                    table_size.y += size.y + ImGui::GetStyle().FramePadding.y;
-                    col_width = std::max(col_width, size.x);
+                    col_size.y += size.y + ImGui::GetStyle().FramePadding.y * 2;
+                    col_size.x = std::max(col_size.x, size.x);
                 }
-                table_size.x += col_width;
+                table_size.x += col_size.x + ImGui::GetStyle().FramePadding.x * 2;
+                table_size.y = std::max(table_size.y, col_size.y);
             }
             ImGui::PopItemWidth();
             ImGui::EndTable();
