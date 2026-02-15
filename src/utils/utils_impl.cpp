@@ -76,4 +76,6 @@ namespace Utils{
         }
         return true;
     }
+
+    std::uint8_t extract_bits(std::uint16_t number, std::uint8_t size, std::uint8_t pos){ return (((1 << size) - 1) & (number >> pos)); }
 }

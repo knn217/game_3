@@ -67,18 +67,18 @@ public:
     InputToggle _get_toggle_input(std::uint8_t index) { return (this->_toggle_input[index]); }
     InputAligned _get_internal_input(std::uint8_t index) { return (this->_internal_input[index]); }
     InputCompressed _get_send_input(std::uint8_t index) { return (this->_send_input[index]); }
-    std::string _get_debug_str(PlayerIndex index);
+    std::string _get_debug_str(std::uint8_t index);
 
     bool _input_2_ctrl(PlayerControl& ret, InputDevKey input){ ret = this->_key_map_control.get_safe_value(input); return this->_key_map_control.has_key(input); }
     bool _input_2_ctrl(PlayerControl& ret, DeviceID dev_id, KeyID key_id){ return (this->_input_2_ctrl(ret, InputDevKey(dev_id, key_id))); }
     bool _ctrl_2_input(InputDevKey& ret, PlayerControl play){ ret = this->_key_map_control.get_safe_key(play); return this->_key_map_control.has_value(play); }
     bool _ctrl_2_input(InputDevKey& ret, std::uint8_t index, std::uint8_t ctrl){ return (this->_ctrl_2_input(ret, PlayerControl((PlayerIndex)index, (ControlEncoding)ctrl))); }
 
-    std::uint8_t getInput(std::uint8_t input, std::uint8_t index){ return this->_extract_bits(this->_toggle_input[index], 1, input); }
+    std::uint8_t _get_input(std::uint8_t input, std::uint8_t index);
 private:
     // const std::endian mEndian{ std::endian::native };
     InputData _input_data{};
-    bool _input_active[e_pn]{ false };
+    bool _input_active[e_pn]{ true };
     InputToggle _toggle_input[e_pn]{ 0 }; // this class represent each button press as 1 bit, good for toggling by window DeviceID but has no context.
     InputAligned _internal_input[e_pn]{}; // this class is byte aligned, better for internal bit operations to find the context.
     InputCompressed _send_input[e_pn]{}; // this class is only 2 bytes but carry the same context as InputAligned, better for sending than toggle input since we can skip finding context on the other end 
@@ -90,8 +90,6 @@ private:
 
     void _update_send_from_toggle(PlayerIndex index);
     void _update_internal_from_send(PlayerIndex index);
-
-    inline std::uint8_t _extract_bits(std::uint16_t number, std::uint8_t size, std::uint8_t pos){ return (((1 << size) - 1) & (number >> pos)); }
 
     void _to_json(glz::generic& json_config);
     void _from_json(const glz::generic& json_config);

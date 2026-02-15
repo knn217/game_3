@@ -75,14 +75,12 @@ void App::_event(SDL_Event &event){
         break;
     case SDL_EVENT_KEY_DOWN:
         InputManager::_get_singleton()._input_on(event.key.which, event.key.key);
-        Utils::debug_printf("Pressed (%s: %d)", SDL_GetKeyName(event.key.key), event.key.which);
         break;
     case SDL_EVENT_KEY_UP:
         InputManager::_get_singleton()._input_off(event.key.which, event.key.key);
-        Utils::debug_printf("Released (%s: %d)", SDL_GetKeyName(event.key.key), event.key.which);
         break;
     default:
-        Utils::debug_printf("Un-implemented event (%d)", event.type);
+        // Utils::debug_printf("Un-implemented event (%d)", event.type);
         break;
     }
 }

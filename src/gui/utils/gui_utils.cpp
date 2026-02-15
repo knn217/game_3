@@ -2,6 +2,7 @@ module;
 // Dependencies
 #define IMGUI_DEFINE_MATH_OPERATORS
 #include <imgui_internal.h>
+#include <SDL3/SDL.h>
 
 // C++ standard
 #include <variant>
@@ -43,20 +44,24 @@ namespace GuiUtils{
     {
         std::string button_text{std::to_string(_event._player_id) + ": "};
         InputDevKey input_dev_key{};
-        if ((InputManager::_get_singleton()._ctrl_2_input(input_dev_key, _event._player_id, _event._control_id))
-            && (0 != input_dev_key._key_id))
-        {
+        bool active = (InputManager::_get_singleton()._ctrl_2_input(input_dev_key, _event._player_id, _event._control_id))
+            && (0 != input_dev_key._key_id);
+        if (active) {
             button_text += std::to_string(input_dev_key._dev_id)
-                + " | " + std::to_string(input_dev_key._key_id);
+                + " | " + std::string(SDL_GetKeyName(input_dev_key._key_id));
         } else {
             button_text.append(LanguageManager::_get_singleton()._get_entry(_event._id));
         }
         ImVec2 button_size = ImGui::CalcTextSize(button_text.c_str()) + ImGui::GetStyle().FramePadding * 2;
         ImVec2 group_size = ImGui::GetContentRegionAvail();
         if (_fill && (button_size.x < group_size.x)) { button_size.x = group_size.x; }
+        InputManager::_get_singleton()._get_debug_str(_event._player_id);
+        bool pressed = InputManager::_get_singleton()._get_input(_event._control_id, _event._player_id);
+        if (active && pressed){ ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(1.0f, 0.0f, 0.0f, 1.0f)); }
         if (ImGui::Button(button_text.c_str(), button_size)) {
-           EventManager::_get_singleton().trigger(_event);
+            InputManager::_get_singleton()._toggle_wait_input(_event._player_id, _event._control_id);
         }
+        if (active && pressed){ ImGui::PopStyleColor(1); }
     }
 
     void top_right_widget(Event::Variant const &_widget_event)
@@ -94,7 +99,7 @@ namespace GuiUtils{
             ImGui::EndGroup();
             table_size = ImGui::GetItemRectSize();
             ImGui::EndTable();
-            ImGui::Text("Table size: %.1f x %.1f", table_size.x, table_size.y);
+            // ImGui::Text("Table size: %.1f x %.1f", table_size.x, table_size.y);
         }
     }
 }
