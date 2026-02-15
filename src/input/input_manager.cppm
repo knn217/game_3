@@ -1,7 +1,4 @@
 module;
-// Local headers
-#include "bidirectional_map.hpp"
-
 // Dependencies
 #include <glaze/json/generic.hpp>
 #include <SDL3/SDL.h>
@@ -16,6 +13,7 @@ export module input.manager;
 
 import input.data;
 import singleton;
+import bimap;
 
 //-------------------------------------------------------------------------
 // [1] Input layer: Physical devices and key presses, same for all games

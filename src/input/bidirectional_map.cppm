@@ -1,9 +1,10 @@
-#pragma once
-
+module;
 // C++ standard
 #include <unordered_set>
 #include <set>
 #include <algorithm>
+
+export module bimap;
 
 // Declaring a custom comparator
 template<class T1, class T2>
@@ -25,7 +26,7 @@ struct CompareFirstToSecond
 };
 
 
-template<
+export template<
     class Key_T, class Value_T,
     class Key_Container = std::set<std::pair<Key_T, Value_T>, CompareFirstToSecond<Key_T, Value_T>>,
     class value_Container = std::set<std::pair<Value_T, Key_T>, CompareFirstToSecond<Value_T, Key_T>>
