@@ -13,6 +13,8 @@ import input.manager;
 import event.manager;
 import event.app;
 
+#define INPUT_PATH           "./resources/input/input.json"
+
 App::App(){}
 App::~App(){}
 
@@ -46,7 +48,7 @@ bool App::_init(){
     SDL_SetGPUSwapchainParameters(this->_gpu_device, this->_window, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, SDL_GPU_PRESENTMODE_VSYNC);
     // [5] Init gui, input manager
     this->_gui._init(this->_window, this->_gpu_device);
-    InputManager::_get_singleton()._load_config("./resources/input/input.json");
+    InputManager::_get_singleton()._load_config(INPUT_PATH);
     // [6] Subscribe to receive events
     this->_connect_events();
     return true;
@@ -56,7 +58,7 @@ void App::_deinit(){
     // Unsubscribe from event manager
     this->_disconnect_events();
 
-    InputManager::_get_singleton()._save_config("./resources/input/input.json");
+    InputManager::_get_singleton()._save_config(INPUT_PATH);
     // Cleanup
     // [If using SDL_MAIN_USE_CALLBACKS: all code below would likely be your SDL_AppQuit() function]
     SDL_WaitForGPUIdle(this->_gpu_device);
