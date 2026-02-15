@@ -21,6 +21,11 @@ void Gui::_menu_start()
     GuiUtils::center_table(table);
 }
 
+void Gui::_menu_back()
+{
+    GuiUtils::top_right_widget(Event::Button{e_ntry__gui_back});
+}
+
 void Gui::_menu_settings()
 {
     GuiUtils::MenuEventsTable table{
@@ -31,7 +36,7 @@ void Gui::_menu_settings()
         }
     };
     GuiUtils::center_table(table);
-    GuiUtils::top_right_widget(Event::Button{e_ntry__gui_back});
+    this->_menu_back();
 }
 
 void Gui::_menu_inputs()
@@ -90,5 +95,5 @@ void Gui::_menu_inputs()
         }
     };
     GuiUtils::center_table(table);
-    GuiUtils::top_right_widget(Event::Button{e_ntry__gui_back});
+    this->_menu_back();
 }

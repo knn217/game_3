@@ -24,6 +24,7 @@ protected:
     void _load_menu();
     void _find_menu();
     void _menu_start();
+    void _menu_back();
     void _menu_settings();
     void _menu_inputs();
 private:
