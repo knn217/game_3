@@ -53,8 +53,10 @@ void InputManager::_input_on(DeviceID const &dev_id, KeyID const &key_id)
     if (!this->_key_map_control.has_key(input_dev_key))
         {return;}
     PlayerControl input_player = this->_key_map_control.get_value(input_dev_key);
-    if (!this->_input_active[input_player._player_id])
-        {return;}
+    if (!this->_input_active[input_player._player_id]) {
+        Utils::debug_printf("Inactive player: (%d)", input_player._player_id);
+        return;
+    }
     this->_toggle_input[input_player._player_id] |= (1u << input_player._control_id);
     this->_update_send_from_toggle(input_player._player_id);
     this->_update_internal_from_send(input_player._player_id);
@@ -71,8 +73,10 @@ void InputManager::_input_off(DeviceID const &dev_id, KeyID const &key_id)
     if (!this->_key_map_control.has_key(input_dev_key))
         {return;}
     PlayerControl input_player = this->_key_map_control.get_value(input_dev_key);
-    if (!this->_input_active[input_player._player_id])
-        {return;}
+    if (!this->_input_active[input_player._player_id]) {
+        Utils::debug_printf("Inactive player: (%d)", input_player._player_id);
+        return;
+    }
     this->_toggle_input[input_player._player_id] &= ~(1u << input_player._control_id);
     this->_update_send_from_toggle(input_player._player_id);
     this->_update_internal_from_send(input_player._player_id);

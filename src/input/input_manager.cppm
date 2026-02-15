@@ -75,7 +75,7 @@ public:
 private:
     // const std::endian mEndian{ std::endian::native };
     InputData _input_data{};
-    bool _input_active[e_pn]{ true };
+    bool _input_active[e_pn]{ true, true }; // Only the 1st 2 players are active on init
     InputToggle _toggle_input[e_pn]{ 0 }; // this class represent each button press as 1 bit, good for toggling by window DeviceID but has no context.
     InputAligned _internal_input[e_pn]{}; // this class is byte aligned, better for internal bit operations to find the context.
     InputCompressed _send_input[e_pn]{}; // this class is only 2 bytes but carry the same context as InputAligned, better for sending than toggle input since we can skip finding context on the other end 
