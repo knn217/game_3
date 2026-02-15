@@ -94,28 +94,29 @@ void App::_disconnect_events()
 void App::_event(SDL_Event &event){
     switch (event.type)
     {
-    case SDL_EVENT_QUIT:
+    case SDL_EVENT_QUIT: {
         Utils::debug_printf("Closing app");
         this->_done = true;
-        break;
-    case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
+    } break;
+    case SDL_EVENT_WINDOW_CLOSE_REQUESTED: {
         if (event.window.windowID == SDL_GetWindowID(this->_window)) {
             Utils::debug_printf("Closing app");
             this->_done = true;
         }
-        break;
-    case SDL_EVENT_KEY_DOWN:
-        InputManager::_get_singleton()._input_on(event.key.which, event.key.key);
-        this->_gui._set_debug_text(std::format("Pressed ({}|{}).", SDL_GetKeyName(event.key.key), event.key.which));
-        break;
-    case SDL_EVENT_KEY_UP:
-        InputManager::_get_singleton()._input_off(event.key.which, event.key.key);
-        this->_gui._set_debug_text(std::format("Released ({}|{}).", SDL_GetKeyName(event.key.key), event.key.which));
-        // this->_gui._set_debug_text("Released (%s: %d)", SDL_GetKeyName(event.key.key), event.key.which);
-        break;
-    default:
+    } break;
+    case SDL_EVENT_KEY_DOWN: {
+        std::size_t kb_index = this->_get_kb_index(event.key.which);
+        InputManager::_get_singleton()._input_on(kb_index, event.key.key);
+        this->_gui._set_debug_text(std::format("Pressed ({}|{}).", SDL_GetKeyName(event.key.key), kb_index));
+    } break;
+    case SDL_EVENT_KEY_UP: {
+        std::size_t kb_index = this->_get_kb_index(event.key.which);
+        InputManager::_get_singleton()._input_off(kb_index, event.key.key);
+        this->_gui._set_debug_text(std::format("Released ({}|{}).", SDL_GetKeyName(event.key.key), kb_index));
+    } break;
+    default: {
         // Utils::debug_printf("Un-implemented event (%d)", event.type);
-        break;
+    } break;
     }
 }
 
@@ -138,4 +139,12 @@ void App::_loop(){
         SDL_WaitAndAcquireGPUSwapchainTexture(command_buffer, this->_window, &swapchain_texture, nullptr, nullptr); // Acquire a swapchain texture
         this->_gui._construct_frame(command_buffer, swapchain_texture);
     }
+}
+
+std::size_t App::_get_kb_index(std::int32_t const &_kb_id)
+{
+    this->_keyboards.insert(_kb_id);
+    auto it = this->_keyboards.find(_kb_id);
+    std::size_t index = std::distance(this->_keyboards.begin(), it);
+    return index;
 }
