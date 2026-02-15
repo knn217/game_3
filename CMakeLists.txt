@@ -54,6 +54,10 @@ FetchContent_Declare(entt
     GIT_REPOSITORY https://github.com/skypjack/entt.git
     GIT_TAG        e08302e169690a40500fe6547209fa82f17f913e
 )
+FetchContent_Declare(ordered-map
+    GIT_REPOSITORY https://github.com/Tessil/ordered-map.git
+    GIT_TAG        3f7ee9abc68ce35047250f3723d7760a5362481e
+)
 
 # Set custom args for dependencies
 set(SDL_STATIC ON CACHE BOOL "" FORCE)
@@ -70,6 +74,7 @@ FetchContent_MakeAvailable(
     mio
     thread-pool
     entt
+    ordered-map
 )
 
 file(GLOB_RECURSE PROJECT_SOURCES CONFIGURE_DEPENDS 
@@ -162,6 +167,7 @@ target_include_directories(${PROJECT_NAME} PRIVATE
     ${flatbuffers_SOURCE_DIR}/include
     ${mio_SOURCE_DIR}/include
     ${entt_SOURCE_DIR}/src
+    ${ordered-map_SOURCE_DIR}/include
 )
 
 # link libs
