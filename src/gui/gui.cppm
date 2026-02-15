@@ -20,6 +20,8 @@ public:
     void _event(SDL_Event const &_event);
     void _construct_frame(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture* _swapchain_texture);
 protected:
+    void _connect_events();
+    void _disconnect_events();
     void _switch_menu(Event::Button const &_menu);
     void _load_menu();
     void _find_menu();

@@ -10,6 +10,8 @@ module app;
 
 import utils;
 import input.manager;
+import event.manager;
+import event.app;
 
 App::App(){}
 App::~App(){}
@@ -45,10 +47,15 @@ bool App::_init(){
     // [5] Init gui, input manager
     this->_gui._init(this->_window, this->_gpu_device);
     InputManager::_get_singleton()._load_config("./resources/input/input.json");
+    // [6] Subscribe to receive events
+    this->_connect_events();
     return true;
 }
 
 void App::_deinit(){
+    // Unsubscribe from event manager
+    this->_disconnect_events();
+
     InputManager::_get_singleton()._save_config("./resources/input/input.json");
     // Cleanup
     // [If using SDL_MAIN_USE_CALLBACKS: all code below would likely be your SDL_AppQuit() function]
@@ -58,6 +65,16 @@ void App::_deinit(){
     SDL_DestroyGPUDevice(this->_gpu_device);
     SDL_DestroyWindow(this->_window);
     SDL_Quit();
+}
+
+void App::_connect_events()
+{
+    EventManager::_get_singleton().sink<Event::Exit>().connect<&App::_exit>(*this);
+}
+
+void App::_disconnect_events()
+{
+    EventManager::_get_singleton().sink<Event::Exit>().disconnect<&App::_exit>(*this);
 }
 
 void App::_event(SDL_Event &event){

@@ -9,6 +9,7 @@ module;
 module gui;
 
 import event.manager;
+import event.app;
 import event.gui;
 import language;
 import utils;
@@ -60,18 +61,27 @@ void Gui::_init(SDL_Window* _window, SDL_GPUDevice* _gpu_device)
     IM_ASSERT(font != nullptr);
 
     // Subscribe to receive events
-    EventManager::_get_singleton().sink<Event::Button>().connect<&Gui::_switch_menu>(*this);
-
+    this->_connect_events();
 }
 
 void Gui::_deinit()
 {
     // Unsubscribe from event manager
-    EventManager::_get_singleton().sink<Event::Button>().disconnect<&Gui::_switch_menu>(*this);
+    this->_disconnect_events();
 
     ImGui_ImplSDL3_Shutdown();
     ImGui_ImplSDLGPU3_Shutdown();
     ImGui::DestroyContext();
+}
+
+void Gui::_connect_events()
+{
+    EventManager::_get_singleton().sink<Event::Button>().connect<&Gui::_switch_menu>(*this);
+}
+
+void Gui::_disconnect_events()
+{
+    EventManager::_get_singleton().sink<Event::Button>().disconnect<&Gui::_switch_menu>(*this);
 }
 
 void Gui::_event(SDL_Event const &_event)
@@ -106,7 +116,7 @@ void Gui::_find_menu()
     case e_ntry__gui_back:
         break; // Back is handled at _go_to already
     case e_ntry__gui_exit:
-        // this->get_tree()->quit(); // Close the app
+        EventManager::_get_singleton().trigger(Event::Exit{});
         break;
     default:
         this->_menu_back();

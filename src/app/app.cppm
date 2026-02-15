@@ -16,7 +16,10 @@ public:
     void _loop();
     void _deinit();
 protected:
+    void _connect_events();
+    void _disconnect_events();
     void _event(SDL_Event &event);
+    void _exit() { this->_done = true; }
 private:
     SDL_WindowFlags _window_flags{};
     SDL_Window* _window = nullptr;
