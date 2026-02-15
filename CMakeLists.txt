@@ -101,8 +101,8 @@ target_compile_definitions(${PROJECT_NAME} PRIVATE
     )
 
 # Run flatc before building
-# add_subdirectory(${CMAKE_SOURCE_DIR}/src/language)
-# add_dependencies(${PROJECT_NAME} language_fbs)
+add_subdirectory(${CMAKE_SOURCE_DIR}/src/language)
+add_dependencies(${PROJECT_NAME} language_fbs)
 
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$(Configuration)")
 
