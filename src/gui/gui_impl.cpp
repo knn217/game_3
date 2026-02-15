@@ -102,28 +102,28 @@ void Gui::_switch_menu(Event::Button const &_menu)
 
 void Gui::_find_menu()
 {
-    switch(this->_history.back())
+    switch (this->_history.back())
     {
-    case e_ntry__gui_start:
+    case e_ntry__gui_start: {
         this->_menu_start();
-        break;
-    case e_ntry__gui_settings:
+    } break;
+    case e_ntry__gui_settings: {
         this->_menu_settings();
-        break;
-    case e_ntry__gui_language:
+    } break;
+    case e_ntry__gui_language: {
         // this->_load_language();
-        break;
-    case e_ntry__gui_inputs:
+    } break;
+    case e_ntry__gui_inputs: {
         this->_menu_inputs();
-        break;
-    case e_ntry__gui_back:
-        break; // Back is handled at _go_to already
-    case e_ntry__gui_exit:
+    } break;
+    case e_ntry__gui_back: {
+    } break; // Back is handled at _go_to already
+    case e_ntry__gui_exit: {
         EventManager::_get_singleton().trigger(Event::Exit{});
-        break;
-    default:
+    } break;
+    default: {
         this->_menu_back();
-        break;
+    } break;
     }
 }
 
