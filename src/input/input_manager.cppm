@@ -52,29 +52,28 @@ public:
 
     PlayerControl _get_wait_input(){ return (this->_wait_player_control); }
 
-    void _toggle_wait_input(PlayerIndex player_idx, ControlEncoding ctrl){ this->_wait_player_control = PlayerControl(player_idx, ctrl); }
-    void _toggle_wait_input(std::uint8_t player_idx, std::uint8_t ctrl){ this->_wait_player_control = PlayerControl((PlayerIndex)player_idx, (ControlEncoding)ctrl); }
+    void _toggle_wait_input(std::uint8_t const &player_id, std::uint8_t const &ctrl_id){ this->_wait_player_control = PlayerControl((PlayerIndex)player_id, (ControlEncoding)ctrl_id); }
     void _clear_wait_input(){ this->_wait_player_control = PlayerControl(e_pn, e_control__key_n); }
-    void _activate_input(std::uint8_t index, bool value){ this->_input_active[index] = value; }
-    bool _config_input(const DeviceID& dev_id, const KeyID& key_id);
+    void _activate_input(std::uint8_t const &player_id, bool const &active){ this->_input_active[player_id] = active; }
+    bool _config_input(DeviceID const &dev_id, KeyID const &key_id);
 
-    void _input_on(const DeviceID& dev_id, const KeyID& key_id);
-    void _input_off(const DeviceID& dev_id, const KeyID& key_id);
+    void _input_on(DeviceID const &dev_id, KeyID const &key_id);
+    void _input_off(DeviceID const &dev_id, KeyID const &key_id);
 
     bool _save_config(std::string file_name);
     bool _load_config(std::string file_name);
 
-    InputToggle _get_toggle_input(std::uint8_t index) { return (this->_toggle_input[index]); }
-    InputAligned _get_internal_input(std::uint8_t index) { return (this->_internal_input[index]); }
-    InputCompressed _get_send_input(std::uint8_t index) { return (this->_send_input[index]); }
-    std::string _get_debug_str(std::uint8_t index);
+    InputToggle _get_toggle_input(std::uint8_t const &player_id) { return (this->_toggle_input[player_id]); }
+    InputAligned _get_internal_input(std::uint8_t const &player_id) { return (this->_internal_input[player_id]); }
+    InputCompressed _get_send_input(std::uint8_t const &player_id) { return (this->_send_input[player_id]); }
+    std::string _get_debug_str(std::uint8_t const &player_id);
 
-    bool _input_2_ctrl(PlayerControl& ret, InputDevKey input){ ret = this->_key_map_control.get_safe_value(input); return this->_key_map_control.has_key(input); }
-    bool _input_2_ctrl(PlayerControl& ret, DeviceID dev_id, KeyID key_id){ return (this->_input_2_ctrl(ret, InputDevKey(dev_id, key_id))); }
-    bool _ctrl_2_input(InputDevKey& ret, PlayerControl play){ ret = this->_key_map_control.get_safe_key(play); return this->_key_map_control.has_value(play); }
-    bool _ctrl_2_input(InputDevKey& ret, std::uint8_t index, std::uint8_t ctrl){ return (this->_ctrl_2_input(ret, PlayerControl((PlayerIndex)index, (ControlEncoding)ctrl))); }
+    bool _input_2_ctrl(PlayerControl& ret, InputDevKey const &dev_key){ ret = this->_key_map_control.get_safe_value(dev_key); return this->_key_map_control.has_key(dev_key); }
+    bool _input_2_ctrl(PlayerControl& ret, DeviceID const &dev_id, KeyID const &key_id){ return (this->_input_2_ctrl(ret, InputDevKey(dev_id, key_id))); }
+    bool _ctrl_2_input(InputDevKey& ret, PlayerControl const &play_ctrl){ ret = this->_key_map_control.get_safe_key(play_ctrl); return this->_key_map_control.has_value(play_ctrl); }
+    bool _ctrl_2_input(InputDevKey& ret, std::uint8_t const &player_id, std::uint8_t const &ctrl_id){ return (this->_ctrl_2_input(ret, PlayerControl((PlayerIndex)player_id, (ControlEncoding)ctrl_id))); }
 
-    std::uint8_t _get_input(std::uint8_t input, std::uint8_t index);
+    std::uint8_t _get_input(std::uint8_t const &player_id, std::uint8_t const &ctrl_id);
 private:
     // const std::endian mEndian{ std::endian::native };
     InputData _input_data{};
@@ -88,10 +87,10 @@ private:
     PlayerControl _wait_player_control{ PlayerControl(e_pn, e_control__key_n) };
     KeyMapControl _key_map_control{ KeyMapControl() };
 
-    void _update_send_from_toggle(PlayerIndex index);
-    void _update_internal_from_send(PlayerIndex index);
+    void _update_send_from_toggle(std::uint8_t const &player_id);
+    void _update_internal_from_send(std::uint8_t const &player_id);
 
-    void _to_json(glz::generic& json_config);
-    void _from_json(const glz::generic& json_config);
+    void _to_json(glz::generic &json_config);
+    void _from_json(glz::generic const &json_config);
 
 };

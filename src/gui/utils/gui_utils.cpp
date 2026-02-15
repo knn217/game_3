@@ -56,7 +56,7 @@ namespace GuiUtils{
         ImVec2 group_size = ImGui::GetContentRegionAvail();
         if (_fill && (button_size.x < group_size.x)) { button_size.x = group_size.x; }
         InputManager::_get_singleton()._get_debug_str(_event._player_id);
-        bool pressed = InputManager::_get_singleton()._get_input(_event._control_id, _event._player_id);
+        bool pressed = InputManager::_get_singleton()._get_input(_event._player_id, _event._control_id);
         if (active && pressed){ ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(1.0f, 0.0f, 0.0f, 1.0f)); }
         if (ImGui::Button(button_text.c_str(), button_size)) {
             InputManager::_get_singleton()._toggle_wait_input(_event._player_id, _event._control_id);
