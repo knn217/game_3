@@ -5,6 +5,7 @@ module;
 // C++ standard
 #include <cstdint>
 #include <vector>
+#include <string>
 
 export module gui;
 
