@@ -22,6 +22,13 @@ void Gui::_menu_start()
     GuiUtils::center_table(table);
 }
 
+void Gui::_menu_debug()
+{
+#ifndef NDEBUG
+    GuiUtils::top_left_widget(Event::TextDebug{0, this->_debug_text});
+#endif
+}
+
 void Gui::_menu_back()
 {
     GuiUtils::top_right_widget(Event::Button{e_ntry__gui_back});

@@ -19,6 +19,7 @@ public:
     void _deinit();
     void _event(SDL_Event const &_event);
     void _construct_frame(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture* _swapchain_texture);
+    void _set_debug_text(std::string const &_text);
 protected:
     void _connect_events();
     void _disconnect_events();
@@ -26,9 +27,13 @@ protected:
     void _load_menu();
     void _find_menu();
     void _menu_start();
-    void _menu_back();
     void _menu_settings();
     void _menu_inputs();
+    void _menu_back();
+    void _menu_debug();
 private:
     std::vector<std::uint8_t> _history{e_ntry__gui_start};
+#ifndef NDEBUG
+    std::string _debug_text{"Default debug text"};
+#endif
 };

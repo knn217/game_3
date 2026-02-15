@@ -6,6 +6,9 @@ module;
 #include <backends/imgui_impl_sdl3.h>
 #include <backends/imgui_impl_sdlgpu3.h>
 
+// C++ standard
+#include <string>
+
 module gui;
 
 import event.manager;
@@ -190,5 +193,13 @@ void Gui::_load_menu()
     bool open_ptr = true;
     ImGui::Begin("menu_window", &open_ptr, window_flags);
     this->_find_menu();
+    this->_menu_debug();
     ImGui::End();
+}
+
+void Gui::_set_debug_text(std::string const &_text)
+{
+#ifndef NDEBUG
+    this->_debug_text = _text;
+#endif
 }

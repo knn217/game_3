@@ -76,6 +76,13 @@ namespace GuiUtils{
         if (active && pressed){ ImGui::PopStyleColor(1); }
     }
 
+    void top_left_widget(Event::Variant const &_widget_event)
+    {
+        const ImVec2 top_left{ImGui::GetStyle().FramePadding};
+        ImGui::SetCursorPos(top_left);
+        std::visit([](auto&& _arg){ GuiUtils::create_event_widget(_arg); }, _widget_event);
+    }
+
     void top_right_widget(Event::Variant const &_widget_event)
     {
         static ImVec2 top_right{ImGui::GetContentRegionAvail().x, ImGui::GetStyle().FramePadding.y};
