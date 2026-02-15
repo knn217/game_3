@@ -50,6 +50,10 @@ namespace GuiUtils{
 
     void create_event_widget(Event::ConfigKb const &_event, bool const &_fill)
     {
+        const ImVec4 player_colors[e_pn]{
+            {1.0f, 0.0f, 0.0f, 1.0f},
+            {0.0f, 0.0f, 1.0f, 1.0f}
+        };
         std::string button_text{std::to_string(_event._player_id) + ": "};
         InputDevKey input_dev_key{};
         bool active = (InputManager::_get_singleton()._ctrl_2_input(input_dev_key, _event._player_id, _event._control_id))
@@ -65,7 +69,7 @@ namespace GuiUtils{
         if (_fill && (button_size.x < group_size.x)) { button_size.x = group_size.x; }
         InputManager::_get_singleton()._get_debug_str(_event._player_id);
         bool pressed = InputManager::_get_singleton()._get_input(_event._player_id, _event._control_id);
-        if (active && pressed){ ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(1.0f, 0.0f, 0.0f, 1.0f)); }
+        if (active && pressed){ ImGui::PushStyleColor(ImGuiCol_Button, player_colors[_event._player_id]); }
         if (ImGui::Button(button_text.c_str(), button_size)) {
             InputManager::_get_singleton()._toggle_wait_input(_event._player_id, _event._control_id);
         }
