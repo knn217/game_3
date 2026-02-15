@@ -7,6 +7,7 @@ module gui;
 import language;
 import gui.utils;
 import input.data;
+import input.manager;
 
 void Gui::_menu_start()
 {
@@ -58,6 +59,7 @@ void Gui::_menu_inputs()
             Event::Text{e_ntry__control__jump,    LanguageManager::_get_singleton()._get_entry(e_ntry__control__jump).data()},
             Event::Text{e_ntry__control__shield,  LanguageManager::_get_singleton()._get_entry(e_ntry__control__shield).data()},
             Event::Text{e_ntry__control__run,     LanguageManager::_get_singleton()._get_entry(e_ntry__control__run).data()},
+            Event::TextDebug{0,     "Bits"},
         },
         {
             Event::ConfigKb{e_ntry__control__up,      0, e_control__up},
@@ -75,6 +77,7 @@ void Gui::_menu_inputs()
             Event::ConfigKb{e_ntry__control__jump,    0, e_control__jump},
             Event::ConfigKb{e_ntry__control__shield,  0, e_control__shield},
             Event::ConfigKb{e_ntry__control__run,     0, e_control__run},
+            Event::TextDebug{0, InputManager::_get_singleton()._get_debug_str(0)},
         },
         {
             Event::ConfigKb{e_ntry__control__up,      1, e_control__up},
@@ -92,6 +95,7 @@ void Gui::_menu_inputs()
             Event::ConfigKb{e_ntry__control__jump,    1, e_control__jump},
             Event::ConfigKb{e_ntry__control__shield,  1, e_control__shield},
             Event::ConfigKb{e_ntry__control__run,     1, e_control__run},
+            Event::TextDebug{0, InputManager::_get_singleton()._get_debug_str(1)},
         }
     };
     GuiUtils::center_table(table);

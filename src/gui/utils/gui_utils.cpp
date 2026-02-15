@@ -29,6 +29,14 @@ namespace GuiUtils{
         ImGui::Text("%s", _event._text.c_str());
     }
 
+    void create_event_widget(Event::TextDebug const &_event, bool const &_fill)
+    {
+#ifndef NDEBUG
+        ImGui::AlignTextToFramePadding();
+        ImGui::Text("%s", _event._text.c_str());
+#endif
+    }
+
     void create_event_widget(Event::Button const &_event, bool const &_fill)
     {
         std::string button_text{LanguageManager::_get_singleton()._get_entry(_event._id)};

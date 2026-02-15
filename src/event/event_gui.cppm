@@ -22,6 +22,9 @@ export namespace Event{
     struct Text : public Widget{
         std::string _text{};
     };
+    struct TextDebug : public Widget{
+        std::string _text{};
+    };
     struct TextInput : public Widget{
         std::string _text{};
     };
@@ -34,6 +37,7 @@ export namespace Event{
         Slider,
         CheckBox,
         Text,
+        TextDebug,
         TextInput,
         ConfigKb
     >;
