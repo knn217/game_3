@@ -25,7 +25,18 @@ bool App::_init(){
         Utils::debug_printf("Error: SDL_Init(): %s", SDL_GetError());
         return false;
     }
-    // [2] Create SDL window graphics context
+    // [2] Set SDL hint
+#if defined(_WIN32) || defined(_WIN64)
+    SDL_SetHint(SDL_HINT_WINDOWS_RAW_KEYBOARD, "1");
+#elif defined(__linux__)
+#define USE_XINPUT2_KEYBOARD
+#define SDL_VIDEO_DRIVER_X11_XINPUT2
+#define SDL_VIDEO_DRIVER_X11
+    //SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "wayland");
+    SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "x11");
+    SDL_SetHintWithPriority(SDL_HINT_WINDOWS_RAW_KEYBOARD, "1", SDL_HINT_OVERRIDE);
+#endif
+    // [3] Create SDL window graphics context
     float main_scale = SDL_GetDisplayContentScale(SDL_GetPrimaryDisplay());
     this->_window_flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIDDEN | SDL_WINDOW_HIGH_PIXEL_DENSITY;
     this->_window = SDL_CreateWindow("Dear ImGui SDL3+SDL_GPU example", (int)(1280 * main_scale), (int)(800 * main_scale), this->_window_flags);
@@ -35,22 +46,22 @@ bool App::_init(){
     }
     SDL_SetWindowPosition(this->_window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
     SDL_ShowWindow(this->_window);
-    // [3] Create GPU Device
+    // [4] Create GPU Device
     this->_gpu_device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_SPIRV | SDL_GPU_SHADERFORMAT_DXIL | SDL_GPU_SHADERFORMAT_MSL | SDL_GPU_SHADERFORMAT_METALLIB, true, nullptr);
     if (this->_gpu_device == nullptr) {
         Utils::debug_printf("Error: SDL_CreateGPUDevice(): %s", SDL_GetError());
         return false;
     }
-    // [4] Claim window for GPU Device
+    // [5] Claim window for GPU Device
     if (!SDL_ClaimWindowForGPUDevice(this->_gpu_device, this->_window)) {
         Utils::debug_printf("Error: SDL_ClaimWindowForGPUDevice(): %s", SDL_GetError());
         return false;
     }
     SDL_SetGPUSwapchainParameters(this->_gpu_device, this->_window, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, SDL_GPU_PRESENTMODE_VSYNC);
-    // [5] Init gui, input manager
+    // [6] Init gui, input manager
     this->_gui._init(this->_window, this->_gpu_device);
     InputManager::_get_singleton()._load_config(INPUT_PATH);
-    // [6] Subscribe to receive events
+    // [7] Subscribe to receive events
     this->_connect_events();
     return true;
 }
