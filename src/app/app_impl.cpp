@@ -57,6 +57,7 @@ bool App::_init(){
     SDL_SetGPUSwapchainParameters(this->_gpu_device, this->_window, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, SDL_GPU_PRESENTMODE_VSYNC);
     // [6] Init gui, input manager
     this->_gui._init(this->_window, this->_gpu_device);
+    this->_gui._set_debug_text(std::format("Current display server: ({}).", CURRENT_DISPLAY_SERVER));
     InputManager::_get_singleton()._load_config(INPUT_PATH);
     // [7] Subscribe to receive events
     this->_connect_events();
