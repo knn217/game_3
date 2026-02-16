@@ -22,7 +22,9 @@ App::~App(){}
 bool App::_init(){
     // [1] Set SDL hint
     SDL_SetHintWithPriority(SDL_HINT_WINDOWS_RAW_KEYBOARD, "1", SDL_HINT_OVERRIDE);
-#if defined(__linux__)
+#if defined(_WIN32) || defined(_WIN64)
+#define CURRENT_DISPLAY_SERVER "windows"
+#elif defined(__linux__)
 #define CURRENT_DISPLAY_SERVER "wayland"
 // #define CURRENT_DISPLAY_SERVER "x11"
     SDL_SetHintWithPriority(SDL_HINT_VIDEO_DRIVER, CURRENT_DISPLAY_SERVER, SDL_HINT_OVERRIDE);
