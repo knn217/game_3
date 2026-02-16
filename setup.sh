@@ -85,7 +85,8 @@ build(){
         -DCMAKE_C_COMPILER=clang 
         -DCMAKE_CXX_COMPILER=clang++
         -DCMAKE_CXX_FLAGS="-stdlib=libc++"
-        -DCMAKE_EXE_LINKER_FLAGS="-stdlib=libc++"
+        # The extra flags beside libc++ is for linking clang libraries statically, these libs are not native on linux systems
+        -DCMAKE_EXE_LINKER_FLAGS="-stdlib=libc++ -static-libstdc++ -static-libgcc"
         -G Ninja
         # --log-level=VERBOSE
         # --trace-expand
