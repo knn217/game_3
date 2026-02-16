@@ -20,22 +20,19 @@ App::App(){}
 App::~App(){}
 
 bool App::_init(){
-    // [1] Setup SDL
+    // [1] Set SDL hint
+    SDL_SetHintWithPriority(SDL_HINT_WINDOWS_RAW_KEYBOARD, "1", SDL_HINT_OVERRIDE);
+#if defined(__linux__)
+#define CURRENT_DISPLAY_SERVER "wayland"
+// #define CURRENT_DISPLAY_SERVER "x11"
+    SDL_SetHintWithPriority(SDL_HINT_VIDEO_DRIVER, CURRENT_DISPLAY_SERVER, SDL_HINT_OVERRIDE);
+    Utils::debug_printf("Current display server: (%s)", CURRENT_DISPLAY_SERVER);
+#endif
+    // [2] Setup SDL
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD)) {
         Utils::debug_printf("Error: SDL_Init(): %s", SDL_GetError());
         return false;
     }
-    // [2] Set SDL hint
-#if defined(_WIN32) || defined(_WIN64)
-    SDL_SetHint(SDL_HINT_WINDOWS_RAW_KEYBOARD, "1");
-#elif defined(__linux__)
-#define USE_XINPUT2_KEYBOARD
-#define SDL_VIDEO_DRIVER_X11_XINPUT2
-#define SDL_VIDEO_DRIVER_X11
-    //SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "wayland");
-    SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "x11");
-    SDL_SetHintWithPriority(SDL_HINT_WINDOWS_RAW_KEYBOARD, "1", SDL_HINT_OVERRIDE);
-#endif
     // [3] Create SDL window graphics context
     float main_scale = SDL_GetDisplayContentScale(SDL_GetPrimaryDisplay());
     this->_window_flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIDDEN | SDL_WINDOW_HIGH_PIXEL_DENSITY;
