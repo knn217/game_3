@@ -1,0 +1,7 @@
+- Add language loading (may have emoji fore lang flag?)
+- Add thread pool
+- Add online
+- Add version validation with hashing
+- Add common loading screen
+- Add runtime scripting (maybe custom lang)
+- Add voxel engine
