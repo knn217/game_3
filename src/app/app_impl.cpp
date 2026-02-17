@@ -124,6 +124,16 @@ void App::_loop(){
     // Main loop
     while (!this->_done)
     {
+        // Handle reseting all overlapped keys before checking events
+        const bool* state = SDL_GetKeyboardState(NULL);
+        for (auto const &_key : InputManager::_get_singleton()._get_overlapped_keys()) {
+            // Check if key is currently released on all keyboards
+            if (!state[_key]) {
+                // Release this key for all devices
+                InputManager::_get_singleton()._input_off_all(_key);
+            }
+        }
+
         SDL_Event event;
         while (SDL_PollEvent(&event)) {
             this->_gui._event(event);

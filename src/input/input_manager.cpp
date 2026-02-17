@@ -42,6 +42,7 @@ bool InputManager::_config_input(DeviceID const &dev_id, KeyID const &key_id)
     this->_key_map_control.erase_value(this->_wait_player_control); // erase the old input
     this->_key_map_control.insert(input_dev_key, this->_wait_player_control); // assign the new input
     this->_wait_player_control = PlayerControl(e_pn, e_control__key_n); // no longer waiting
+    this->_registered_devices.emplace(dev_id);
     this->_refresh_overlapped_keys_from_map();
     Utils::debug_printf("Assign: input (%d | %d) -> control (%d | %d)",
         dev_id, key_id, this->_wait_player_control._player_id, this->_wait_player_control._control_id);
@@ -86,6 +87,20 @@ void InputManager::_input_off(DeviceID const &dev_id, KeyID const &key_id)
     Utils::debug_printf("OFF: (%d|%s) -> (%d|%d)",
         dev_id, SDL_GetKeyName(SDL_GetKeyFromScancode(key_id, SDL_KMOD_NONE, false)), input_player._player_id, input_player._control_id);
     return;
+}
+//----------------------------------------------------------------
+void InputManager::_input_on_all(KeyID const &key_id)
+{
+    for (auto const &_dev_id : this->_registered_devices) {
+        this->_input_on(_dev_id, key_id);
+    }
+}
+//----------------------------------------------------------------
+void InputManager::_input_off_all(KeyID const &key_id)
+{
+    for (auto const &_dev_id : this->_registered_devices) {
+        this->_input_off(_dev_id, key_id);
+    }
 }
 //----------------------------------------------------------------
 void InputManager::_update_send_from_toggle(std::uint8_t const &player_id)
@@ -133,7 +148,7 @@ void InputManager::_refresh_overlapped_keys_from_map()
     Utils::debug_printf("Refreshing the set of overlapped kb keycodes from mapping");
     // [1] Clear the current set of overlapped
     this->_overlapped_keys.clear();
-    std::set<SDL_Keycode> keys;
+    std::set<KeyID> keys;
     for (auto const &_input_crl : this->_key_map_control.get_keys()) {
         auto const &[it, success] = keys.emplace(_input_crl._key_id);
         if (!success) { continue; }
@@ -161,6 +176,7 @@ void InputManager::_from_json(glz::generic const &json_config) {
                 json_config[SAVE_JSON__KEY_MAPPING_CONTROL][std::to_string(i)][std::to_string(j)][SAVE_JSON__DEV_ID].as<std::int32_t>(),
                 json_config[SAVE_JSON__KEY_MAPPING_CONTROL][std::to_string(i)][std::to_string(j)][SAVE_JSON__KEY_ID].as<KeyID>());
             this->_key_map_control.insert(input_dev_key, PlayerControl((PlayerIndex)i, (ControlEncoding)j));
+            this->_registered_devices.emplace(input_dev_key._dev_id);
         }
     }
     this->_refresh_overlapped_keys_from_map();

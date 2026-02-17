@@ -72,6 +72,8 @@ public:
 
     void _input_on(DeviceID const &dev_id, KeyID const &key_id);
     void _input_off(DeviceID const &dev_id, KeyID const &key_id);
+    void _input_on_all(KeyID const &key_id);
+    void _input_off_all(KeyID const &key_id);
 
     bool _save_config(std::string file_name);
     bool _load_config(std::string file_name);
@@ -87,6 +89,7 @@ public:
     bool _ctrl_2_input(InputDevKey& ret, std::uint8_t const &player_id, std::uint8_t const &ctrl_id){ return (this->_ctrl_2_input(ret, PlayerControl((PlayerIndex)player_id, (ControlEncoding)ctrl_id))); }
 
     std::uint8_t _get_input(std::uint8_t const &player_id, std::uint8_t const &ctrl_id);
+    std::set<KeyID> _get_overlapped_keys() { return this->_overlapped_keys; }
 private:
     // const std::endian mEndian{ std::endian::native };
     InputData _input_data{};
@@ -101,7 +104,8 @@ private:
     KeyMapControl _key_map_control{ KeyMapControl() };
     // Currently there is a bug where overlapped keys eat key-release events
     // Track overlapped keys, to check the global state of these keys every frame
-    std::set<SDL_Keycode> _overlapped_keys{};
+    std::set<KeyID> _overlapped_keys{};
+    std::set<DeviceID> _registered_devices{};
 
     void _refresh_overlapped_keys_from_map(); // Refresh the overlapped keys based on _key_map_control
 
