@@ -50,7 +50,8 @@ private:
 };
 
 export enum LanguageEntry : std::size_t {
-    e_ntry__gui_start,          // gui.main_menu.buttons
+    e_ntry__gui_main,          // gui.main_menu.buttons
+    e_ntry__gui_start,
     e_ntry__gui_online,
     e_ntry__gui_settings,
     e_ntry__gui_language,

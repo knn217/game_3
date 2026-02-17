@@ -150,7 +150,8 @@ void LanguageManager::_disconnect_events()
 LanguageVec LanguageManager::_generate_key_vector()
 {
     LanguageVec key_vector(e_ntry__last);
-    key_vector[e_ntry__gui_start] = "gui_start";                    // gui.main_menu.buttons
+    key_vector[e_ntry__gui_main] = "gui_main";                    // gui.main_menu.buttons
+    key_vector[e_ntry__gui_start] = "gui_start";
     key_vector[e_ntry__gui_online] = "gui_online";
     key_vector[e_ntry__gui_settings] = "gui_settings";
     key_vector[e_ntry__gui_language] = "gui_language";

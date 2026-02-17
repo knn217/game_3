@@ -9,7 +9,7 @@ import gui.utils;
 import input.data;
 import input.manager;
 
-void Gui::_menu_start()
+void Gui::_menu_main()
 {
     GuiUtils::MenuEventsTable table{
         {
@@ -32,6 +32,11 @@ void Gui::_menu_debug()
 void Gui::_menu_back()
 {
     GuiUtils::top_right_widget(Event::Button{e_ntry__gui_back});
+}
+
+void Gui::_menu_start()
+{
+    this->_menu_back();
 }
 
 void Gui::_menu_settings()

@@ -99,6 +99,9 @@ void Gui::_find_menu()
 {
     switch (this->_history.back())
     {
+    case e_ntry__gui_main: {
+        this->_menu_main();
+    } break;
     case e_ntry__gui_start: {
         this->_menu_start();
     } break;

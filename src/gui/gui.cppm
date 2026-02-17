@@ -27,13 +27,14 @@ protected:
     void _switch_menu(Event::Button const &_menu);
     void _load_menu();
     void _find_menu();
+    void _menu_main();
     void _menu_start();
     void _menu_settings();
     void _menu_inputs();
     void _menu_back();
     void _menu_debug();
 private:
-    std::vector<std::uint8_t> _history{e_ntry__gui_start};
+    std::vector<std::uint8_t> _history{e_ntry__gui_main};
 #ifndef NDEBUG
     std::string _debug_text{"Default debug text"};
 #endif

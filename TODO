@@ -1,4 +1,3 @@
-- Remove start menu (deprecated)
 - Fix GUI sizing issue when switching menu
 - Fix input release bug (allow repeat and clear instantly)
 - Fix font sizing issue
