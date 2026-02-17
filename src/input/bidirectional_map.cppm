@@ -1,4 +1,8 @@
 module;
+// Dependencies
+// #include "glaze/glaze.hpp"
+// #include "glaze/core/reflect.hpp"
+
 // C++ standard
 #include <unordered_set>
 #include <set>
@@ -115,6 +119,22 @@ public:
         }
         return v_itr->second;
     }
+    std::set<Key_T> get_keys() const
+    {
+        std::set<Key_T> ret{};
+        for (auto const &_key_val : this->m_key_tree) {
+            ret.emplace_hint(ret.end(), _key_val.first);
+        }
+        return ret;
+    }
+    std::set<Value_T> get_values() const
+    {
+        std::set<Value_T> ret{};
+        for (auto const &_val_key : this->m_value_tree) {
+            ret.emplace_hint(ret.end(), _val_key.first);
+        }
+        return ret;
+    }
     size_t size() const
     {
         return this->m_key_tree.size() + this->m_value_tree.size();
@@ -167,10 +187,25 @@ public:
 };
 
 
+// template <typename T>
+// struct GlazeHash
+// {
+//     size_t operator()(const T& obj) const noexcept
+//     {
+//         size_t seed = 0;
+//         glz::for_each_field(obj, [&](auto& field) {
+//             using FieldType = std::decay_t<decltype(field)>;
+//             size_t h = std::hash<FieldType>{}(field);
+//             seed ^= h + 0x9e3779b97f4a7c15ULL + (seed<<6) + (seed>>2);
+//         });
+//         return seed;
+//     }
+// };
 
-template<class Key_T, class Value_T>
-using UnorderedBiMap = BiMap<
-    Key_T, Value_T,
-    std::unordered_set<std::pair<Key_T, Value_T>, CompareFirstToSecond<Key_T, Value_T>>,
-    std::unordered_set<std::pair<Value_T, Key_T>, CompareFirstToSecond<Value_T, Key_T>>
->;
+
+// export template<class Key_T, class Value_T>
+// using UnorderedBiMap = BiMap<
+//     Key_T, Value_T,
+//     std::unordered_set<std::pair<Key_T, Value_T>, GlazeHash<std::pair<Key_T, Value_T>>>,
+//     std::unordered_set<std::pair<Value_T, Key_T>, GlazeHash<std::pair<Value_T, Key_T>>>
+// >;

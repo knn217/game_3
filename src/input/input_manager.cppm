@@ -8,6 +8,7 @@ module;
 #include <string>
 #include <algorithm>
 #include <bit>
+#include <set>
 
 export module input.manager;
 
@@ -24,6 +25,13 @@ export struct InputDevKey{
     DeviceID    _dev_id{};
     KeyID       _key_id{};
 };
+// template<>
+// struct glz::meta<InputDevKey> {
+//     static constexpr auto value = object(
+//         &InputDevKey::_dev_id,
+//         &InputDevKey::_key_id
+//     );
+// };
 inline bool operator==(InputDevKey const &_x, InputDevKey const &_y){ return _x._dev_id == _y._dev_id && _x._key_id == _y._key_id; }
 inline bool operator< (InputDevKey const &_x, InputDevKey const &_y){ return _x._dev_id < _y._dev_id || (!(_y._dev_id < _x._dev_id) && _x._key_id < _y._key_id); }
 inline bool operator> (InputDevKey const &_x, InputDevKey const &_y){ return _y < _x; }
@@ -34,6 +42,13 @@ export struct PlayerControl{
     PlayerIndex     _player_id{};
     ControlEncoding _control_id{};
 };
+// template<>
+// struct glz::meta<PlayerControl> {
+//     static constexpr auto value = object(
+//         &PlayerControl::_player_id,
+//         &PlayerControl::_control_id
+//     );
+// };
 inline bool operator==(PlayerControl const &_x, PlayerControl const &_y){ return _x._player_id == _y._player_id && _x._control_id == _y._control_id; }
 inline bool operator< (PlayerControl const &_x, PlayerControl const &_y){ return _x._player_id < _y._player_id || (!(_y._player_id < _x._player_id) && _x._control_id < _y._control_id); }
 inline bool operator> (PlayerControl const &_x, PlayerControl const &_y){ return _y < _x; }
@@ -84,6 +99,11 @@ private:
 
     PlayerControl _wait_player_control{ PlayerControl(e_pn, e_control__key_n) };
     KeyMapControl _key_map_control{ KeyMapControl() };
+    // Currently there is a bug where overlapped keys eat key-release events
+    // Track overlapped keys, to check the global state of these keys every frame
+    std::set<SDL_Keycode> _overlapped_keys{};
+
+    void _refresh_overlapped_keys_from_map(); // Refresh the overlapped keys based on _key_map_control
 
     void _update_send_from_toggle(std::uint8_t const &player_id);
     void _update_internal_from_send(std::uint8_t const &player_id);
