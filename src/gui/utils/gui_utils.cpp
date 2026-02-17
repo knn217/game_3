@@ -60,7 +60,7 @@ namespace GuiUtils{
             && (0 != input_dev_key._key_id);
         if (active) {
             button_text += std::to_string(input_dev_key._dev_id)
-                + " | " + std::string(SDL_GetKeyName(input_dev_key._key_id));
+                + " | " + std::string(SDL_GetKeyName(SDL_GetKeyFromScancode(input_dev_key._key_id, SDL_KMOD_NONE, false)));
         } else {
             button_text.append(LanguageManager::_get_singleton()._get_entry(_event._id));
         }

@@ -64,7 +64,7 @@ void InputManager::_input_on(DeviceID const &dev_id, KeyID const &key_id)
     this->_update_internal_from_send(input_player._player_id);
     // this->updateSavedFromSend(input_player._player_id);
     Utils::debug_printf("ON: (%d|%s) -> (%d|%d)",
-        dev_id, SDL_GetKeyName(key_id), input_player._player_id, input_player._control_id);
+        dev_id, SDL_GetKeyName(SDL_GetKeyFromScancode(key_id, SDL_KMOD_NONE, false)), input_player._player_id, input_player._control_id);
     return;
 }
 //----------------------------------------------------------------
@@ -84,7 +84,7 @@ void InputManager::_input_off(DeviceID const &dev_id, KeyID const &key_id)
     this->_update_internal_from_send(input_player._player_id);
     // this->updateSavedFromSend(input_player._player_id);
     Utils::debug_printf("OFF: (%d|%s) -> (%d|%d)",
-        dev_id, SDL_GetKeyName(key_id), input_player._player_id, input_player._control_id);
+        dev_id, SDL_GetKeyName(SDL_GetKeyFromScancode(key_id, SDL_KMOD_NONE, false)), input_player._player_id, input_player._control_id);
     return;
 }
 //----------------------------------------------------------------

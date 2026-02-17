@@ -19,7 +19,7 @@ import bimap;
 //-------------------------------------------------------------------------
 // [1] Input layer: Physical devices and key presses, same for all games
 using DeviceID = std::int32_t;
-using KeyID = SDL_Keycode;
+using KeyID = SDL_Scancode;
 using InputToggle = std::uint16_t;
 export struct InputDevKey{
     DeviceID    _dev_id{};

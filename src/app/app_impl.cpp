@@ -106,13 +106,13 @@ void App::_event(SDL_Event &event){
     } break;
     case SDL_EVENT_KEY_DOWN: {
         std::size_t kb_index = this->_get_kb_index(event.key.which);
-        InputManager::_get_singleton()._input_on(kb_index, event.key.key);
-        this->_gui._set_debug_text(std::format("Pressed ({}|{}).", SDL_GetKeyName(event.key.key), kb_index));
+        InputManager::_get_singleton()._input_on(kb_index, event.key.scancode);
+        this->_gui._set_debug_text(std::format("Pressed ({}|{}).", SDL_GetKeyName(SDL_GetKeyFromScancode(event.key.scancode, SDL_KMOD_NONE, false)), kb_index));
     } break;
     case SDL_EVENT_KEY_UP: {
         std::size_t kb_index = this->_get_kb_index(event.key.which);
-        InputManager::_get_singleton()._input_off(kb_index, event.key.key);
-        this->_gui._set_debug_text(std::format("Released ({}|{}).", SDL_GetKeyName(event.key.key), kb_index));
+        InputManager::_get_singleton()._input_off(kb_index, event.key.scancode);
+        this->_gui._set_debug_text(std::format("Released ({}|{}).", SDL_GetKeyName(SDL_GetKeyFromScancode(event.key.scancode, SDL_KMOD_NONE, false)), kb_index));
     } break;
     default: {
         // Utils::debug_printf("Un-implemented event (%d)", event.type);
