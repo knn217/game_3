@@ -17,13 +17,42 @@ module;
 
 module language;
 
+import event.manager;
+import event.gui;
 import utils;
+
+#define LANG_PATH           "./resources/language/"
+#define LANG_MMAP           "./resources/language/memmap/"
+#define LANG_DEFAULT        LANG_PATH "EN_default.json"
+#define LANG_DEFAULT_MMAP   LANG_MMAP "EN_default.json"
 
 bool LanguageManager::_lang_try_load(std::string const &lang_file_path, std::string const &mmap_path)
 {
+    Utils::debug_printf("Loading language from (%s) into map (%s)", lang_file_path.c_str(), mmap_path.c_str());
     if (this->_load_mmap(mmap_path)) { return true; }
     if (!this->_lang_export_flatbuf(lang_file_path, mmap_path)) { return false; }
-    return (this->_load_mmap(mmap_path));
+    if (!this->_load_mmap(mmap_path)) { return false; }
+    return true;
+}
+
+void LanguageManager::_lang_gui_load(Event::Combo const &_event)
+{
+    const std::string lang_file_path = LANG_PATH + _event._current;
+    const std::string mmap_path = LANG_MMAP + _event._current;
+    if (!this->_lang_try_load(lang_file_path, mmap_path)){
+        // Load previous language mmap if failed
+        this->_load_mmap(this->_prev_mmap);
+    }
+}
+
+LanguageVec LanguageManager::_get_lang_files() const
+{
+    auto files = Utils::list_dir_files(LANG_PATH);
+    LanguageVec file_names{};
+    for (auto const &_file : files) {
+        file_names.push_back(_file.filename().string());
+    }
+    return file_names;
 }
 
 bool LanguageManager::_lang_export_flatbuf(std::string const &lang_file_path, std::string const &out_mmap_path)
@@ -79,6 +108,7 @@ bool LanguageManager::_load_mmap(std::string const &mmap_path) {
     }
     // 2. Refresh the FlatBuffer root pointer to the new memory location
     this->_lang_data = GetLanguagePack(this->_lang_mmap_src.data());
+    this->_prev_mmap = mmap_path;
     return true;
 }
 
@@ -105,6 +135,16 @@ size_t LanguageManager::_count() const {
     // 3. Ensure the vector itself isn't null in the buffer
     if (nullptr == entries) { return 0; }
     return entries->size();
+}
+
+void LanguageManager::_connect_events()
+{
+    EventManager::_get_singleton().sink<Event::Combo>().connect<&LanguageManager::_lang_gui_load>(*this);
+}
+
+void LanguageManager::_disconnect_events()
+{
+    EventManager::_get_singleton().sink<Event::Combo>().disconnect<&LanguageManager::_lang_gui_load>(*this);
 }
 
 LanguageVec LanguageManager::_generate_key_vector()

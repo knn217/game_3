@@ -3,6 +3,7 @@ module;
 // C++ standard
 #include <cstdint>
 #include <string>
+#include <vector>
 #include <variant>
 
 export module event.gui;
@@ -32,6 +33,11 @@ export namespace Event{
         int _player_id{};
         int _control_id{};
     };
+    struct Combo : public Widget{
+        std::string _text{};
+        std::string _current{};
+        std::vector<std::string> _options{};
+    };
     using Variant =  std::variant<
         Button,
         Slider,
@@ -39,6 +45,7 @@ export namespace Event{
         Text,
         TextDebug,
         TextInput,
-        ConfigKb
+        ConfigKb,
+        Combo
     >;
 }

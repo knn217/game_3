@@ -18,18 +18,18 @@ import utils;
 import input.manager;
 
 namespace GuiUtils{
-    void create_event_widget(Event::Variant const &_event, bool const &_fill)
+    void create_event_widget(Event::Variant _event, bool const &_fill)
     {
         Utils::debug_printf("This is the default variant event, please implement the correct event type");
     }
 
-    void create_event_widget(Event::Text const &_event, bool const &_fill)
+    void create_event_widget(Event::Text _event, bool const &_fill)
     {
         ImGui::AlignTextToFramePadding();
         ImGui::Text("%s", _event._text.c_str());
     }
 
-    void create_event_widget(Event::TextDebug const &_event, bool const &_fill)
+    void create_event_widget(Event::TextDebug _event, bool const &_fill)
     {
 #ifndef NDEBUG
         ImGui::AlignTextToFramePadding();
@@ -37,7 +37,7 @@ namespace GuiUtils{
 #endif
     }
 
-    void create_event_widget(Event::Button const &_event, bool const &_fill)
+    void create_event_widget(Event::Button _event, bool const &_fill)
     {
         std::string button_text{LanguageManager::_get_singleton()._get_entry(_event._id)};
         ImVec2 button_size = ImGui::CalcTextSize(button_text.c_str()) + ImGui::GetStyle().FramePadding * 2;
@@ -48,7 +48,7 @@ namespace GuiUtils{
         }
     }
 
-    void create_event_widget(Event::ConfigKb const &_event, bool const &_fill)
+    void create_event_widget(Event::ConfigKb _event, bool const &_fill)
     {
         const ImVec4 player_colors[e_pn]{
             {1.0f, 0.0f, 0.0f, 1.0f},
@@ -71,9 +71,33 @@ namespace GuiUtils{
         bool pressed = InputManager::_get_singleton()._get_input(_event._player_id, _event._control_id);
         if (active && pressed){ ImGui::PushStyleColor(ImGuiCol_Button, player_colors[_event._player_id]); }
         if (ImGui::Button(button_text.c_str(), button_size)) {
+            // Correct design is to trigger via EventManager so that all class can receive event
+            // But this event is too specific for Keyboard -> only InputManager use this
             InputManager::_get_singleton()._toggle_wait_input(_event._player_id, _event._control_id);
         }
         if (active && pressed){ ImGui::PopStyleColor(1); }
+    }
+
+    void create_event_widget(Event::Combo _event, bool const &_fill)
+    {
+        static std::string current_item = _event._current;
+        static float width = ImGui::CalcTextSize(current_item.c_str()).x + ImGui::GetFrameHeight() + ImGui::GetStyle().FramePadding.x * 2;
+        ImGui::SetNextItemWidth(width);
+        if (ImGui::BeginCombo(_event._text.c_str(), current_item.c_str())) // The second parameter is the label previewed before opening the combo.
+        {
+            for (auto const &_option : _event._options)
+            {
+                bool is_selected = (current_item == _option); // You can store your selection however you want, outside or inside your objects
+                if (ImGui::Selectable(_option.c_str(), is_selected)) {
+                    current_item = _option;
+                    _event._current = _option;
+                    width = ImGui::CalcTextSize(current_item.c_str()).x + ImGui::GetFrameHeight() + ImGui::GetStyle().FramePadding.x * 2;
+                    EventManager::_get_singleton().trigger(_event);
+                }
+                if (is_selected) { ImGui::SetItemDefaultFocus(); } // Focus on the selected item
+            }
+            ImGui::EndCombo();
+        }
     }
 
     void top_left_widget(Event::Variant const &_widget_event)

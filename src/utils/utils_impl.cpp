@@ -77,5 +77,17 @@ namespace Utils{
         return true;
     }
 
+    FilesVec list_dir_files(std::string const &_dir)
+    {
+        FilesVec result{};
+        for (const auto& _entry : std::filesystem::directory_iterator(_dir)) {
+            if (_entry.is_regular_file()) {
+                result.push_back(_entry.path());
+            }
+        }
+        return result;
+    }
+
+
     std::uint8_t extract_bits(std::uint16_t number, std::uint8_t size, std::uint8_t pos){ return (((1 << size) - 1) & (number >> pos)); }
 }

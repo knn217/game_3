@@ -17,11 +17,6 @@ import event.gui;
 import language;
 import utils;
 
-#define LANG_PATH           "./resources/language/"
-#define LANG_MMAP           "./resources/language/memmap/"
-#define LANG_DEFAULT        LANG_PATH "EN_default.json"
-#define LANG_DEFAULT_MMAP   LANG_MMAP "EN_default"
-
 #define FONT_PATH           "./resources/font/"
 #define FONT_DEFAULT        FONT_PATH "NotoSans-Regular.ttf"
 
@@ -30,7 +25,7 @@ Gui::~Gui(){}
 
 void Gui::_init(SDL_Window* _window, SDL_GPUDevice* _gpu_device)
 {
-    LanguageManager::_get_singleton()._lang_try_load(LANG_DEFAULT, LANG_DEFAULT_MMAP);
+    LanguageManager::_get_singleton()._lang_try_load();
 
     // Setup Dear ImGui context
     IMGUI_CHECKVERSION();
@@ -109,9 +104,6 @@ void Gui::_find_menu()
     } break;
     case e_ntry__gui_settings: {
         this->_menu_settings();
-    } break;
-    case e_ntry__gui_language: {
-        // this->_load_language();
     } break;
     case e_ntry__gui_inputs: {
         this->_menu_inputs();
