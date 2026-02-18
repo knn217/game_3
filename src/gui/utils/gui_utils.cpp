@@ -41,8 +41,8 @@ namespace GuiUtils{
     {
         std::string button_text{LanguageManager::_get_singleton()._get_entry(_event._id)};
         ImVec2 button_size = ImGui::CalcTextSize(button_text.c_str()) + ImGui::GetStyle().FramePadding * 2;
-        ImVec2 group_size = ImGui::GetContentRegionAvail();
-        if (_fill && (button_size.x < group_size.x)) { button_size.x = group_size.x; }
+        ImVec2 col_size = ImGui::GetContentRegionAvail();
+        if (_fill && (button_size.x < col_size.x)) { button_size.x = col_size.x; }
         if (ImGui::Button(button_text.c_str(), button_size)) {
            EventManager::_get_singleton().trigger(_event);
         }
@@ -100,35 +100,73 @@ namespace GuiUtils{
         }
     }
 
-    void top_left_widget(Event::Variant const &_widget_event)
+    ImGuiWindowFlags common_window_flags()
     {
-        const ImVec2 top_left{ImGui::GetStyle().FramePadding};
-        ImGui::SetCursorPos(top_left);
-        std::visit([](auto&& _arg){ GuiUtils::create_event_widget(_arg); }, _widget_event);
+        // Default transparent GUI window flags
+        ImGuiWindowFlags window_flags = 0;
+        window_flags |= ImGuiWindowFlags_NoBackground;
+        window_flags |= ImGuiWindowFlags_NoTitleBar;
+        window_flags |= ImGuiWindowFlags_NoScrollbar;
+        window_flags |= ImGuiWindowFlags_HorizontalScrollbar;
+        window_flags |= ImGuiWindowFlags_AlwaysAutoResize;
+        return window_flags;
     }
 
-    void top_right_widget(Event::Variant const &_widget_event)
+    void next_window_center()
     {
-        static ImVec2 top_right{ImGui::GetContentRegionAvail().x, ImGui::GetStyle().FramePadding.y};
-        ImGui::SetCursorPos(top_right);
-        std::visit([](auto&& _arg){ GuiUtils::create_event_widget(_arg); }, _widget_event);
-        top_right.x = ImGui::GetContentRegionAvail().x - ImGui::GetItemRectSize().x;
+        ImGuiViewport* vp = ImGui::GetMainViewport();
+        ImGui::SetNextWindowPos(vp->GetCenter(), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
     }
 
-    void center_table(MenuEventsTable const &_menu_events)
+    void next_window_top_left()
+    {
+        ImGuiViewport* vp = ImGui::GetMainViewport();
+        ImVec2 pos = ImVec2(
+            vp->Pos.x,
+            vp->Pos.y
+        );
+        ImGui::SetNextWindowPos(pos, ImGuiCond_Always, ImVec2(0.0f, 0.0f));
+    }
+
+    void next_window_top_right()
+    {
+        ImGuiViewport* vp = ImGui::GetMainViewport();
+        ImVec2 pos = ImVec2(
+            vp->Pos.x + vp->Size.x,
+            vp->Pos.y
+        );
+        ImGui::SetNextWindowPos(pos, ImGuiCond_Always, ImVec2(1.0f, 0.0f));
+    }
+
+    void next_window_bottom_left()
+    {
+        ImGuiViewport* vp = ImGui::GetMainViewport();
+        ImVec2 pos = ImVec2(
+            vp->Pos.x,
+            vp->Pos.y + vp->Size.y
+        );
+        ImGui::SetNextWindowPos(pos, ImGuiCond_Always, ImVec2(0.0f, 1.0f));
+    }
+
+    void next_window_bottom_right()
+    {
+        ImGuiViewport* vp = ImGui::GetMainViewport();
+        ImVec2 pos = ImVec2(
+            vp->Pos.x + vp->Size.x,
+            vp->Pos.y + vp->Size.y
+        );
+        ImGui::SetNextWindowPos(pos, ImGuiCond_Always, ImVec2(1.0f, 1.0f));
+    }
+
+    void create_table_window(std::string const &_table_name, MenuEventsTable const &_menu_events)
     {
         if (!_menu_events.size()) { return; }
-        static ImVec2 table_size{1, 0};
-        ImVec2 offset = (ImGui::GetContentRegionAvail() - table_size) * 0.5f;
-        // Floor the offset to handle odd pixel count, which cause jitter
-        offset.x = floorf(offset.x);
-        offset.y = floorf(offset.y);
-        ImGui::SetCursorPos(ImGui::GetCursorPos() + offset);
+        ImGui::Begin(_table_name.c_str(), nullptr, common_window_flags());
         ImGuiTableFlags flags = ImGuiTableFlags_SizingFixedFit
-            | ImGuiTableFlags_NoHostExtendX
-            | ImGuiTableFlags_NoHostExtendY
+            // | ImGuiTableFlags_NoHostExtendX
+            // | ImGuiTableFlags_NoHostExtendY
             ;
-        if (ImGui::BeginTable("CenteredTable", _menu_events.size(), flags, table_size)) {
+        if (ImGui::BeginTable((_table_name + "12").c_str(), _menu_events.size(), flags)) {
             // ImGui::TableSetupColumn("StretchCol", ImGuiTableColumnFlags_WidthStretch);
             ImGui::TableNextRow();
             // Use group to capture min/max cursor pos of all widgets -> full table size
@@ -140,9 +178,9 @@ namespace GuiUtils{
                 }
             }
             ImGui::EndGroup();
-            table_size = ImGui::GetItemRectSize();
             ImGui::EndTable();
             // ImGui::Text("Table size: %.1f x %.1f", table_size.x, table_size.y);
         }
+        ImGui::End();
     }
 }

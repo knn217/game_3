@@ -19,19 +19,32 @@ void Gui::_menu_main()
             Event::Button{e_ntry__gui_exit},
         }
     };
-    GuiUtils::center_table(table);
+    GuiUtils::next_window_center();
+    GuiUtils::create_table_window("WinMain", table);
 }
 
 void Gui::_menu_debug()
 {
 #ifndef NDEBUG
-    GuiUtils::top_left_widget(Event::TextDebug{0, this->_debug_text});
+    GuiUtils::MenuEventsTable table{
+        {
+            Event::TextDebug{0, this->_debug_text}
+        }
+    };
+    GuiUtils::next_window_top_left();
+    GuiUtils::create_table_window("WinDebug", table);
 #endif
 }
 
 void Gui::_menu_back()
 {
-    GuiUtils::top_right_widget(Event::Button{e_ntry__gui_back});
+    GuiUtils::MenuEventsTable table{
+        {
+            Event::Button{e_ntry__gui_back}
+        }
+    };
+    GuiUtils::next_window_top_right();
+    GuiUtils::create_table_window("WinBack", table);
 }
 
 void Gui::_menu_start()
@@ -48,7 +61,8 @@ void Gui::_menu_settings()
             Event::Button{e_ntry__gui_audio},
         }
     };
-    GuiUtils::center_table(table);
+    GuiUtils::next_window_center();
+    GuiUtils::create_table_window("WinSettings", table);
     this->_menu_back();
 }
 
@@ -110,6 +124,7 @@ void Gui::_menu_inputs()
             Event::TextDebug{0, InputManager::_get_singleton()._get_debug_str(1)},
         }
     };
-    GuiUtils::center_table(table);
+    GuiUtils::next_window_center();
+    GuiUtils::create_table_window("WinInputs", table);
     this->_menu_back();
 }

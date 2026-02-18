@@ -162,34 +162,18 @@ void Gui::_construct_frame(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture
 
 void Gui::_load_menu()
 {
-    // Default transparent GUI window flags
-    ImGuiWindowFlags window_flags = 0;
-    window_flags |= ImGuiWindowFlags_NoBackground;
-    window_flags |= ImGuiWindowFlags_NoTitleBar;
-    window_flags |= ImGuiWindowFlags_NoScrollbar;
-    window_flags |= ImGuiWindowFlags_HorizontalScrollbar;
-    window_flags |= ImGuiWindowFlags_NoMove;
-    window_flags |= ImGuiWindowFlags_NoResize;
-
-    // Always center this window when appearing
+    // Perform scaling when size change
     ImGuiViewport* view_port = ImGui::GetMainViewport();
     static ImVec2 old_size = view_port->Size;
     ImVec2 new_size = view_port->Size;
-    // Perform scaling when size change
     if (new_size.x != old_size.x) {
         float scale = new_size.x / old_size.x;
         ImGui::GetIO().FontGlobalScale *= scale;
         ImGui::GetStyle().ScaleAllSizes(scale);
         old_size = new_size;
     }
-    ImGui::SetNextWindowPos(view_port->Pos, ImGuiCond_Always);
-    ImGui::SetNextWindowSize(view_port->Size, ImGuiCond_Always);
-    // etc.
-    bool open_ptr = true;
-    ImGui::Begin("menu_window", &open_ptr, window_flags);
-    this->_find_menu();
     this->_menu_debug();
-    ImGui::End();
+    this->_find_menu();
 }
 
 void Gui::_set_debug_text(std::string const &_text)

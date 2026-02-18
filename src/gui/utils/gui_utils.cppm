@@ -18,7 +18,9 @@ export namespace GuiUtils{
     void create_event_widget(Event::Button _event, bool const &_fill=false);
     void create_event_widget(Event::ConfigKb _event, bool const &_fill=false);
     void create_event_widget(Event::Combo _event, bool const &_fill=false);
-    void top_left_widget(Event::Variant const &_widget_event);
-    void top_right_widget(Event::Variant const &_widget_event);
-    void center_table(MenuEventsTable const &_menu_events);
+    ImGuiWindowFlags common_window_flags();
+    void next_window_center();
+    void next_window_top_left();
+    void next_window_top_right();
+    void create_table_window(std::string const &_table_name, MenuEventsTable const &_menu_events);
 }
