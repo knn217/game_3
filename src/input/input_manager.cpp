@@ -12,6 +12,7 @@ module;
 // C++ standard
 #include <bitset>
 #include <fstream>
+#include <set>
 
 module input.manager;
 

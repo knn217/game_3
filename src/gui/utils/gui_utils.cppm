@@ -4,6 +4,7 @@ module;
 
 // C++ standard
 #include <vector>
+#include <string>
 
 export module gui.utils;
 
