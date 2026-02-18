@@ -54,8 +54,8 @@ void Gui::_init(SDL_Window* _window, SDL_GPUDevice* _gpu_device)
     init_info.PresentMode = SDL_GPU_PRESENTMODE_VSYNC;
     ImGui_ImplSDLGPU3_Init(&init_info);
 
-    // Load Fonts
-    ImFont* font = io.Fonts->AddFontFromFileTTF(FONT_DEFAULT);
+    // Load Fonts at size 30.0f
+    ImFont* font = io.Fonts->AddFontFromFileTTF(FONT_DEFAULT, 30.0f);
     IM_ASSERT(font != nullptr);
 
     // Subscribe to receive events
