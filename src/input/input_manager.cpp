@@ -51,7 +51,6 @@ bool InputManager::_config_input(DeviceID const &dev_id, KeyID const &key_id)
 //----------------------------------------------------------------
 void InputManager::_input_on(DeviceID const &dev_id, KeyID const &key_id)
 {
-    this->_config_input(dev_id, key_id);
     InputDevKey input_dev_key(dev_id, key_id);
     if (!this->_key_map_control.has_key(input_dev_key))
         {return;}
@@ -71,7 +70,6 @@ void InputManager::_input_on(DeviceID const &dev_id, KeyID const &key_id)
 //----------------------------------------------------------------
 void InputManager::_input_off(DeviceID const &dev_id, KeyID const &key_id)
 {
-    this->_config_input(dev_id, key_id);
     InputDevKey input_dev_key(dev_id, key_id);
     if (!this->_key_map_control.has_key(input_dev_key))
         {return;}
@@ -148,11 +146,13 @@ void InputManager::_refresh_overlapped_keys_from_map()
     Utils::debug_printf("Refreshing the set of overlapped kb keycodes from mapping");
     // [1] Clear the current set of overlapped
     this->_overlapped_keys.clear();
-    std::set<KeyID> keys;
+    std::set<KeyID> keys{};
     for (auto const &_input_crl : this->_key_map_control.get_keys()) {
+        Utils::debug_printf("Checking if unique key (%d|%s) for dev(%d)", _input_crl._key_id, SDL_GetKeyName(SDL_GetKeyFromScancode(_input_crl._key_id, SDL_KMOD_NONE, false)), _input_crl._dev_id);
         auto const &[it, success] = keys.emplace(_input_crl._key_id);
-        if (!success) { continue; }
+        if (success) { continue; }
         // Failed to emplace, this key is overlapped
+        Utils::debug_printf("Detected overlapped key (%d|%s) for dev(%d)", _input_crl._key_id, SDL_GetKeyName(SDL_GetKeyFromScancode(_input_crl._key_id, SDL_KMOD_NONE, false)), _input_crl._dev_id);
         this->_overlapped_keys.emplace_hint(this->_overlapped_keys.end(), _input_crl._key_id);
     }
 }

@@ -106,6 +106,9 @@ void App::_event(SDL_Event &event){
     } break;
     case SDL_EVENT_KEY_DOWN: {
         std::size_t kb_index = this->_get_kb_index(event.key.which);
+        // Only press should config input
+        // Release has OS-level bug that needs to release for all devices -> not reliable for detecting which device to config
+        InputManager::_get_singleton()._config_input(kb_index, event.key.scancode);
         InputManager::_get_singleton()._input_on(kb_index, event.key.scancode);
         this->_gui._set_debug_text(std::format("Pressed ({}|{}).", SDL_GetKeyName(SDL_GetKeyFromScancode(event.key.scancode, SDL_KMOD_NONE, false)), kb_index));
     } break;
@@ -124,16 +127,17 @@ void App::_loop(){
     // Main loop
     while (!this->_done)
     {
-        // Handle reseting all overlapped keys before checking events
+        // [1] Handle reseting all overlapped keys before checking events
         const bool* state = SDL_GetKeyboardState(NULL);
         for (auto const &_key : InputManager::_get_singleton()._get_overlapped_keys()) {
             // Check if key is currently released on all keyboards
             if (!state[_key]) {
                 // Release this key for all devices
+                Utils::debug_printf("Current overlapped key is off (%s)", SDL_GetKeyName(SDL_GetKeyFromScancode(_key, SDL_KMOD_NONE, false)));
                 InputManager::_get_singleton()._input_off_all(_key);
             }
         }
-
+        // [2] Handle SDL events
         SDL_Event event;
         while (SDL_PollEvent(&event)) {
             this->_gui._event(event);
@@ -144,6 +148,7 @@ void App::_loop(){
             SDL_Delay(10);
             continue;
         }
+        // [3] Draw ImGui
         SDL_GPUCommandBuffer* command_buffer = SDL_AcquireGPUCommandBuffer(this->_gpu_device); // Acquire a GPU command buffer
         SDL_GPUTexture* swapchain_texture;
         SDL_WaitAndAcquireGPUSwapchainTexture(command_buffer, this->_window, &swapchain_texture, nullptr, nullptr); // Acquire a swapchain texture
