@@ -25,6 +25,7 @@ protected:
     void _connect_events();
     void _disconnect_events();
     void _switch_menu(Event::Button const &_menu);
+    void _scale();
     void _load_menu();
     void _find_menu();
     void _menu_main();

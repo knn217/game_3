@@ -160,21 +160,26 @@ void Gui::_construct_frame(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture
 
 }
 
-void Gui::_load_menu()
+void Gui::_scale()
 {
     // Perform scaling when size change
-    // ImGuiViewport* view_port = ImGui::GetMainViewport();
-    // static const ImGuiStyle base_style = ImGui::GetStyle();
-    // static const ImVec2 base_size = view_port->Size;
-    // static ImVec2 old_size = view_port->Size;
-    // ImVec2 new_size = view_port->Size;
-    // if (new_size.x != old_size.x) {
-    //     ImGuiStyle& style = ImGui::GetStyle();
-    //     style = base_style; // RESET
-    //     ImGui::GetStyle().ScaleAllSizes(new_size.x / base_size.x); // style: apply scale from base
-    //     ImGui::GetIO().FontGlobalScale *= new_size.x / old_size.x; // font: apply scales accumulatively
-    //     old_size = new_size;
-    // }
+    ImGuiViewport* view_port = ImGui::GetMainViewport();
+    static const ImGuiStyle base_style = ImGui::GetStyle();
+    static const ImVec2 base_size = view_port->Size;
+    static ImVec2 old_size = view_port->Size;
+    ImVec2 new_size = view_port->Size;
+    if (new_size.x != old_size.x) {
+        ImGuiStyle& style = ImGui::GetStyle();
+        style = base_style; // RESET
+        ImGui::GetStyle().ScaleAllSizes(new_size.x / base_size.x); // style: apply scale from base
+        ImGui::GetIO().FontGlobalScale *= new_size.x / old_size.x; // font: apply scales accumulatively
+        old_size = new_size;
+    }
+}
+
+void Gui::_load_menu()
+{
+    // this->_scale();
     this->_menu_debug();
     this->_find_menu();
 }
