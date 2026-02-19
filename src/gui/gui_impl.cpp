@@ -136,27 +136,24 @@ void Gui::_construct_frame(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture
 
     ImDrawData* draw_data = ImGui::GetDrawData();
     const bool is_minimized = (draw_data->DisplaySize.x <= 0.0f || draw_data->DisplaySize.y <= 0.0f);
-    if (_swapchain_texture != nullptr && !is_minimized)
-    {
-        // This is mandatory: call ImGui_ImplSDLGPU3_PrepareDrawData() to upload the vertex/index buffer!
-        ImGui_ImplSDLGPU3_PrepareDrawData(draw_data, _command_buffer);
-        // Setup and start a render pass
+    if (_swapchain_texture != nullptr && !is_minimized) {
+        // GUI will have it's own render pass
         SDL_GPUColorTargetInfo target_info = {};
-        ImVec4 clear_color = ImVec4(0.0f, 0.0f, 0.0f, 1.00f);
         target_info.texture = _swapchain_texture;
-        target_info.clear_color = SDL_FColor { clear_color.x, clear_color.y, clear_color.z, clear_color.w };
-        target_info.load_op = SDL_GPU_LOADOP_CLEAR;
+        target_info.clear_color = SDL_FColor{0.0f, 0.0f, 0.0f, 1.00f};
+        target_info.load_op = SDL_GPU_LOADOP_LOAD; // Load previous pass instead of clearing, GUI must not clear background
         target_info.store_op = SDL_GPU_STOREOP_STORE;
         target_info.mip_level = 0;
         target_info.layer_or_depth_plane = 0;
         target_info.cycle = false;
+
+        // This is mandatory: call ImGui_ImplSDLGPU3_PrepareDrawData() to upload the vertex/index buffer!
+        ImGui_ImplSDLGPU3_PrepareDrawData(draw_data, _command_buffer);
         SDL_GPURenderPass* render_pass = SDL_BeginGPURenderPass(_command_buffer, &target_info, 1, nullptr);
         // Render ImGui
         ImGui_ImplSDLGPU3_RenderDrawData(draw_data, _command_buffer, render_pass);
         SDL_EndGPURenderPass(render_pass);
     }
-    // Submit the command buffer
-    SDL_SubmitGPUCommandBuffer(_command_buffer);
 
 }
 

@@ -26,7 +26,9 @@ main(){
     parse "$@"
     set_config
     choices
+    download_binaries
     build $CMAKE_CONFIG $SCRIPTDIR build
+    compile_shaders
     copy_resources
     run
     choices
@@ -67,6 +69,31 @@ choices(){
     echo "================="
 }
 
+download_binaries(){
+    mkdir -p $SCRIPTDIR/build/external/
+    cd $SCRIPTDIR/build/external/
+
+    download_extract "$SCRIPTDIR/build/external/dxc" "https://github.com/microsoft/DirectXShaderCompiler/releases/download/v1.8.2505.1/linux_dxc_2025_07_14.x86_64.tar.gz"
+}
+
+download_extract(){
+    local EXTRACT_DIR="$1"
+    local URL="$2"
+    local COMPRESSED="./download.tmp"
+
+    rm -rf $COMPRESSED
+    if [ ! -d $EXTRACT_DIR ]; then
+        echo "Directory ($EXTRACT_DIR) not found. Downloading from ($URL)"
+        mkdir $EXTRACT_DIR
+        (curl -L $URL -o $COMPRESSED) || exit $?
+        echo "Extracting to ($EXTRACT_DIR)"
+        (tar -xf $COMPRESSED -C $EXTRACT_DIR) || exit $?
+    else
+        echo "Directory ($EXTRACT_DIR) already exists. Skipping."
+    fi
+    rm -rf $COMPRESSED
+}
+
 build(){
     if [ "$BUILD" = "false" ]; then
         return
@@ -95,6 +122,22 @@ build(){
     cmake --build ./ --parallel ${JOBS} || exit $?
 
     echo "Finished building $CMAKE_CONFIG at $CMAKE_DIR"
+}
+
+compile_shaders(){
+    echo "Compiling shaders ..."
+    local SDL_SHADER_CROSS="$SCRIPTDIR/build/external/sdl_shadercross/src/sdl_shadercross-build/shadercross"
+    mkdir -p $SCRIPTDIR/resources/shaders_compiled/
+    cd $SCRIPTDIR/resources/shaders_compiled/
+    for file in $SCRIPTDIR/resources/shaders/*; do
+        if [ -f "$file" ]; then
+            local FILENAME=$((basename "$file") || exit $?)
+            # ($SDL_SHADER_CROSS "$file" -o ./"$FILENAME".msl) || exit $?
+            # ($SDL_SHADER_CROSS "$file" -o ./"$FILENAME".dxil) || exit $?
+            ($SDL_SHADER_CROSS "$file" -o ./"$FILENAME".spv) || exit $? # only support vulkan for now
+        fi
+    done
+    echo "Finished compiling shaders ..."
 }
 
 copy_resources(){

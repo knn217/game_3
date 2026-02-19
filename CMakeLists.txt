@@ -15,7 +15,43 @@ endif(WIN32)
 
 project(${SHARED_LIB_GODOT})
 
-# Add dependencies
+# =================================================================================
+# External projects are for building binaries to use as tools -> only build release
+include(ExternalProject)
+ExternalProject_Add(spirv_cross
+    GIT_REPOSITORY https://github.com/KhronosGroup/SPIRV-Cross.git
+    GIT_TAG        bf6bb5ce3c9fb141127a7d3289ebaaef86d3b065
+    INSTALL_COMMAND ""
+    PREFIX         ${CMAKE_SOURCE_DIR}/build/external/spirv_cross/
+    CMAKE_ARGS
+        -DCMAKE_BUILD_TYPE=Release
+        -DSPIRV_CROSS_ENABLE_C_API=ON
+        -DSPIRV_CROSS_SHARED=ON
+)
+ExternalProject_Add(sdl3
+    GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
+    GIT_TAG        a962f40bbba175e9716557a25d5d7965f134a3d3
+    INSTALL_COMMAND ""
+    PREFIX         ${CMAKE_SOURCE_DIR}/build/external/sdl3/
+    CMAKE_ARGS
+        -DCMAKE_BUILD_TYPE=Release
+)
+ExternalProject_Add(sdl_shadercross
+    GIT_REPOSITORY https://github.com/libsdl-org/SDL_shadercross.git
+    GIT_TAG        7b7365a86611b2a7b6462e521cf1c43a037d0970
+    INSTALL_COMMAND ""
+    PREFIX         ${CMAKE_SOURCE_DIR}/build/external/sdl_shadercross/
+    CMAKE_ARGS
+        -DCMAKE_BUILD_TYPE=Release
+        -DDirectXShaderCompiler_INCLUDE_PATH=${CMAKE_SOURCE_DIR}/build/external/dxc/include/
+        -DDirectXShaderCompiler_dxcompiler_LIBRARY=${CMAKE_SOURCE_DIR}/build/external/dxc/lib/libdxcompiler.so
+        -DDirectXShaderCompiler_dxil_LIBRARY=${CMAKE_SOURCE_DIR}/build/external/dxc/lib/libdxil.so
+        -DSDL3_DIR=${CMAKE_SOURCE_DIR}/build/external/sdl3/src/sdl3-build/
+        -Dspirv_cross_c_shared_DIR=${CMAKE_SOURCE_DIR}/build/external/spirv_cross/src/spirv_cross-build/
+)
+
+# =================================================================================
+# FetchContent is for adding dependencies the project build against -> same config as project
 include(FetchContent)
 FetchContent_Declare(sdl
     GIT_REPOSITORY https://github.com/knn217/SDL.git
@@ -26,14 +62,10 @@ FetchContent_Declare(imgui
     GIT_REPOSITORY https://github.com/ocornut/imgui.git
     GIT_TAG        1bcc23ef123869240971427902b32109c8157e24
 )
-# FetchContent_Declare(bgfx
-#     GIT_REPOSITORY https://github.com/bkaradzic/bgfx.git
-#     GIT_TAG        4cec34f4a1233ce23c7df5ebd84b55515cf9112a
-# )
-# FetchContent_Declare(bx
-#     GIT_REPOSITORY https://github.com/bkaradzic/bx.git
-#     GIT_TAG        36ad6131f4d292f62db64236d1d7f9f70eb26b13
-# )
+FetchContent_Declare(glm
+    GIT_REPOSITORY https://github.com/g-truc/glm.git
+    GIT_TAG        e7970a8b26732f1b0df9690f7180546f8c30e48e
+)
 FetchContent_Declare(flatbuffers
     GIT_REPOSITORY https://github.com/google/flatbuffers.git
     GIT_TAG        8914d06ab7123167424438cf293bb349833bcb7d
@@ -62,13 +94,13 @@ FetchContent_Declare(ordered-map
 # Set custom args for dependencies
 set(SDL_STATIC ON CACHE BOOL "" FORCE)
 set(SDL_SHARED OFF CACHE BOOL "" FORCE)
+# set(spirv_cross_c_shared_DIR "/path/to/install/lib/cmake/spirv_cross_c_shared")
 
 # Make dependencies avalable
 FetchContent_MakeAvailable(
     sdl
     imgui
-    # bgfx
-    # bx
+    glm
     flatbuffers
     glaze
     mio
@@ -105,6 +137,9 @@ target_compile_definitions(${PROJECT_NAME} PRIVATE
     IMGUI_DISABLE_DEFAULT_FONT
     )
 
+add_dependencies(sdl_shadercross sdl3)
+add_dependencies(sdl_shadercross spirv_cross)
+add_dependencies(${PROJECT_NAME} sdl_shadercross)
 # Run flatc before building
 add_subdirectory(${CMAKE_SOURCE_DIR}/src/language)
 add_dependencies(${PROJECT_NAME} language_fbs)
@@ -160,6 +195,7 @@ target_include_directories(${PROJECT_NAME} PRIVATE
 
     ${sdl_SOURCE_DIR}/include
     ${imgui_SOURCE_DIR}
+    ${glm_SOURCE_DIR}
     # ${bgfx_SOURCE_DIR}/include
     # ${bgfx_SOURCE_DIR}/3rdparty/dear-imgui
     # ${bx_SOURCE_DIR}/include

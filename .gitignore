@@ -2,6 +2,7 @@ build/
 src/language/generated/
 resources/input
 resources/language/memmap/
+resources/shaders_compiled
 
 # Prerequisites
 *.d
