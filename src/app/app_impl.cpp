@@ -116,7 +116,7 @@ void App::_loop(){
         auto now = chrono::steady_clock::now();
         float delta_sec = std::chrono::duration<float>(now - start).count();
         float real_FPS{(float)render_frame_count / delta_sec};
-        this->_gui._set_timer(std::format("Time: {}(s)\nFPS: {}",
+        this->_gui._set_timer(std::format("Time: {}(ms)\nFPS: {}",
             (1000.0f / real_FPS),
             real_FPS
         ));
