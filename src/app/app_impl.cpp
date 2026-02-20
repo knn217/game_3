@@ -25,8 +25,8 @@ bool App::_init(){
 #if defined(_WIN32) || defined(_WIN64)
 #define CURRENT_DISPLAY_SERVER "windows"
 #elif defined(__linux__)
-// #define CURRENT_DISPLAY_SERVER "wayland"
-#define CURRENT_DISPLAY_SERVER "x11"
+#define CURRENT_DISPLAY_SERVER "wayland"
+// #define CURRENT_DISPLAY_SERVER "x11"
     SDL_SetHintWithPriority(SDL_HINT_VIDEO_DRIVER, CURRENT_DISPLAY_SERVER, SDL_HINT_OVERRIDE);
     Utils::debug_printf("Current display server: (%s)", CURRENT_DISPLAY_SERVER);
 #endif
@@ -66,7 +66,7 @@ bool App::_init(){
         Utils::debug_printf("Error: SDL_ClaimWindowForGPUDevice(): %s", SDL_GetError());
         return false;
     }
-    SDL_SetGPUSwapchainParameters(this->_gpu_device, this->_window, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, SDL_GPU_PRESENTMODE_IMMEDIATE);
+    SDL_SetGPUSwapchainParameters(this->_gpu_device, this->_window, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, SDL_GPU_PRESENTMODE_VSYNC);
     // [6] Init renderer, gui, input manager
     if (!this->_renderer._init(this->_window, this->_gpu_device)) { return false; }
     if (!this->_gui._init(this->_window, this->_gpu_device)) { return false; }
@@ -105,7 +105,7 @@ void App::_disconnect_events()
 
 void App::_loop(){
     std::size_t render_frame_count = 0;
-    const std::uint8_t FPS = 160;
+    const std::uint8_t FPS = 60;
     const chrono::nanoseconds interval{1000000000 / FPS};
     const chrono::steady_clock::time_point start = chrono::steady_clock::now();
     chrono::steady_clock::time_point last_time = start;
@@ -124,7 +124,7 @@ void App::_loop(){
         render_frame_count++;
         if (this->_wait_mode) { continue; }
         // Yield every 1/60 s
-        // last_time = Utils::yield_time(interval, last_time);
+        last_time = Utils::yield_time(interval, last_time);
     }
 }
 
