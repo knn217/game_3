@@ -91,3 +91,9 @@ namespace Utils{
 
     std::uint8_t extract_bits(std::uint16_t number, std::uint8_t size, std::uint8_t pos){ return (((1 << size) - 1) & (number >> pos)); }
 }
+
+std::size_t get_next_type_id()
+{
+    static std::size_t last_id = 0;
+    return last_id++;
+}

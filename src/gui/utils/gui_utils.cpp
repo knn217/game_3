@@ -39,7 +39,7 @@ namespace GuiUtils{
 
     void create_event_widget(Event::Button _event, bool const &_fill)
     {
-        std::string button_text{LanguageManager::_get_singleton()._get_entry(_event._id)};
+        std::string button_text{LanguageManager::_get_singleton()._get_entry(_event._language_id)};
         ImVec2 button_size = ImGui::CalcTextSize(button_text.c_str()) + ImGui::GetStyle().FramePadding * 2;
         ImVec2 col_size = ImGui::GetContentRegionAvail();
         if (_fill && (button_size.x < col_size.x)) { button_size.x = col_size.x; }
@@ -62,7 +62,7 @@ namespace GuiUtils{
             button_text += std::to_string(input_dev_key._dev_id)
                 + " | " + std::string(SDL_GetKeyName(SDL_GetKeyFromScancode(input_dev_key._key_id, SDL_KMOD_NONE, false)));
         } else {
-            button_text.append(LanguageManager::_get_singleton()._get_entry(_event._id));
+            button_text.append(LanguageManager::_get_singleton()._get_entry(_event._language_id));
         }
         ImVec2 button_size = ImGui::CalcTextSize(button_text.c_str()) + ImGui::GetStyle().FramePadding * 2;
         ImVec2 group_size = ImGui::GetContentRegionAvail();

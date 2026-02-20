@@ -8,32 +8,35 @@ module;
 
 export module event.gui;
 
-struct Widget{
-    std::uint32_t _id{};
-};
+import event.base;
 
 export namespace Event{
-    struct Button : public Widget{};
-    struct Slider : public Widget{
+    struct Button : public BaseEvent{
+        std::size_t _language_id{};
+    };
+    struct Slider : public BaseEvent{
         float _value{};
     };
-    struct CheckBox : public Widget{
+    struct CheckBox : public BaseEvent{
         bool _checked{};
     };
-    struct Text : public Widget{
+    // Display text dont trigger events
+    struct Text{
         std::string _text{};
     };
-    struct TextDebug : public Widget{
+    struct TextDebug{
         std::string _text{};
     };
-    struct TextInput : public Widget{
+    // ====================
+    struct TextInput : public BaseEvent{
         std::string _text{};
     };
-    struct ConfigKb : public Widget{
-        int _player_id{};
-        int _control_id{};
+    struct ConfigKb : public BaseEvent{
+        std::size_t _language_id{};
+        std::uint8_t _player_id{};
+        std::uint8_t _control_id{};
     };
-    struct Combo : public Widget{
+    struct Combo : public BaseEvent{
         std::string _text{};
         std::string _current{};
         std::vector<std::string> _options{};

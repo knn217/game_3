@@ -9,6 +9,8 @@ export module utils;
 
 using FilesVec = std::vector<std::filesystem::path>;
 
+std::size_t get_next_type_id();
+
 export namespace chrono = std::chrono;
 export namespace Utils{
     void debug_printf(const char* fmt, ...);
@@ -17,7 +19,7 @@ export namespace Utils{
     bool create_parent_path(std::filesystem::path const &file_path);
     std::uint8_t extract_bits(std::uint16_t number, std::uint8_t size, std::uint8_t pos);
     FilesVec list_dir_files(std::string const &_dir);
-    template <class T>
+    template <typename T>
     chrono::steady_clock::time_point yield_time(T _interval, chrono::steady_clock::time_point _last_time)
     {
         auto now = chrono::steady_clock::now();
@@ -28,5 +30,11 @@ export namespace Utils{
         }
         // If we are late, resync to now
         return now;
+    }
+    template<typename T>
+    std::size_t get_type_id()
+    {
+        static std::size_t type_id = get_next_type_id();
+        return type_id;
     }
 }

@@ -23,6 +23,20 @@ import utils;
 Gui::Gui(){}
 Gui::~Gui(){}
 
+void Gui::_set_debug_text(std::string const &_text)
+{
+#ifndef NDEBUG
+    this->_debug_text = _text;
+#endif
+}
+
+void Gui::_set_timer(std::string const &_text)
+{
+#ifndef NDEBUG
+    this->_timer = _text;
+#endif
+}
+
 bool Gui::_init(SDL_Window* _window, SDL_GPUDevice* _gpu_device)
 {
     if (!_window) {
@@ -96,39 +110,17 @@ void Gui::_event(SDL_Event const &_event)
     ImGui_ImplSDL3_ProcessEvent(&_event);
 }
 
-void Gui::_switch_menu(Event::Button const &_menu)
+void Gui::_switch_menu(Event::Button const &_button_event)
 {
-    if (e_ntry__gui_back == _menu._id){ this->_history.pop_back(); }
-    else{ this->_history.push_back(_menu._id); }
+    if (Utils::get_type_id<Gui>() != _button_event._subscriber_id) {
+        Utils::debug_printf("Event's subscriber ID doesn't match, ignoring (%d)", _button_event._subscriber_id);
+        return;
+    }
+    Utils::debug_printf("Event's subscriber ID matched, processing (%d)", _button_event._subscriber_id);
+    if (e_ntry__gui_back == _button_event._language_id){ this->_history.pop_back(); }
+    else{ this->_history.push_back(_button_event._language_id); }
     const char* next_menu = LanguageManager::_get_singleton()._get_entry(this->_history.back()).data();
     Utils::debug_printf("Switching menu to (%s)", next_menu);
-}
-
-void Gui::_find_menu()
-{
-    switch (this->_history.back())
-    {
-    case e_ntry__gui_main: {
-        this->_menu_main();
-    } break;
-    case e_ntry__gui_start: {
-        this->_menu_start();
-    } break;
-    case e_ntry__gui_settings: {
-        this->_menu_settings();
-    } break;
-    case e_ntry__gui_inputs: {
-        this->_menu_inputs();
-    } break;
-    case e_ntry__gui_back: {
-    } break; // Back is handled at _go_to already
-    case e_ntry__gui_exit: {
-        EventManager::_get_singleton().trigger(Event::Exit{});
-    } break;
-    default: {
-        this->_menu_back();
-    } break;
-    }
 }
 
 void Gui::_construct_frame(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture* _swapchain_texture)
@@ -190,16 +182,33 @@ void Gui::_load_menu()
     this->_find_menu();
 }
 
-void Gui::_set_debug_text(std::string const &_text)
+void Gui::_find_menu()
 {
-#ifndef NDEBUG
-    this->_debug_text = _text;
-#endif
+    switch (this->_history.back())
+    {
+    case e_ntry__gui_main: {
+        this->_menu_main();
+    } break;
+    case e_ntry__gui_start: {
+        this->_menu_start();
+    } break;
+    case e_ntry__gui_online: {
+        this->_menu_online();
+    } break;
+    case e_ntry__gui_settings: {
+        this->_menu_settings();
+    } break;
+    case e_ntry__gui_inputs: {
+        this->_menu_inputs();
+    } break;
+    case e_ntry__gui_back: {
+    } break; // Back is handled at _go_to already
+    case e_ntry__gui_exit: {
+        EventManager::_get_singleton().trigger(Event::Exit{});
+    } break;
+    default: {
+        this->_menu_back();
+    } break;
+    }
 }
 
-void Gui::_set_timer(std::string const &_text)
-{
-#ifndef NDEBUG
-    this->_timer = _text;
-#endif
-}
