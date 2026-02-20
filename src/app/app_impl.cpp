@@ -15,115 +15,9 @@ import event.manager;
 import event.app;
 
 #define INPUT_PATH              "./resources/input/input.json"
-#define SHADER_PATH             "./resources/shaders_compiled/"
-#define VERT_PATH               SHADER_PATH "RawTriangle.vert.hlsl"
-#define FRAG_PATH               SHADER_PATH "SolidColor.frag.hlsl"
 
 App::App(){}
 App::~App(){}
-
-static const char* BasePath = SDL_GetBasePath();
-
-SDL_GPUShader* LoadShader(
-    SDL_GPUDevice* device,
-    const char* shaderFilename,
-    Uint32 samplerCount,
-    Uint32 uniformBufferCount,
-    Uint32 storageBufferCount,
-    Uint32 storageTextureCount
-) {
-    SDL_GPUShaderStage stage;
-    if (SDL_strstr(shaderFilename, ".vert")) {
-        stage = SDL_GPU_SHADERSTAGE_VERTEX;
-    } else if (SDL_strstr(shaderFilename, ".frag")) {
-        stage = SDL_GPU_SHADERSTAGE_FRAGMENT;
-    } else {
-        Utils::debug_printf("Invalid shader stage!");
-        return nullptr;
-    }
-
-    char fullPath[256];
-    SDL_GPUShaderFormat backendFormats = SDL_GetGPUShaderFormats(device);
-    SDL_GPUShaderFormat format = SDL_GPU_SHADERFORMAT_INVALID;
-    const char *entrypoint;
-
-    // Only support vulkan's format for now
-    if (backendFormats & SDL_GPU_SHADERFORMAT_SPIRV) {
-        SDL_snprintf(fullPath, sizeof(fullPath), "%s%s.spv", BasePath, shaderFilename);
-        format = SDL_GPU_SHADERFORMAT_SPIRV;
-        entrypoint = "main";
-    } else {
-        Utils::debug_printf("Unsupported backend shader format!");
-        return nullptr;
-    }
-
-    size_t codeSize;
-    void* code = SDL_LoadFile(fullPath, &codeSize);
-    if (code == nullptr) {
-        Utils::debug_printf("Error: SDL_LoadFile(): %s", SDL_GetError());
-        return nullptr;
-    }
-
-    SDL_GPUShaderCreateInfo shaderInfo = {
-        .code = (const Uint8 *)code,
-        .code_size = codeSize,
-        .entrypoint = entrypoint,
-        .format = format,
-        .stage = stage,
-        .num_samplers = samplerCount,
-        .num_uniform_buffers = uniformBufferCount,
-        .num_storage_buffers = storageBufferCount,
-        .num_storage_textures = storageTextureCount
-    };
-    SDL_GPUShader* shader = SDL_CreateGPUShader(device, &shaderInfo);
-    if (shader == nullptr) {
-        Utils::debug_printf("Error: SDL_CreateGPUShader(): %s", SDL_GetError());
-        SDL_free(code);
-        return nullptr;
-    }
-
-    SDL_free(code);
-    return shader;
-}
-
-// /*
-bool App::_create_pipeline()
-{
-    // Load shaders
-    SDL_GPUShader* vertexShader = LoadShader(this->_gpu_device, VERT_PATH, 0, 0, 0, 0);
-    if (vertexShader == nullptr) { return false; }
-    SDL_GPUShader* fragmentShader = LoadShader(this->_gpu_device, FRAG_PATH, 0, 0, 0, 0);
-    if (fragmentShader == nullptr) { return false; }
-
-    // Create pipeline
-    SDL_GPUGraphicsPipelineCreateInfo pipelineCreateInfo = {
-        .target_info = {
-            .num_color_targets = 1,
-            .color_target_descriptions = (SDL_GPUColorTargetDescription[]){{
-                .format = SDL_GetGPUSwapchainTextureFormat(this->_gpu_device, this->_window)
-            }},
-        },
-
-        .rasterizer_state.fill_mode = SDL_GPU_FILLMODE_FILL,
-        .primitive_type = SDL_GPU_PRIMITIVETYPE_TRIANGLELIST,
-        .vertex_shader = vertexShader,
-        .fragment_shader = fragmentShader,
-    };
-
-    this->_pipeline = SDL_CreateGPUGraphicsPipeline(this->_gpu_device, &pipelineCreateInfo);
-    if (this->_pipeline == nullptr)
-    {
-        Utils::debug_printf("Error: SDL_CreateGPUGraphicsPipeline(): %s", SDL_GetError());
-        return false;
-    }
-
-    // cleanup
-    SDL_ReleaseGPUShader(this->_gpu_device, vertexShader);
-    SDL_ReleaseGPUShader(this->_gpu_device, fragmentShader);
-
-    return true;
-}
-// */
 
 bool App::_init(){
     // [1] Set SDL hint
@@ -147,7 +41,7 @@ bool App::_init(){
         | SDL_WINDOW_HIDDEN
         | SDL_WINDOW_HIGH_PIXEL_DENSITY
         ;
-    this->_window = SDL_CreateWindow("Dear ImGui SDL3+SDL_GPU example", (int)(1280 * main_scale), (int)(800 * main_scale), this->_window_flags);
+    this->_window = SDL_CreateWindow("Apha Build", (int)(1280 * main_scale), (int)(800 * main_scale), this->_window_flags);
     if (this->_window == nullptr) {
         Utils::debug_printf("Error: SDL_CreateWindow(): %s", SDL_GetError());
         return false;
@@ -173,9 +67,9 @@ bool App::_init(){
         return false;
     }
     SDL_SetGPUSwapchainParameters(this->_gpu_device, this->_window, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, SDL_GPU_PRESENTMODE_VSYNC);
-    if (!this->_create_pipeline()) { return false; }
-    // [6] Init gui, input manager
-    this->_gui._init(this->_window, this->_gpu_device);
+    // [6] Init renderer, gui, input manager
+    if (!this->_renderer._init(this->_window, this->_gpu_device)) { return false; }
+    if (!this->_gui._init(this->_window, this->_gpu_device)) { return false; }
     this->_gui._set_debug_text(std::format("Current display server: ({}).", CURRENT_DISPLAY_SERVER));
     InputManager::_get_singleton()._load_config(INPUT_PATH);
     // [7] Subscribe to receive events
@@ -192,7 +86,7 @@ void App::_deinit(){
     // [If using SDL_MAIN_USE_CALLBACKS: all code below would likely be your SDL_AppQuit() function]
     SDL_WaitForGPUIdle(this->_gpu_device);
     this->_gui._deinit();
-    SDL_ReleaseGPUGraphicsPipeline(this->_gpu_device, this->_pipeline);
+    this->_renderer._deinit();
     SDL_ReleaseWindowFromGPUDevice(this->_gpu_device, this->_window);
     SDL_DestroyGPUDevice(this->_gpu_device);
     SDL_DestroyWindow(this->_window);
@@ -273,17 +167,7 @@ void App::_loop(){
         SDL_WaitAndAcquireGPUSwapchainTexture(command_buffer, this->_window, &swapchain_texture, nullptr, nullptr);
 
         // [4] Create a render pass for pipeline
-        if (swapchain_texture != nullptr) {
-            SDL_GPUColorTargetInfo target_info = { 0 };
-            target_info.texture = swapchain_texture;
-            target_info.clear_color = (SDL_FColor){ 0.0f, 0.0f, 0.0f, 1.0f };
-            target_info.load_op = SDL_GPU_LOADOP_CLEAR;
-            target_info.store_op = SDL_GPU_STOREOP_STORE;
-            SDL_GPURenderPass* render_pass = SDL_BeginGPURenderPass(command_buffer, &target_info, 1, nullptr);
-            SDL_BindGPUGraphicsPipeline(render_pass, this->_pipeline);
-            SDL_DrawGPUPrimitives(render_pass, 3, 1, 0, 0);
-            SDL_EndGPURenderPass(render_pass);
-        }
+        this->_renderer._render(command_buffer, swapchain_texture);
 
         // [5] Draw ImGui, which overlays with another render pass
         this->_gui._construct_frame(command_buffer, swapchain_texture);

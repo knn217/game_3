@@ -23,8 +23,16 @@ import utils;
 Gui::Gui(){}
 Gui::~Gui(){}
 
-void Gui::_init(SDL_Window* _window, SDL_GPUDevice* _gpu_device)
+bool Gui::_init(SDL_Window* _window, SDL_GPUDevice* _gpu_device)
 {
+    if (!_window) {
+        Utils::debug_printf("_init(): Invalid SDL window");
+        return false;
+    }
+    if (!_gpu_device) {
+        Utils::debug_printf("_init(): Invalid SDL GPU device");
+        return false;
+    }
     LanguageManager::_get_singleton()._lang_try_load();
 
     // Setup Dear ImGui context
@@ -60,6 +68,7 @@ void Gui::_init(SDL_Window* _window, SDL_GPUDevice* _gpu_device)
 
     // Subscribe to receive events
     this->_connect_events();
+    return true;
 }
 
 void Gui::_deinit()

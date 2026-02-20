@@ -16,7 +16,7 @@ export class Gui{
 public:
     Gui();
     ~Gui();
-    void _init(SDL_Window* _window, SDL_GPUDevice* _gpu_device);
+    bool _init(SDL_Window* _window, SDL_GPUDevice* _gpu_device);
     void _deinit();
     void _event(SDL_Event const &_event);
     void _construct_frame(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture* _swapchain_texture);
