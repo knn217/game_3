@@ -2,11 +2,14 @@ module;
 
 // C++ standard
 #include <filesystem>
+#include <chrono>
+#include <thread>
 
 export module utils;
 
 using FilesVec = std::vector<std::filesystem::path>;
 
+export namespace chrono = std::chrono;
 export namespace Utils{
     void debug_printf(const char* fmt, ...);
     std::filesystem::path get_exe_dir();
@@ -14,4 +17,16 @@ export namespace Utils{
     bool create_parent_path(std::filesystem::path const &file_path);
     std::uint8_t extract_bits(std::uint16_t number, std::uint8_t size, std::uint8_t pos);
     FilesVec list_dir_files(std::string const &_dir);
+    template <class T>
+    chrono::steady_clock::time_point yield_time(T _interval, chrono::steady_clock::time_point _last_time)
+    {
+        auto now = chrono::steady_clock::now();
+        auto next = _last_time + _interval;
+        if (now < next) {
+            std::this_thread::sleep_until(next);
+            return next;
+        }
+        // If we are late, resync to now
+        return now;
+    }
 }

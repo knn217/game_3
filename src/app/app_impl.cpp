@@ -103,7 +103,60 @@ void App::_disconnect_events()
     EventManager::_get_singleton().sink<Event::Exit>().disconnect<&App::_exit>(*this);
 }
 
+void App::_loop(){
+    std::size_t render_frame_count = 0;
+    const std::uint8_t FPS = 60;
+    const chrono::microseconds interval{1000000 / FPS};
+    chrono::steady_clock::time_point last_time = chrono::steady_clock::now();
+    // Main loop
+    while (!this->_done)
+    {
+        this->_poll_events();
+        this->_gui._set_timer(std::format("Time: {}(s)\nFPS: {}\nCount: {}", (render_frame_count / FPS), FPS, render_frame_count));
+        this->_render();
+        render_frame_count++;
+        if (this->_wait_mode) { continue; }
+        // Yield every 1/60 s
+        last_time = Utils::yield_time<chrono::microseconds>(interval, last_time);
+    }
+}
+
+void App::_poll_events(){
+    // [1] Handle resetting all overlapped keys before checking events
+    const bool* state = SDL_GetKeyboardState(nullptr);
+    for (auto const &_key : InputManager::_get_singleton()._get_overlapped_keys()) {
+        // Check if key is currently released on all keyboards
+        if (!state[_key]) {
+            // Release this key for all devices
+            Utils::debug_printf("Current overlapped key is off (%s)", SDL_GetKeyName(SDL_GetKeyFromScancode(_key, SDL_KMOD_NONE, false)));
+            InputManager::_get_singleton()._input_off_all(_key);
+        }
+    }
+    // [2] Handle SDL events
+    SDL_Event event;
+    if (this->_wait_mode) {
+        SDL_WaitEvent(&event); // Halt execution until user input
+        this->_event(event);
+    }
+    while (SDL_PollEvent(&event)) {
+        this->_event(event);
+    }
+}
+
+void App::_render(){
+    // [1] Acquire GPU command buffer and swapchain texture
+    SDL_GPUCommandBuffer* command_buffer = SDL_AcquireGPUCommandBuffer(this->_gpu_device);
+    SDL_GPUTexture* swapchain_texture = nullptr;
+    SDL_WaitAndAcquireGPUSwapchainTexture(command_buffer, this->_window, &swapchain_texture, nullptr, nullptr);
+    // [2] Create a render pass for pipeline
+    this->_renderer._render(command_buffer, swapchain_texture);
+    // [3] Draw ImGui, which overlays with another render pass
+    this->_gui._construct_frame(command_buffer, swapchain_texture);
+    SDL_SubmitGPUCommandBuffer(command_buffer);
+}
+
 void App::_event(SDL_Event &event){
+    this->_gui._event(event);
     switch (event.type)
     {
     case SDL_EVENT_QUIT: {
@@ -132,46 +185,6 @@ void App::_event(SDL_Event &event){
     default: {
         // Utils::debug_printf("Un-implemented event (%d)", event.type);
     } break;
-    }
-}
-
-void App::_loop(){
-    // Main loop
-    while (!this->_done)
-    {
-        // [1] Handle reseting all overlapped keys before checking events
-        const bool* state = SDL_GetKeyboardState(nullptr);
-        for (auto const &_key : InputManager::_get_singleton()._get_overlapped_keys()) {
-            // Check if key is currently released on all keyboards
-            if (!state[_key]) {
-                // Release this key for all devices
-                Utils::debug_printf("Current overlapped key is off (%s)", SDL_GetKeyName(SDL_GetKeyFromScancode(_key, SDL_KMOD_NONE, false)));
-                InputManager::_get_singleton()._input_off_all(_key);
-            }
-        }
-        // [2] Handle SDL events
-        SDL_Event event;
-        while (SDL_PollEvent(&event)) {
-            this->_gui._event(event);
-            this->_event(event);
-        }
-        // [If using SDL_MAIN_USE_CALLBACKS: all code below would likely be your SDL_AppIterate() function]
-        if (SDL_GetWindowFlags(this->_window) & SDL_WINDOW_MINIMIZED) {
-            SDL_Delay(10);
-            continue;
-        }
-
-        // [3] Acquire GPU command buffer and swapchain texture
-        SDL_GPUCommandBuffer* command_buffer = SDL_AcquireGPUCommandBuffer(this->_gpu_device);
-        SDL_GPUTexture* swapchain_texture = nullptr;
-        SDL_WaitAndAcquireGPUSwapchainTexture(command_buffer, this->_window, &swapchain_texture, nullptr, nullptr);
-
-        // [4] Create a render pass for pipeline
-        this->_renderer._render(command_buffer, swapchain_texture);
-
-        // [5] Draw ImGui, which overlays with another render pass
-        this->_gui._construct_frame(command_buffer, swapchain_texture);
-        SDL_SubmitGPUCommandBuffer(command_buffer);
     }
 }
 

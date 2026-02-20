@@ -2,6 +2,9 @@ module;
 // Dependencies
 #include <imgui.h>
 
+// C++ standard
+#include <string>
+
 module gui;
 
 import language;
@@ -28,6 +31,7 @@ void Gui::_menu_debug()
 #ifndef NDEBUG
     GuiUtils::MenuEventsTable table{
         {
+            Event::TextDebug{0, this->_timer},
             Event::TextDebug{0, this->_debug_text}
         }
     };

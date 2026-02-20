@@ -24,6 +24,8 @@ public:
 protected:
     void _connect_events();
     void _disconnect_events();
+    void _poll_events();
+    void _render();
     std::size_t _get_kb_index(std::int32_t const &_kb_id);
     void _event(SDL_Event &event);
     void _exit() { this->_done = true; }
@@ -33,6 +35,6 @@ private:
     SDL_GPUDevice* _gpu_device = nullptr;
     Gui _gui{};
     Renderer _renderer{};
-    bool _done{false}, _fullscreen{false};
+    bool _done{false}, _fullscreen{false}, _wait_mode{false};
     tsl_set _keyboards{};
 };

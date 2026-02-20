@@ -23,5 +23,7 @@ export namespace GuiUtils{
     void next_window_center();
     void next_window_top_left();
     void next_window_top_right();
+    void next_window_bottom_left();
+    void next_window_bottom_right();
     void create_table_window(std::string const &_table_name, MenuEventsTable const &_menu_events);
 }

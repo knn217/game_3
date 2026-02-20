@@ -196,3 +196,10 @@ void Gui::_set_debug_text(std::string const &_text)
     this->_debug_text = _text;
 #endif
 }
+
+void Gui::_set_timer(std::string const &_text)
+{
+#ifndef NDEBUG
+    this->_timer = _text;
+#endif
+}

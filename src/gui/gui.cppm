@@ -21,6 +21,7 @@ public:
     void _event(SDL_Event const &_event);
     void _construct_frame(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture* _swapchain_texture);
     void _set_debug_text(std::string const &_text);
+    void _set_timer(std::string const &_text);
 protected:
     void _connect_events();
     void _disconnect_events();
@@ -38,5 +39,6 @@ private:
     std::vector<std::uint8_t> _history{e_ntry__gui_main};
 #ifndef NDEBUG
     std::string _debug_text{"Default debug text"};
+    std::string _timer{""};
 #endif
 };
