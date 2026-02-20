@@ -26,6 +26,7 @@ main(){
     parse "$@"
     set_config
     choices
+    setup_env
     download_binaries
     build $CMAKE_CONFIG $SCRIPTDIR build
     compile_shaders
@@ -67,6 +68,21 @@ choices(){
     echo "RUN:              $RUN"
     echo "JOBS:             $JOBS"
     echo "================="
+}
+
+setup_env(){
+    sudo apt install -y \
+        ninja-build clang clang-tools \
+        libc++-dev libc++abi-dev \
+        build-essential git make \
+        pkg-config cmake ninja-build gnome-desktop-testing libasound2-dev libpulse-dev \
+        libaudio-dev libfribidi-dev libjack-dev libsndio-dev libx11-dev libxext-dev \
+        libxrandr-dev libxcursor-dev libxfixes-dev libxi-dev libxss-dev libxtst-dev \
+        libxkbcommon-dev libdrm-dev libgbm-dev libgl1-mesa-dev libgles2-mesa-dev \
+        libegl1-mesa-dev libdbus-1-dev libibus-1.0-dev libudev-dev libthai-dev \
+        libpipewire-0.3-dev libwayland-dev libdecor-0-dev liburing-dev
+    # LLVM path is broken for clang-scan-deps, use the command below
+    # export PATH=/usr/lib/llvm-18/bin:$PATH
 }
 
 download_binaries(){
