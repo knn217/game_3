@@ -18,25 +18,24 @@ namespace RenderUtils{
     ) {
         Utils::debug_printf("Loading shader at: (%s)", _shader_filename);
         SDL_GPUShaderFormat supported_format = SDL_GPU_SHADERFORMAT_SPIRV;
-        size_t code_size;
+        size_t code_size = 0;
         void* code = SDL_LoadFile(_shader_filename, &code_size);
         if (code == nullptr) {
             Utils::debug_printf("Error: SDL_LoadFile(): %s", SDL_GetError());
             return nullptr;
         }
 
-        SDL_GPUShaderCreateInfo shaderInfo = {
-            .code = (const Uint8 *)code,
-            .code_size = code_size,
-            .entrypoint = "main",
-            .format = supported_format,
-            .stage = _stage,
-            .num_samplers = _sampler_count,
-            .num_uniform_buffers = _uniform_buffer_count,
-            .num_storage_buffers = _storage_buffer_count,
-            .num_storage_textures = _storage_texture_count
-        };
-        SDL_GPUShader* shader = SDL_CreateGPUShader(_device, &shaderInfo);
+        SDL_GPUShaderCreateInfo shader_info = {};
+        shader_info.code = (const Uint8 *)code;
+        shader_info.code_size = code_size;
+        shader_info.entrypoint = "main";
+        shader_info.format = supported_format;
+        shader_info.stage = _stage;
+        shader_info.num_samplers = _sampler_count;
+        shader_info.num_uniform_buffers = _uniform_buffer_count;
+        shader_info.num_storage_buffers = _storage_buffer_count;
+        shader_info.num_storage_textures = _storage_texture_count;
+        SDL_GPUShader* shader = SDL_CreateGPUShader(_device, &shader_info);
         if (shader == nullptr) {
             Utils::debug_printf("Error: SDL_CreateGPUShader(): %s", SDL_GetError());
             SDL_free(code);

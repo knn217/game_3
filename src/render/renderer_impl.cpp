@@ -52,19 +52,15 @@ bool Renderer::_create_pipeline()
     if (frag_shader == nullptr) { return false; }
 
     // Create pipeline
-    SDL_GPUGraphicsPipelineCreateInfo pipeline_info = {
-        .target_info = {
-            .num_color_targets = 1,
-            .color_target_descriptions = (SDL_GPUColorTargetDescription[]){{
-                .format = SDL_GetGPUSwapchainTextureFormat(this->_gpu_device, this->_window)
-            }},
-        },
-
-        .rasterizer_state.fill_mode = SDL_GPU_FILLMODE_FILL,
-        .primitive_type = SDL_GPU_PRIMITIVETYPE_TRIANGLELIST,
-        .vertex_shader = vert_shader,
-        .fragment_shader = frag_shader,
-    };
+    SDL_GPUColorTargetDescription color_desc = {};
+    color_desc.format = SDL_GetGPUSwapchainTextureFormat(this->_gpu_device, this->_window);
+    SDL_GPUGraphicsPipelineCreateInfo pipeline_info = {};
+    pipeline_info.target_info.num_color_targets = 1;
+    pipeline_info.target_info.color_target_descriptions = &color_desc;
+    pipeline_info.rasterizer_state.fill_mode = SDL_GPU_FILLMODE_FILL;
+    pipeline_info.primitive_type = SDL_GPU_PRIMITIVETYPE_TRIANGLELIST;
+    pipeline_info.vertex_shader = vert_shader;
+    pipeline_info.fragment_shader = frag_shader;
 
     this->_pipeline = SDL_CreateGPUGraphicsPipeline(this->_gpu_device, &pipeline_info);
     if (this->_pipeline == nullptr)
