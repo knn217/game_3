@@ -106,18 +106,25 @@ void App::_disconnect_events()
 void App::_loop(){
     std::size_t render_frame_count = 0;
     const std::uint8_t FPS = 60;
-    const chrono::microseconds interval{1000000 / FPS};
-    chrono::steady_clock::time_point last_time = chrono::steady_clock::now();
+    const chrono::nanoseconds interval{1000000000 / FPS};
+    const chrono::steady_clock::time_point start = chrono::steady_clock::now();
+    chrono::steady_clock::time_point last_time = start;
     // Main loop
     while (!this->_done)
     {
         this->_poll_events();
-        this->_gui._set_timer(std::format("Time: {}(s)\nFPS: {}\nCount: {}", (render_frame_count / FPS), FPS, render_frame_count));
+        auto now = chrono::steady_clock::now();
+        float delta_sec = std::chrono::duration<float>(now - start).count();
+        float real_FPS{(float)render_frame_count / delta_sec};
+        this->_gui._set_timer(std::format("Time: {}(s)\nFPS: {}",
+            (1000.0f / real_FPS),
+            real_FPS
+        ));
         this->_render();
         render_frame_count++;
         if (this->_wait_mode) { continue; }
         // Yield every 1/60 s
-        last_time = Utils::yield_time<chrono::microseconds>(interval, last_time);
+        last_time = Utils::yield_time(interval, last_time);
     }
 }
 

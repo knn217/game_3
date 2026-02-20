@@ -28,7 +28,7 @@ export namespace Utils{
             std::this_thread::sleep_until(next);
             return next;
         }
-        // If we are late, resync to now
+        // If we are late, resync to the latest time point, which is now
         return now;
     }
     template<typename T>
