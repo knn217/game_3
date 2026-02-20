@@ -114,6 +114,7 @@ file(GLOB_RECURSE PROJECT_SOURCES CONFIGURE_DEPENDS
     )
 file(GLOB_RECURSE PROJECT_MODULES CONFIGURE_DEPENDS 
     "${CMAKE_SOURCE_DIR}/src/*.cppm"
+    "${thread-pool_SOURCE_DIR}/modules/*.cppm"
     )
 set(DEP_IMGUI_SOURCES 
     ${imgui_SOURCE_DIR}/imgui.cpp
@@ -204,6 +205,7 @@ target_include_directories(${PROJECT_NAME} PRIVATE
     ${mio_SOURCE_DIR}/include
     ${entt_SOURCE_DIR}/src
     ${ordered-map_SOURCE_DIR}/include
+    ${thread-pool_SOURCE_DIR}/include
 )
 
 # link libs
