@@ -128,7 +128,7 @@ void App::_poll_events(){
         // Check if key is currently released on all keyboards
         if (!state[_key]) {
             // Release this key for all devices
-            Utils::debug_printf("Current overlapped key is off (%s)", SDL_GetKeyName(SDL_GetKeyFromScancode(_key, SDL_KMOD_NONE, false)));
+            // Utils::debug_printf("Current overlapped key is off (%s)", SDL_GetKeyName(SDL_GetKeyFromScancode(_key, SDL_KMOD_NONE, false)));
             InputManager::_get_singleton()._input_off_all(_key);
         }
     }
