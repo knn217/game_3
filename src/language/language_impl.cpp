@@ -108,6 +108,12 @@ bool LanguageManager::_load_mmap(std::string const &mmap_path) {
     }
     // 2. Refresh the FlatBuffer root pointer to the new memory location
     this->_lang_data = GetLanguagePack(this->_lang_mmap_src.data());
+    // 3. Validate mmap size
+    if (e_ntry__last != this->_count()) {
+        Utils::debug_printf("Incorrect vector size, this mmap might be deprecated (%s)", mmap_path.c_str());
+        this->_lang_data = nullptr; // Invalidate current pointer
+        return false;
+    }
     this->_prev_mmap = mmap_path;
     return true;
 }
