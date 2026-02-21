@@ -6,6 +6,7 @@ module;
 #include <stdio.h>
 #include <stdlib.h>
 #include <format>
+#include <chrono>
 
 module app;
 
@@ -49,8 +50,8 @@ bool App::_init(){
     SDL_SetWindowPosition(this->_window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
     SDL_ShowWindow(this->_window);
     // [4] Create GPU Device
-    // const char * gpu_driver = "vulkan"; // Pick vulkan gpu driver
-    const char *gpu_driver = nullptr; // Let SDL pick the optimal driver
+    const char * gpu_driver = "vulkan"; // Pick vulkan gpu driver
+    // const char *gpu_driver = nullptr; // Let SDL pick the optimal driver
     this->_gpu_device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_SPIRV
         | SDL_GPU_SHADERFORMAT_DXBC
         | SDL_GPU_SHADERFORMAT_DXIL

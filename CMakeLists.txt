@@ -35,7 +35,27 @@ ExternalProject_Add(sdl3
     PREFIX         ${CMAKE_SOURCE_DIR}/build/external/sdl3/
     CMAKE_ARGS
         -DCMAKE_BUILD_TYPE=Release
+        -DSDL_STATIC=OFF
+        -DSDL_SHARED=ON
+        -DSDL_TESTS=OFF
+        -DSDL_EXAMPLES=OFF
 )
+set(sdl_shadercross_args)
+if(WIN32)
+    list(APPEND sdl_shadercross_args
+        -DDirectXShaderCompiler_INCLUDE_PATH=${CMAKE_SOURCE_DIR}/build/external/dxc/inc/
+        -DDirectXShaderCompiler_dxcompiler_BINARY=${CMAKE_SOURCE_DIR}/build/external/dxc/bin/x64/dxcompiler.dll
+        -DDirectXShaderCompiler_dxil_BINARY=${CMAKE_SOURCE_DIR}/build/external/dxc/bin/x64/dxil.dll
+        -DDirectXShaderCompiler_dxcompiler_LIBRARY=${CMAKE_SOURCE_DIR}/build/external/dxc/lib/x64/dxcompiler.lib
+        -DDirectXShaderCompiler_dxil_LIBRARY=${CMAKE_SOURCE_DIR}/build/external/dxc/lib/x64/dxil.lib
+    )
+elseif(UNIX)
+    list(APPEND sdl_shadercross_args
+        -DDirectXShaderCompiler_INCLUDE_PATH=${CMAKE_SOURCE_DIR}/build/external/dxc/include/
+        -DDirectXShaderCompiler_dxcompiler_LIBRARY=${CMAKE_SOURCE_DIR}/build/external/dxc/lib/libdxcompiler.so
+        -DDirectXShaderCompiler_dxil_LIBRARY=${CMAKE_SOURCE_DIR}/build/external/dxc/lib/libdxil.so
+    )
+endif()
 ExternalProject_Add(sdl_shadercross
     GIT_REPOSITORY https://github.com/libsdl-org/SDL_shadercross.git
     GIT_TAG        7b7365a86611b2a7b6462e521cf1c43a037d0970
@@ -43,11 +63,10 @@ ExternalProject_Add(sdl_shadercross
     PREFIX         ${CMAKE_SOURCE_DIR}/build/external/sdl_shadercross/
     CMAKE_ARGS
         -DCMAKE_BUILD_TYPE=Release
-        -DDirectXShaderCompiler_INCLUDE_PATH=${CMAKE_SOURCE_DIR}/build/external/dxc/include/
-        -DDirectXShaderCompiler_dxcompiler_LIBRARY=${CMAKE_SOURCE_DIR}/build/external/dxc/lib/libdxcompiler.so
-        -DDirectXShaderCompiler_dxil_LIBRARY=${CMAKE_SOURCE_DIR}/build/external/dxc/lib/libdxil.so
         -DSDL3_DIR=${CMAKE_SOURCE_DIR}/build/external/sdl3/src/sdl3-build/
         -Dspirv_cross_c_shared_DIR=${CMAKE_SOURCE_DIR}/build/external/spirv_cross/src/spirv_cross-build/
+        -DBUILD_SHARED_LIBS=OFF
+        ${sdl_shadercross_args}
 )
 
 # =================================================================================
@@ -94,6 +113,8 @@ FetchContent_Declare(ordered-map
 # Set custom args for dependencies
 set(SDL_STATIC ON CACHE BOOL "" FORCE)
 set(SDL_SHARED OFF CACHE BOOL "" FORCE)
+set(SDL_TESTS OFF CACHE BOOL "" FORCE)
+set(SDL_EXAMPLES OFF CACHE BOOL "" FORCE)
 # set(spirv_cross_c_shared_DIR "/path/to/install/lib/cmake/spirv_cross_c_shared")
 
 # Make dependencies avalable
@@ -127,13 +148,14 @@ set(DEP_IMGUI_SOURCES
     ${imgui_SOURCE_DIR}/misc/cpp/imgui_stdlib.cpp
     )
 
-add_executable(${PROJECT_NAME}
-    ${PROJECT_SOURCES}
-    ${DEP_IMGUI_SOURCES}
-    )
+add_executable(${PROJECT_NAME})
 target_sources(${PROJECT_NAME} PRIVATE
     FILE_SET modules TYPE CXX_MODULES
         FILES ${PROJECT_MODULES}
+    )
+target_sources(${PROJECT_NAME} PRIVATE
+    ${PROJECT_SOURCES}
+    ${DEP_IMGUI_SOURCES}
     )
 target_compile_definitions(${PROJECT_NAME} PRIVATE
     IMGUI_DISABLE_DEFAULT_FONT

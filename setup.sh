@@ -99,8 +99,13 @@ setup_env(){
 download_binaries(){
     mkdir -p $SCRIPTDIR/build/external/
     cd $SCRIPTDIR/build/external/
+    # Default is linux
+    local DXC_URL="https://github.com/microsoft/DirectXShaderCompiler/releases/download/v1.8.2505.1/linux_dxc_2025_07_14.x86_64.tar.gz"
+    if [[ "$OSTYPE" == "msys" ]]; then
+        DXC_URL="https://github.com/microsoft/DirectXShaderCompiler/releases/download/v1.8.2505.1/dxc_2025_07_14.zip"
+    fi
 
-    download_extract "$SCRIPTDIR/build/external/dxc" "https://github.com/microsoft/DirectXShaderCompiler/releases/download/v1.8.2505.1/linux_dxc_2025_07_14.x86_64.tar.gz"
+    download_extract "$SCRIPTDIR/build/external/dxc" $DXC_URL
 }
 
 download_extract(){
@@ -114,7 +119,9 @@ download_extract(){
         mkdir $EXTRACT_DIR
         (curl -L $URL -o $COMPRESSED) || exit $?
         echo "Extracting to ($EXTRACT_DIR)"
-        (tar -xf $COMPRESSED -C $EXTRACT_DIR) || exit $?
+        (tar -xf $COMPRESSED -C $EXTRACT_DIR) ||
+        (unzip $COMPRESSED -d $EXTRACT_DIR) ||
+        exit $?
     else
         echo "Directory ($EXTRACT_DIR) already exists. Skipping."
     fi
@@ -153,15 +160,20 @@ build(){
 
 compile_shaders(){
     echo "Compiling shaders ..."
-    local SDL_SHADER_CROSS="$SCRIPTDIR/build/external/sdl_shadercross/src/sdl_shadercross-build/shadercross"
+    local SDL_SHADER_CROSS_DIR="$SCRIPTDIR/build/external/sdl_shadercross/src/sdl_shadercross-build"
+    local SDL_SHADER_CROSS_EXE="$SDL_SHADER_CROSS_DIR/shadercross"
+    local SPIRV_DLL="$SCRIPTDIR/build/external/spirv_cross/src/spirv_cross-build/spirv-cross-c-shared.dll"
+    local SDL3_DLL="$SCRIPTDIR/build/external/sdl3/src/sdl3-build/SDL3.dll"
+    local DXC_DLL="$SCRIPTDIR/build/external/dxc/bin/x64/dxcompiler.dll"
+    cp -rf $SPIRV_DLL $SDL3_DLL $DXC_DLL $SDL_SHADER_CROSS_DIR
     mkdir -p $SCRIPTDIR/resources/shaders_compiled/
     cd $SCRIPTDIR/resources/shaders_compiled/
     for file in $SCRIPTDIR/resources/shaders/*; do
         if [ -f "$file" ]; then
             local FILENAME=$((basename "$file") || exit $?)
-            # ($SDL_SHADER_CROSS "$file" -o ./"$FILENAME".msl) || exit $?
-            # ($SDL_SHADER_CROSS "$file" -o ./"$FILENAME".dxil) || exit $?
-            ($SDL_SHADER_CROSS "$file" -o ./"$FILENAME".spv) || exit $? # only support vulkan for now
+            # ($SDL_SHADER_CROSS_EXE "$file" -o ./"$FILENAME".msl) || exit $?
+            # ($SDL_SHADER_CROSS_EXE "$file" -o ./"$FILENAME".dxil) || exit $?
+            ($SDL_SHADER_CROSS_EXE "$file" -o ./"$FILENAME".spv) || exit $? # only support vulkan for now
         fi
     done
     echo "Finished compiling shaders ..."
