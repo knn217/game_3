@@ -59,15 +59,15 @@ void Gui::_menu_start()
 
 void Gui::_menu_online()
 {
-    // GuiUtils::MenuEventsTable table{
-    //     {
-    //         Event::TextInput{"This machine's IP: "},
-    //         Event::Button{Utils::get_type_id<Gui>(), e_ntry__gui_inputs},
-    //         Event::Button{Utils::get_type_id<Gui>(), e_ntry__gui_audio},
-    //     }
-    // };
-    // GuiUtils::next_window_center();
-    // GuiUtils::create_table_window("WinSettings", table);
+    GuiUtils::MenuEventsTable table{
+        {
+            Event::Button{Utils::get_type_id<Gui>(), e_ntry__gui_host},
+            Event::TextInput{Utils::get_type_id<Gui>(), "Server IP"},
+            Event::Button{Utils::get_type_id<Gui>(), e_ntry__gui_connect}
+        }
+    };
+    GuiUtils::next_window_center();
+    GuiUtils::create_table_window("WinSettings", table);
     this->_menu_back();
 }
 

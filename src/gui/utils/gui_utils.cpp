@@ -2,6 +2,7 @@ module;
 // Dependencies
 #define IMGUI_DEFINE_MATH_OPERATORS
 #include <imgui_internal.h>
+#include <misc/cpp/imgui_stdlib.h>
 #include <SDL3/SDL.h>
 
 // C++ standard
@@ -35,6 +36,16 @@ namespace GuiUtils{
         ImGui::AlignTextToFramePadding();
         ImGui::Text("%s", _event._text.c_str());
 #endif
+    }
+
+    void create_event_widget(Event::TextInput _event, bool const &_fill)
+    {
+        ImGui::AlignTextToFramePadding();
+        Event::TextInput trigger_event = _event;
+        trigger_event._text = "";
+        if (ImGui::InputText(_event._text.c_str(), &trigger_event._text)) {
+            EventManager::_get_singleton().trigger(trigger_event);
+        }
     }
 
     void create_event_widget(Event::Button _event, bool const &_fill)
