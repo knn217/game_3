@@ -68,6 +68,15 @@ ExternalProject_Add(sdl_shadercross
         -DBUILD_SHARED_LIBS=OFF
         ${sdl_shadercross_args}
 )
+# ExternalProject_Add(protobuf
+#     GIT_REPOSITORY https://github.com/protocolbuffers/protobuf.git
+#     GIT_TAG        95200d61df624df66775b9e73d58a2a95c03b8fa
+#     # INSTALL_COMMAND ""
+#     PREFIX         ${CMAKE_SOURCE_DIR}/build/external/protobuf/
+#     CMAKE_ARGS
+#         -DCMAKE_BUILD_TYPE=Release
+#         -DCMAKE_INSTALL_PREFIX=${CMAKE_SOURCE_DIR}/build/external/protobuf/install/
+# )
 
 # =================================================================================
 # FetchContent is for adding dependencies the project build against -> same config as project
@@ -115,8 +124,10 @@ set(SDL_STATIC ON CACHE BOOL "" FORCE)
 set(SDL_SHARED OFF CACHE BOOL "" FORCE)
 set(SDL_TESTS OFF CACHE BOOL "" FORCE)
 set(SDL_EXAMPLES OFF CACHE BOOL "" FORCE)
-# set(spirv_cross_c_shared_DIR "/path/to/install/lib/cmake/spirv_cross_c_shared")
-
+set(FLATBUFFERS_INSTALL OFF CACHE BOOL "" FORCE)
+set(FLATBUFFERS_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(FLATBUFFERS_BUILD_GRPCTEST OFF CACHE BOOL "" FORCE)
+set(FLATBUFFERS_LIBCXX_WITH_CLANG ON CACHE BOOL "" FORCE)
 # Make dependencies avalable
 FetchContent_MakeAvailable(
     sdl
@@ -130,6 +141,46 @@ FetchContent_MakeAvailable(
     ordered-map
 )
 
+# # Fetch librats
+# FetchContent_Declare(librats
+#     GIT_REPOSITORY https://github.com/DEgITx/librats.git
+#     GIT_TAG        675c52c3f0b443b560709dbcd9f5b5ca58bb5404
+# )
+# # Configure librats build options before making it available
+# set(RATS_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+# set(RATS_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+# set(RATS_SHARED_LIBRARY OFF CACHE BOOL "" FORCE)
+# set(RATS_STATIC_LIBRARY ON CACHE BOOL "" FORCE)
+# FetchContent_MakeAvailable(librats)
+
+# Fetch protbuf
+FetchContent_Declare(protobuf
+    GIT_REPOSITORY https://github.com/protocolbuffers/protobuf.git
+    GIT_TAG        95200d61df624df66775b9e73d58a2a95c03b8fa
+)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON CACHE BOOL "" FORCE)
+# set(protobuf_INSTALL OFF CACHE BOOL "" FORCE)
+set(protobuf_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(protobuf_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(protobuf_VERBOSE ON CACHE BOOL "" FORCE)
+
+set(ABSL_PROPAGATE_CXX_STD ON CACHE BOOL "" FORCE)
+set(ABSL_ENABLE_INSTALL OFF CACHE BOOL "" FORCE)
+set(ABSL_BUILD_TESTING OFF CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(protobuf)
+
+# Fetch gns
+FetchContent_Declare(gns
+    GIT_REPOSITORY https://github.com/ValveSoftware/GameNetworkingSockets.git
+    GIT_TAG        517fff0cf6866ba163f4f016b0ef28f365c06c05
+)
+set(Protobuf_FOUND TRUE)
+set(Protobuf_INCLUDE_DIR "${protobuf_SOURCE_DIR}/src")
+set(Protobuf_LIBRARIES protobuf::libprotobuf)
+FetchContent_MakeAvailable(gns)
+
+# =================================================================================
+# Setup target source
 file(GLOB_RECURSE PROJECT_SOURCES CONFIGURE_DEPENDS 
     "${CMAKE_SOURCE_DIR}/src/*.cpp"
     )
@@ -191,7 +242,7 @@ set_target_properties(${PROJECT_NAME} PROPERTIES
     # This is necessary when building shared/dynamic libraries.
     POSITION_INDEPENDENT_CODE ON
     # This option tells CMake to export the compile commands for the target. 
-    # This can be useful for debugging and profiling purposes.	
+    # This can be useful for debugging and profiling purposes.
     CMAKE_EXPORT_COMPILE_COMMANDS ON
     # This option tells CMake to enable interprocedural optimization for the target. 
     # This can improve the performance of the target by optimizing code across multiple functions.
@@ -229,9 +280,11 @@ target_include_directories(${PROJECT_NAME} PRIVATE
     ${entt_SOURCE_DIR}/src
     ${ordered-map_SOURCE_DIR}/include
     ${thread-pool_SOURCE_DIR}/include
+    ${gns_SOURCE_DIR}/include
 )
 
 # link libs
 target_link_libraries(${PROJECT_NAME} PRIVATE
-        SDL3::SDL3-static
+    SDL3::SDL3-static
+    GameNetworkingSockets::static
 )

@@ -83,6 +83,9 @@ setup_env(){
         libxkbcommon-dev libdrm-dev libgbm-dev libgl1-mesa-dev libgles2-mesa-dev
         libegl1-mesa-dev libdbus-1-dev libibus-1.0-dev libudev-dev libthai-dev
         libpipewire-0.3-dev libwayland-dev libdecor-0-dev liburing-dev
+        # GameNetworkingSocket deps
+        libssl-dev
+        # libprotobuf-dev protobuf-compiler # these 2 can have mismatched versions
     )
     for pkg in "${packages[@]}"; do
         if ! dpkg -s "$pkg" >/dev/null 2>&1; then
@@ -100,12 +103,12 @@ download_binaries(){
     mkdir -p $SCRIPTDIR/build/external/
     cd $SCRIPTDIR/build/external/
     # Default is linux
-    local DXC_URL="https://github.com/microsoft/DirectXShaderCompiler/releases/download/v1.8.2505.1/linux_dxc_2025_07_14.x86_64.tar.gz"
+    local URL_DXC="https://github.com/microsoft/DirectXShaderCompiler/releases/download/v1.8.2505.1/linux_dxc_2025_07_14.x86_64.tar.gz"
     if [[ "$OSTYPE" == "msys" ]]; then
-        DXC_URL="https://github.com/microsoft/DirectXShaderCompiler/releases/download/v1.8.2505.1/dxc_2025_07_14.zip"
+        URL_DXC="https://github.com/microsoft/DirectXShaderCompiler/releases/download/v1.8.2505.1/dxc_2025_07_14.zip"
     fi
 
-    download_extract "$SCRIPTDIR/build/external/dxc" $DXC_URL
+    download_extract "$SCRIPTDIR/build/external/dxc" $URL_DXC
 }
 
 download_extract(){
