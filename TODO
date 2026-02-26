@@ -2,8 +2,7 @@
 https://glusoft.com/sdl3-tutorials/
 
 <!-- TODO -->
-- Add thread pool
-- Add online
+- Fix bug: crash if host after connecting as client
 - Add version validation with hashing
 - Add common loading screen
 - Add runtime scripting (maybe custom lang)

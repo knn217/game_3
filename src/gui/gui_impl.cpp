@@ -113,14 +113,14 @@ void Gui::_event(SDL_Event const &_event)
 void Gui::_switch_menu(Event::Button const &_button_event)
 {
     if (Utils::get_type_id<Gui>() != _button_event._subscriber_id) {
-        Utils::debug_printf("Event's subscriber ID doesn't match, ignoring (%d)", _button_event._subscriber_id);
+        Utils::debug_printf("[Gui] Event's subscriber ID doesn't match, ignoring (%d)", _button_event._subscriber_id);
         return;
     }
-    Utils::debug_printf("Event's subscriber ID matched, processing (%d)", _button_event._subscriber_id);
+    Utils::debug_printf("[Gui] Event's subscriber ID matched, processing (%d)", _button_event._subscriber_id);
     if (e_ntry__gui_back == _button_event._language_id){ this->_history.pop_back(); }
     else{ this->_history.push_back(_button_event._language_id); }
     const char* next_menu = LanguageManager::_get_singleton()._get_entry(this->_history.back()).data();
-    Utils::debug_printf("Switching menu to (%s)", next_menu);
+    Utils::debug_printf("[Gui] Switching menu to (%s)", next_menu);
 }
 
 void Gui::_construct_frame(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture* _swapchain_texture)

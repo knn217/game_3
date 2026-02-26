@@ -12,6 +12,7 @@ import gui.utils;
 import input.data;
 import input.manager;
 import utils;
+import network;
 
 void Gui::_menu_main()
 {
@@ -59,11 +60,15 @@ void Gui::_menu_start()
 
 void Gui::_menu_online()
 {
+    Network::_get_singleton();
     GuiUtils::MenuEventsTable table{
         {
-            Event::Button{Utils::get_type_id<Gui>(), e_ntry__gui_host},
-            Event::TextInput{Utils::get_type_id<Gui>(), "Server IP"},
-            Event::Button{Utils::get_type_id<Gui>(), e_ntry__gui_connect}
+            Event::TextInput{Utils::get_type_id<Network>(), "host port"},
+            Event::Button{Utils::get_type_id<Network>(), e_ntry__gui_host},
+        },
+        {
+            Event::TextInput{Utils::get_type_id<Network>(), "Server IP"},
+            Event::Button{Utils::get_type_id<Network>(), e_ntry__gui_connect}
         }
     };
     GuiUtils::next_window_center();
