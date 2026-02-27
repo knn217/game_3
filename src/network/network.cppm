@@ -18,7 +18,7 @@ export class Network :
 public:
     Network(){ this->_init(); }
     ~Network(){ this->_deinit(); }
-    void _disconnect() {this->_connected = false; }
+    void _disconnect() { this->_connected = false; this->_hosting = false; }
 protected:
     void _init();
     void _deinit();
@@ -27,33 +27,33 @@ protected:
 
     void _network(Event::Button const &_button_event);
 
-    static void InitSteamDatagramConnectionSockets();
-    static void ShutdownSteamDatagramConnectionSockets();
+    static void _init_SDCS();
+    static void _deinit_SDCS();
 
     static void DebugOutput( ESteamNetworkingSocketsDebugOutputType eType, const char *pszMsg );
-    inline static SteamNetworkingMicroseconds g_logTimeZero{};
+    void _host( std::uint16_t nPort );
+    void _join(const SteamNetworkingIPAddr &_server_addr);
+    // void _loop();
+    // void _close();
+    void _send_to_one( HSteamNetConnection conn, const char *str );
+    void _send_to_all( const char *str, HSteamNetConnection except = k_HSteamNetConnection_Invalid );
+    void _poll_recieved_msg();
+    void _set_nick( HSteamNetConnection hConn, const char *nick );
+    void _server_callback( SteamNetConnectionStatusChangedCallback_t *_callback_info );
+    void _client_callback( SteamNetConnectionStatusChangedCallback_t *_callback_info );
+    static void _static_svr_callback( SteamNetConnectionStatusChangedCallback_t *_callback_info );
+    static void _static_cli_callback( SteamNetConnectionStatusChangedCallback_t *_callback_info );
+    void _poll_conn_changes();
+
+    inline static SteamNetworkingMicroseconds _log_time{};
     struct Client_t {
-        std::string m_sNick;
+        std::string _nick;
     };
-    std::map< HSteamNetConnection, Client_t > m_mapClients{};
-    HSteamListenSocket m_hListenSock{}; // This is for accepting new connections
-    HSteamNetPollGroup m_hPollGroup{}; // This is for group of connections
-    ISteamNetworkingSockets *m_pInterface = nullptr;
-    inline static Network *s_pCallbackInstance = nullptr;
+    std::map< HSteamNetConnection, Client_t > _connections{};
+    HSteamListenSocket _listen_socket{}; // This is for accepting new connections
+    HSteamNetPollGroup _poll_group{}; // This is for group of connections
+    ISteamNetworkingSockets *_interface_SNS = nullptr;
+    inline static Network *_callback_instance = nullptr;
     bool _connected = false;
     bool _hosting = false;
-
-    void _host( std::uint16_t nPort );
-    void _connect(const SteamNetworkingIPAddr &_server_addr);
-    void SendStringToOne( HSteamNetConnection conn, const char *str );
-    void SendStringToAll( const char *str, HSteamNetConnection except = k_HSteamNetConnection_Invalid );
-    void PollIncomingMessages();
-    // void PollLocalUserInput();
-    void SetClientNick( HSteamNetConnection hConn, const char *nick );
-    void OnServerChanged( SteamNetConnectionStatusChangedCallback_t *pInfo );
-    static void ServerCallback( SteamNetConnectionStatusChangedCallback_t *pInfo );
-    void OnClientChanged( SteamNetConnectionStatusChangedCallback_t *pInfo );
-    static void ClientCallback( SteamNetConnectionStatusChangedCallback_t *pInfo );
-    void PollConnectionStateChanges();
-
 };
