@@ -56,10 +56,10 @@ void Network::_deinit()
 {
     this->_disconnect_events();
 
-    // if (k_HSteamNetPollGroup_Invalid != this->_poll_group) {
-    //     this->_interface_SNS->DestroyPollGroup( this->_poll_group );
-    //     this->_poll_group = k_HSteamNetPollGroup_Invalid;
-    // }
+    if (k_HSteamNetPollGroup_Invalid != this->_poll_group) {
+        this->_interface_SNS->DestroyPollGroup( this->_poll_group );
+        this->_poll_group = k_HSteamNetPollGroup_Invalid;
+    }
     Network::_deinit_SDCS();
 }
 
@@ -169,34 +169,7 @@ void Network::_host( uint16 nPort )
     Utils::debug_printf( "[Network] Server listening on %s", szAddr );
     this->_hosting = true;
     this->_connected = true;
-    // this->_loop();
-    while ( this->_connected )
-    {
-        this->_poll_recieved_msg();
-        this->_poll_conn_changes();
-        std::this_thread::sleep_for( std::chrono::milliseconds( 10 ) );
-    }
-    // Close all the connections
-    Utils::debug_printf( "[Network] Closing connections..." );
-    for ( auto it: this->_connections )
-    {
-        // Send them one more goodbye message.  Note that we also have the
-        // connection close reason as a place to send final data.  However,
-        // that's usually best left for more diagnostic/debug text not actual
-        // protocol strings.
-        this->_send_to_one( it.first, "Server is shutting down.  Goodbye." );
-        // Close the connection.  We use "linger mode" to ask SteamNetworkingSockets
-        // to flush this out and close gracefully.
-        this->_interface_SNS->CloseConnection( it.first, 0, "Server Shutdown", true );
-    }
-    this->_connections.clear();
-    this->_interface_SNS->CloseListenSocket( this->_listen_socket );
-    this->_listen_socket = k_HSteamListenSocket_Invalid;
-    this->_interface_SNS->DestroyPollGroup( this->_poll_group );
-    this->_poll_group = k_HSteamNetPollGroup_Invalid;
-    this->_disconnect();
-    this->_hosting = false;
-    Utils::debug_printf( "[Network] Finished hosting");
+    this->_loop();
 }
 void Network::_join(const SteamNetworkingIPAddr &_server_addr)
 {
@@ -232,22 +205,59 @@ void Network::_join(const SteamNetworkingIPAddr &_server_addr)
         return;
     }
     this->_connected = true;
-    // this->_loop();
+    this->_loop();
+}
+void Network::_loop()
+{
     while ( this->_connected )
     {
         this->_poll_recieved_msg();
         this->_poll_conn_changes();
         std::this_thread::sleep_for( std::chrono::milliseconds( 10 ) );
     }
+    this->_close();
+}
+void Network::_close()
+{
+    // Close all the connections
+    Utils::debug_printf( "[Network] Closing connections..." );
+    for ( auto it: this->_connections )
+    {
+        // Send them one more goodbye message.  Note that we also have the
+        // connection close reason as a place to send final data.  However,
+        // that's usually best left for more diagnostic/debug text not actual
+        // protocol strings.
+        this->_send_to_one( it.first, "Server is shutting down.  Goodbye." );
+        // Close the connection.  We use "linger mode" to ask SteamNetworkingSockets
+        // to flush this out and close gracefully.
+        // This also remove the connection from poll group
+        this->_interface_SNS->CloseConnection( it.first, 0, "Server Shutdown", true );
+    }
+    this->_connections.clear();
+    if (k_HSteamListenSocket_Invalid != this->_listen_socket) {
+        this->_interface_SNS->CloseListenSocket( this->_listen_socket );
+        this->_listen_socket = k_HSteamListenSocket_Invalid;
+    }
     this->_disconnect();
-    Utils::debug_printf( "[Network] Finished connecting");
+    this->_hosting = false;
+    Utils::debug_printf( "[Network] All connections closed");
 }
 void Network::_send_to_one( HSteamNetConnection conn, const char *str )
 {
+    std::string nick{"NONE"};
+    if (this->_connections.contains(conn)) {
+        nick = this->_connections[conn]._nick;
+    }
+    Utils::debug_printf( "[Network] Sending to (%d) (%s)", conn, nick.c_str());
     this->_interface_SNS->SendMessageToConnection( conn, str, (uint32)strlen(str), k_nSteamNetworkingSend_Reliable, nullptr );
 }
 void Network::_send_to_all( const char *str, HSteamNetConnection except )
 {
+    std::string nick{"NONE"};
+    if (this->_connections.contains(except)) {
+        nick = this->_connections[except]._nick;
+    }
+    Utils::debug_printf( "[Network] Sending to all except (%s): (%s)", nick.c_str(), str);
     for ( auto &c: this->_connections )
     {
         if ( c.first != except )
@@ -274,26 +284,12 @@ void Network::_poll_recieved_msg()
         const char *cmd = sCmd.c_str();
         // We don't need this anymore.
         pIncomingMsg->Release();
-        // // Check for known commands.  None of this example code is secure or robust.
-        // // Don't write a real server like this, please.
-        // if ( strncmp( cmd, "/nick", 5 ) == 0 )
-        // {
-        //     const char *nick = cmd+5;
-        //     while ( isspace(*nick) )
-        //         ++nick;
-        //     // Let everybody else know they changed their name
-        //     sprintf( temp, "%s shall henceforth be known as %s", itClient->second._nick.c_str(), nick );
-        //     _send_to_all( temp, itClient->first );
-        //     // Respond to client
-        //     sprintf( temp, "Ye shall henceforth be known as %s", nick );
-        //     _send_to_one( itClient->first, temp );
-        //     // Actually change their name
-        //     _set_nick( itClient->first, nick );
-        //     continue;
-        // }
-        // Assume it's just a ordinary chat message, dispatch to everybody else
         sprintf( temp, "%s: %s", itClient->second._nick.c_str(), cmd );
-        _send_to_all( temp, itClient->first );
+        printf( "==>> %s\n", temp );
+        // Host have to dispatch to everybody else
+        if (this->_hosting) {
+            _send_to_all( temp, itClient->first );
+        }
     }
 }
 void Network::_set_nick( HSteamNetConnection hConn, const char *nick )
@@ -305,6 +301,11 @@ void Network::_set_nick( HSteamNetConnection hConn, const char *nick )
 }
 void Network::_server_callback( SteamNetConnectionStatusChangedCallback_t *_callback_info )
 {
+    Utils::debug_printf( "_server_callback: (%d)", _callback_info->m_info.m_eState );
+    if (!this->_hosting) {
+        Utils::debug_printf( "_server_callback when not hosting, abort" );
+        return;
+    }
     char temp[1024];
     // What's the state of the connection?
     switch ( _callback_info->m_info.m_eState )
@@ -396,21 +397,23 @@ void Network::_server_callback( SteamNetConnectionStatusChangedCallback_t *_call
             char nick[ 64 ];
             sprintf( nick, "BraveWarrior%d", 10000 + ( rand() % 100000 ) );
             // Send them a welcome message
-            sprintf( temp, "[Server] Welcome to Chat Room, your nick is: '%s'", nick ); 
+            sprintf( temp, "Welcome to Chat Room, your nick is: '%s'", nick ); 
             _send_to_one( _callback_info->m_hConn, temp ); 
             // Also send them a list of everybody who is already connected
             if ( this->_connections.empty() )
             {
-                _send_to_one( _callback_info->m_hConn, "[Server] There is no other client here." ); 
+                _send_to_one( _callback_info->m_hConn, "There is no other client here." ); 
             }
             else
             {
-                sprintf( temp, "[Server] Current Chat Room size: %d", (int)_connections.size() ); 
+                sprintf( temp, "Current Chat Room size: %d", (int)_connections.size() ); 
+                _send_to_all( temp );
+                _send_to_one( _callback_info->m_hConn, "Here are the existing members:" ); 
                 for ( auto &c: this->_connections )
                     _send_to_one( _callback_info->m_hConn, c.second._nick.c_str() ); 
             }
             // Let everybody else know who they are for now
-            sprintf( temp, "[Server] Another client has joined Chat Room, with name: '%s'", nick ); 
+            sprintf( temp, "Another client has joined Chat Room, with name: '%s'", nick ); 
             _send_to_all( temp, _callback_info->m_hConn ); 
             // Add them to the client list, using std::map wacky syntax
             this->_connections[ _callback_info->m_hConn ];
@@ -428,6 +431,11 @@ void Network::_server_callback( SteamNetConnectionStatusChangedCallback_t *_call
 }
 void Network::_client_callback( SteamNetConnectionStatusChangedCallback_t *_callback_info )
 {
+    Utils::debug_printf( "_client_callback: (%d)", _callback_info->m_info.m_eState );
+    if (this->_hosting) {
+        Utils::debug_printf( "_client_callback when hosting, abort" );
+        return;
+    }
     // assert( _callback_info->m_hConn == m_hConnection || m_hConnection == k_HSteamNetConnection_Invalid );
     assert( this->_connections.contains(_callback_info->m_hConn) );
     // What's the state of the connection?
@@ -492,38 +500,3 @@ void Network::_poll_conn_changes()
     this->_interface_SNS->RunCallbacks();
 }
 
-// void Network::_loop()
-// {
-//     while ( this->_connected )
-//     {
-//         this->_poll_recieved_msg();
-//         this->_poll_conn_changes();
-//         std::this_thread::sleep_for( std::chrono::milliseconds( 10 ) );
-//     }
-//     this->_close();
-// }
-// void Network::_close()
-// {
-//     // Close all the connections
-//     Utils::debug_printf( "[Network] Closing connections..." );
-//     for ( auto it: this->_connections )
-//     {
-//         // Send them one more goodbye message.  Note that we also have the
-//         // connection close reason as a place to send final data.  However,
-//         // that's usually best left for more diagnostic/debug text not actual
-//         // protocol strings.
-//         this->_send_to_one( it.first, "Server is shutting down.  Goodbye." );
-//         // Close the connection.  We use "linger mode" to ask SteamNetworkingSockets
-//         // to flush this out and close gracefully.
-//         // This also remove the connection from poll group
-//         this->_interface_SNS->CloseConnection( it.first, 0, "Server Shutdown", true );
-//     }
-//     this->_connections.clear();
-//     if (k_HSteamListenSocket_Invalid != this->_listen_socket) {
-//         this->_interface_SNS->CloseListenSocket( this->_listen_socket );
-//         this->_listen_socket = k_HSteamListenSocket_Invalid;
-//     }
-//     this->_disconnect();
-//     this->_hosting = false;
-//     Utils::debug_printf( "[Network] All connections closed");
-// }

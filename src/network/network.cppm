@@ -33,8 +33,8 @@ protected:
     static void DebugOutput( ESteamNetworkingSocketsDebugOutputType eType, const char *pszMsg );
     void _host( std::uint16_t nPort );
     void _join(const SteamNetworkingIPAddr &_server_addr);
-    // void _loop();
-    // void _close();
+    void _loop();
+    void _close();
     void _send_to_one( HSteamNetConnection conn, const char *str );
     void _send_to_all( const char *str, HSteamNetConnection except = k_HSteamNetConnection_Invalid );
     void _poll_recieved_msg();
