@@ -43,11 +43,7 @@ protected:
     void _send_to_all( std::string str, HSteamNetConnection except = k_HSteamNetConnection_Invalid ) { this->_send_to_all(str.c_str(), except); }
     void _poll_recieved_msg();
     void _set_nick( HSteamNetConnection hConn, const char *nick );
-    void _server_callback( SteamNetConnectionStatusChangedCallback_t *_callback_info );
-    void _client_callback( SteamNetConnectionStatusChangedCallback_t *_callback_info );
     void _common_callback( SteamNetConnectionStatusChangedCallback_t *_callback_info );
-    static void _static_svr_callback( SteamNetConnectionStatusChangedCallback_t *_callback_info );
-    static void _static_cli_callback( SteamNetConnectionStatusChangedCallback_t *_callback_info );
     static void _static_cmn_callback( SteamNetConnectionStatusChangedCallback_t *_callback_info );
     void _poll_conn_changes();
 
