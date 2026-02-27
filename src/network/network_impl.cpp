@@ -396,25 +396,17 @@ void Network::_server_callback( SteamNetConnectionStatusChangedCallback_t *_call
             // code really simple.
             char nick[ 64 ];
             sprintf( nick, "BraveWarrior%d", 10000 + ( rand() % 100000 ) );
-            // Send them a welcome message
-            sprintf( temp, "Welcome to Chat Room, your nick is: '%s'", nick ); 
-            _send_to_one( _callback_info->m_hConn, temp ); 
-            // Also send them a list of everybody who is already connected
-            if ( this->_connections.empty() )
+            // Notify all clients, and send extra info for new client
+            sprintf( temp, "Another client has joined, with name: '%s', current room size: %d", nick, (int)_connections.size() ); 
+            _send_to_all( temp );
+            sprintf( temp, "Welcome to Chat Room, your nick is: '%s'. Here are the existing clients:", nick ); 
+            _send_to_one( _callback_info->m_hConn, temp );
+            // Send new client a list of everybody who is already connected
+            if ( !this->_connections.empty() )
             {
-                _send_to_one( _callback_info->m_hConn, "There is no other client here." ); 
-            }
-            else
-            {
-                sprintf( temp, "Current Chat Room size: %d", (int)_connections.size() ); 
-                _send_to_all( temp );
-                _send_to_one( _callback_info->m_hConn, "Here are the existing members:" ); 
                 for ( auto &c: this->_connections )
                     _send_to_one( _callback_info->m_hConn, c.second._nick.c_str() ); 
             }
-            // Let everybody else know who they are for now
-            sprintf( temp, "Another client has joined Chat Room, with name: '%s'", nick ); 
-            _send_to_all( temp, _callback_info->m_hConn ); 
             // Add them to the client list, using std::map wacky syntax
             this->_connections[ _callback_info->m_hConn ];
             _set_nick( _callback_info->m_hConn, nick );
