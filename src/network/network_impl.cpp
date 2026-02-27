@@ -9,7 +9,7 @@ module;
 // C++ standard
 #include <assert.h>
 #include <thread>
-// #include <chrono>
+#include <format>
 #include <map>
 
 module network;
@@ -158,7 +158,7 @@ void Network::_host( uint16 nPort )
     serverLocalAddr.m_port = nPort;
     // Create a socket with callback from the address
     SteamNetworkingConfigValue_t opt;
-    opt.SetPtr( k_ESteamNetworkingConfig_Callback_ConnectionStatusChanged, (void*)Network::_static_svr_callback );
+    opt.SetPtr( k_ESteamNetworkingConfig_Callback_ConnectionStatusChanged, (void*)Network::_static_cmn_callback );
     this->_listen_socket = this->_interface_SNS->CreateListenSocketIP( serverLocalAddr, 1, &opt );
     char szAddr[ SteamNetworkingIPAddr::k_cchMaxString ];
     serverLocalAddr.ToString( szAddr, sizeof(szAddr), true );
@@ -186,7 +186,7 @@ void Network::_join(const SteamNetworkingIPAddr &_server_addr)
     _server_addr.ToString( szAddr, sizeof(szAddr), true );
     Utils::debug_printf( "[Network] Connecting to chat server at %s", szAddr );
     SteamNetworkingConfigValue_t opt;
-    opt.SetPtr( k_ESteamNetworkingConfig_Callback_ConnectionStatusChanged, (void*)Network::_static_cli_callback );
+    opt.SetPtr( k_ESteamNetworkingConfig_Callback_ConnectionStatusChanged, (void*)Network::_static_cmn_callback );
     HSteamNetConnection m_hConnection = this->_interface_SNS->ConnectByIPAddress( _server_addr, 1, &opt );
     if ( k_HSteamNetConnection_Invalid == m_hConnection ) {
         Utils::debug_printf( "[Network] Failed to create connection" );
@@ -486,9 +486,92 @@ void Network::_static_cli_callback( SteamNetConnectionStatusChangedCallback_t *_
 {
     Network::_callback_instance->_client_callback( _callback_info );
 }
+void Network::_static_cmn_callback( SteamNetConnectionStatusChangedCallback_t *_callback_info )
+{
+    Network::_callback_instance->_common_callback( _callback_info );
+}
 void Network::_poll_conn_changes()
 {
     Network::_callback_instance = this;
     this->_interface_SNS->RunCallbacks();
 }
 
+void Network::_common_callback(SteamNetConnectionStatusChangedCallback_t* info)
+{
+    HSteamNetConnection conn = info->m_hConn;
+    auto state = info->m_info.m_eState;
+
+    bool isServerSide =
+        (info->m_info.m_hListenSocket != k_HSteamListenSocket_Invalid) &&
+        (info->m_info.m_hListenSocket == this->_listen_socket);
+
+    switch (state)
+    {
+        case k_ESteamNetworkingConnectionState_Connecting:
+        {
+            // Connecting means client trying to connect to server -> Only server perform action (accept)
+            if (isServerSide)
+            {
+                // ================= SERVER =================
+                // Incoming connection request, accept (validate if more advanced)
+                if (_interface_SNS->AcceptConnection(conn) != k_EResultOK)
+                {
+                    _interface_SNS->CloseConnection(conn, 0, nullptr, false);
+                    break;
+                }
+            }
+            else
+            {
+                // ================= CLIENT =================
+                // Wait until server accept connection
+            }
+        } break;
+        case k_ESteamNetworkingConnectionState_Connected:
+        {
+            this->_add_connection(conn);
+        } break;
+        case k_ESteamNetworkingConnectionState_ClosedByPeer:
+        case k_ESteamNetworkingConnectionState_ProblemDetectedLocally:
+        {
+            this->_del_connection(conn);
+        } break;
+
+        default:
+            break;
+    }
+}
+
+void Network::_add_connection(HSteamNetConnection const &_new_conn)
+{
+    if (this->_connections.contains(_new_conn)) {
+        Utils::debug_printf( "Connection (%d) already existed as (%s)", _new_conn, _connections[_new_conn]._nick.c_str());
+        return;
+    }
+    if (!this->_interface_SNS->SetConnectionPollGroup(_new_conn, this->_poll_group)) {
+        Utils::debug_printf( "[Network] Failed to set poll group?" );
+        return;
+    }
+    std::string nick = std::format("BraveWarrior{}", 10000 + ( rand() % 100000 ));
+    this->_connections[_new_conn]; // add to map
+    this->_connections[_new_conn]._nick = nick;
+    if (!this->_hosting) { return; }
+    // Below here are host only logic
+    this->_send_to_all(
+        std::format("Another client has joined, with nick: '{}', current room size: {}", nick, (int)_connections.size()));
+    this->_send_to_one(_new_conn, std::format("Welcome to Chat Room, your nick is: '{}'", nick)); 
+    this->_send_to_one(_new_conn, std::format("Here are the current {} client(s):", this->_connections.size())); 
+    for (auto const &_old_conn: this->_connections)
+        this->_send_to_one(_new_conn, _old_conn.second._nick.c_str() ); 
+}
+
+void Network::_del_connection(HSteamNetConnection const &_del_conn)
+{
+    if (!this->_connections.contains(_del_conn)) {
+        Utils::debug_printf( "Connection (%d) not found to delete", _del_conn);
+    } else {
+        std::string nick = this->_connections[_del_conn]._nick;
+        this->_send_to_all(std::format("A client has disconnected: '{}'", nick));
+    }
+    this->_interface_SNS->CloseConnection(_del_conn, 0, nullptr, false);
+    this->_connections.erase(_del_conn);
+}
