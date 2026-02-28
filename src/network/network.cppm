@@ -6,6 +6,7 @@ module;
 #include <cstdint>
 #include <string>
 #include <map>
+#include <deque>
 
 export module network;
 
@@ -19,6 +20,7 @@ public:
     Network(){ this->_init(); }
     ~Network(){ this->_deinit(); }
     void _disconnect() { this->_connected = false; this->_hosting = false; }
+    std::string _get_chat();
 protected:
     void _init();
     void _deinit();
@@ -46,6 +48,7 @@ protected:
     void _common_callback( SteamNetConnectionStatusChangedCallback_t *_callback_info );
     static void _static_cmn_callback( SteamNetConnectionStatusChangedCallback_t *_callback_info );
     void _poll_conn_changes();
+    void _add_chat(std::string const &_chat_msg);
 
     inline static SteamNetworkingMicroseconds _log_time{};
     struct Client_t {
@@ -58,4 +61,7 @@ protected:
     inline static Network *_callback_instance = nullptr;
     bool _connected = false;
     bool _hosting = false;
+
+    std::deque<std::string> _queue_chat{}; // Use circle queue with size 256
+    std::size_t _chat_max_history = 256;
 };

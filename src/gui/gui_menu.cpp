@@ -84,19 +84,23 @@ void Gui::_menu_online()
     };
     GuiUtils::next_window_center();
     GuiUtils::create_table_window("WinSettings", table);
+    this->_menu_chat();
     this->_menu_back();
 }
 
 void Gui::_menu_chat()
 {
+    int orig_font_size = ImGui::GetIO().FontGlobalScale;
+    ImGui::GetIO().FontGlobalScale = 0.5 * orig_font_size; // Scale down font size for chat
     GuiUtils::MenuEventsTable table{
         {
-            Event::Text{"host port"},
-            Event::TextInput{Utils::get_type_ids<Network>(), "host port"},
+            Event::Text{Network::_get_singleton()._get_chat()},
+            Event::TextInput{Utils::get_type_ids<Network>(), "Type something to chat"},
         }
     };
     GuiUtils::next_window_bottom_left();
     GuiUtils::create_table_window("WinChat", table);
+    ImGui::GetIO().FontGlobalScale = orig_font_size; // Revert to original font size
 }
 
 void Gui::_menu_join()

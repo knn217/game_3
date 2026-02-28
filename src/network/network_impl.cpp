@@ -167,6 +167,7 @@ void Network::_host( uint16 nPort )
         return;
     }
     Utils::debug_printf( "[Network] Server listening on %s", szAddr );
+    this->_add_chat("This machine is hosting as server");
     this->_hosting = true;
     this->_connected = true;
     this->_loop();
@@ -204,6 +205,7 @@ void Network::_join(const SteamNetworkingIPAddr &_server_addr)
         Utils::debug_printf( "[Network] Failed to set poll group?" );
         return;
     }
+    this->_add_chat(std::format("This machine is joining as client, at server: {}", szAddr));
     this->_connected = true;
     this->_loop();
 }
@@ -281,16 +283,37 @@ void Network::_poll_recieved_msg()
         // '\0'-terminate it to make it easier to parse
         std::string sCmd;
         sCmd.assign( (const char *)pIncomingMsg->m_pData, pIncomingMsg->m_cbSize );
-        const char *cmd = sCmd.c_str();
         // We don't need this anymore.
         pIncomingMsg->Release();
-        sprintf( temp, "%s: %s", itClient->second._nick.c_str(), cmd );
-        printf( "==>> %s\n", temp );
+        this->_add_chat(sCmd);
+        const char *cmd = sCmd.c_str();
         // Host have to dispatch to everybody else
         if (this->_hosting) {
+            sprintf( temp, "%s: %s", itClient->second._nick.c_str(), cmd );
             _send_to_all( temp, itClient->first );
         }
     }
+}
+void Network::_add_chat(std::string const &_chat_msg)
+{
+    // Remove everything after finding a null byte
+    std::string chat_clean(_chat_msg.c_str());
+    // Push the chat message into deque
+    Utils::debug_printf( "[Network] Adding new message to chat: (%s)", chat_clean.c_str());
+    this->_queue_chat.push_back(std::move(chat_clean));
+    if (this->_chat_max_history < this->_queue_chat.size()) {
+        Utils::debug_printf( "[Network] Exceeded number of max messages (%d), poping front", this->_chat_max_history);
+        this->_queue_chat.pop_front();
+    }
+}
+std::string Network::_get_chat()
+{
+    if (!this->_connected) { return "NOT CONNECTED"; }
+    std::string combined_chat = "";
+    for (auto const &_msg : this->_queue_chat) {
+        combined_chat += _msg + "\n";
+    }
+    return combined_chat;
 }
 void Network::_set_nick( HSteamNetConnection hConn, const char *nick )
 {
