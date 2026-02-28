@@ -4,6 +4,7 @@ module;
 #include <filesystem>
 #include <chrono>
 #include <thread>
+#include <set>
 
 export module utils;
 
@@ -36,5 +37,10 @@ export namespace Utils{
     {
         static std::size_t type_id = get_next_type_id();
         return type_id;
+    }
+    template<typename... Ts>
+    std::set<std::size_t> get_type_ids() {
+        // We use an initializer list to call get_type_id for every type in the pack
+        return { get_type_id<Ts>()... };
     }
 }

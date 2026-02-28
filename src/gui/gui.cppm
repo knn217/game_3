@@ -32,6 +32,9 @@ protected:
     void _menu_main();
     void _menu_start();
     void _menu_online();
+    void _menu_join();
+    void _menu_host();
+    void _menu_disconnect();
     void _menu_settings();
     void _menu_inputs();
     void _menu_back();

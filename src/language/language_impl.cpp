@@ -161,6 +161,7 @@ LanguageVec LanguageManager::_generate_key_vector()
     key_vector[e_ntry__gui_online] = "gui_online";
     key_vector[e_ntry__gui_host] = "gui_host";
     key_vector[e_ntry__gui_join] = "gui_join";
+    key_vector[e_ntry__gui_disconnect] = "gui_disconnect";
     key_vector[e_ntry__gui_settings] = "gui_settings";
     key_vector[e_ntry__gui_language] = "gui_language";
     key_vector[e_ntry__gui_inputs] = "gui_inputs";

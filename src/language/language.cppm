@@ -55,6 +55,7 @@ export enum LanguageEntry : std::size_t {
     e_ntry__gui_online,
     e_ntry__gui_host,
     e_ntry__gui_join,
+    e_ntry__gui_disconnect,
     e_ntry__gui_settings,
     e_ntry__gui_language,
     e_ntry__gui_inputs,

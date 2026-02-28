@@ -65,8 +65,8 @@ void Network::_deinit()
 
 void Network::_network(Event::Button const &_button_event)
 {
-    if (Utils::get_type_id<Network>() != _button_event._subscriber_id) {
-        Utils::debug_printf("[Network] Event's subscriber ID doesn't match, ignoring (%d)", _button_event._subscriber_id);
+    if (!_button_event._subscriber_ids.contains(Utils::get_type_id<Network>())) {
+        Utils::debug_printf("[Network] Event's subscriber ID not found in this event, ignoring");
         return;
     }
     if (e_ntry__gui_host == _button_event._language_id) {

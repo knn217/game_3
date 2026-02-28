@@ -16,6 +16,7 @@ import event.app;
 import event.gui;
 import language;
 import utils;
+import network;
 
 #define FONT_PATH           "./resources/font/"
 #define FONT_DEFAULT        FONT_PATH "NotoSans-Regular.ttf"
@@ -112,12 +113,14 @@ void Gui::_event(SDL_Event const &_event)
 
 void Gui::_switch_menu(Event::Button const &_button_event)
 {
-    if (Utils::get_type_id<Gui>() != _button_event._subscriber_id) {
-        Utils::debug_printf("[Gui] Event's subscriber ID doesn't match, ignoring (%d)", _button_event._subscriber_id);
+    if (!_button_event._subscriber_ids.contains(Utils::get_type_id<Gui>())) {
+        Utils::debug_printf("[Gui] Event's subscriber ID found in this event, ignoring");
         return;
     }
-    Utils::debug_printf("[Gui] Event's subscriber ID matched, processing (%d)", _button_event._subscriber_id);
-    if (e_ntry__gui_back == _button_event._language_id){ this->_history.pop_back(); }
+    Utils::debug_printf("[Gui] Event's subscriber ID matched, processing");
+    if ((e_ntry__gui_back       == _button_event._language_id) ||
+        (e_ntry__gui_disconnect == _button_event._language_id))
+        { this->_history.pop_back(); }
     else{ this->_history.push_back(_button_event._language_id); }
     const char* next_menu = LanguageManager::_get_singleton()._get_entry(this->_history.back()).data();
     Utils::debug_printf("[Gui] Switching menu to (%s)", next_menu);
@@ -195,14 +198,21 @@ void Gui::_find_menu()
     case e_ntry__gui_online: {
         this->_menu_online();
     } break;
+    case e_ntry__gui_host: {
+        this->_menu_host();
+    } break;
+    case e_ntry__gui_join: {
+        this->_menu_join();
+    } break;
     case e_ntry__gui_settings: {
         this->_menu_settings();
     } break;
     case e_ntry__gui_inputs: {
         this->_menu_inputs();
     } break;
-    case e_ntry__gui_back: {
-    } break; // Back is handled at _go_to already
+    case e_ntry__gui_back:
+    case e_ntry__gui_disconnect: {
+    } break; // Back and Disconnect is handled at _go_to already
     case e_ntry__gui_exit: {
         EventManager::_get_singleton().trigger(Event::Exit{});
     } break;

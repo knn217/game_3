@@ -2,9 +2,10 @@ module;
 
 // C++ standard
 #include <cstddef>
+#include <set>
 
 export module event.base;
 
 export struct BaseEvent{
-    std::size_t _subscriber_id{};
+    std::set<std::size_t> _subscriber_ids{};
 };
