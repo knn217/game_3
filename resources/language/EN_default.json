@@ -3,7 +3,7 @@
     "gui_start": "START",
     "gui_online": "ONLINE",
     "gui_host": "HOST AS SERVER",
-    "gui_connect": "CONNECT TO SERVER",
+    "gui_join": "CONNECT TO SERVER",
     "gui_settings": "SETTINGS",
     "gui_language": "LANGUAGE",
     "gui_inputs": "INPUTS",

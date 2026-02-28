@@ -68,7 +68,7 @@ void Gui::_menu_online()
         },
         {
             Event::TextInput{Utils::get_type_id<Network>(), "Server IP"},
-            Event::Button{Utils::get_type_id<Network>(), e_ntry__gui_connect}
+            Event::Button{Utils::get_type_id<Network>(), e_ntry__gui_join}
         }
     };
     GuiUtils::next_window_center();

@@ -73,7 +73,7 @@ void Network::_network(Event::Button const &_button_event)
         Utils::debug_printf("[Network] Server triggered");
         int priority = 123;
         ThreadPool::_get_singleton().detach_task([this]{this->_host(1234);}, priority);
-    } else if (e_ntry__gui_connect == _button_event._language_id) {
+    } else if (e_ntry__gui_join == _button_event._language_id) {
         Utils::debug_printf("[Network] Client triggered");
         int priority = 123;
         SteamNetworkingIPAddr addrServer;
