@@ -286,11 +286,10 @@ void Network::_poll_recieved_msg()
         // We don't need this anymore.
         pIncomingMsg->Release();
         this->_add_chat(sCmd);
-        const char *cmd = sCmd.c_str();
         // Host have to dispatch to everybody else
         if (this->_hosting) {
-            sprintf( temp, "%s: %s", itClient->second._nick.c_str(), cmd );
-            _send_to_all( temp, itClient->first );
+            std::string chat_msg = std::format("{}: {}", itClient->second._nick, sCmd);
+            _send_to_all( chat_msg, itClient->first );
         }
     }
 }
@@ -392,8 +391,9 @@ void Network::_add_connection(HSteamNetConnection const &_new_conn)
     this->_connections[_new_conn]._nick = nick;
     if (!this->_hosting) { return; }
     // Below here are host only logic
-    this->_send_to_all(
-        std::format("Another client has joined, with nick: '{}', current room size: {}", nick, (int)_connections.size()));
+    std::string noti = std::format("Another client has joined, with nick: '{}', current room size: {}", nick, (int)_connections.size());
+    this->_add_chat(noti);
+    this->_send_to_all(noti);
     this->_send_to_one(_new_conn, std::format("Welcome to Chat Room, your nick is: '{}'", nick)); 
     this->_send_to_one(_new_conn, std::format("Here are the current {} client(s):", this->_connections.size())); 
     for (auto const &_old_conn: this->_connections)
