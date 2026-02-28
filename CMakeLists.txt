@@ -118,6 +118,14 @@ FetchContent_Declare(ordered-map
     GIT_REPOSITORY https://github.com/Tessil/ordered-map.git
     GIT_TAG        3f7ee9abc68ce35047250f3723d7760a5362481e
 )
+# FetchContent_Declare(concurrentqueue
+#     GIT_REPOSITORY https://github.com/cameron314/concurrentqueue.git
+#     GIT_TAG        593df78ec309be7a7b456b3334025ccade1d2d66
+# )
+FetchContent_Declare(atomic_queue
+    GIT_REPOSITORY https://github.com/max0x7ba/atomic_queue.git
+    GIT_TAG        bce850fdce9010db3111e79bfe45040d42c678b1
+)
 
 # Set custom args for dependencies
 set(SDL_STATIC ON CACHE BOOL "" FORCE)
