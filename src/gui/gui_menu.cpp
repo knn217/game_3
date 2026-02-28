@@ -87,16 +87,21 @@ void Gui::_menu_online()
     this->_menu_back();
 }
 
-void Gui::_menu_join()
+void Gui::_menu_chat()
 {
     GuiUtils::MenuEventsTable table{
         {
-            Event::Button{Utils::get_type_ids<Gui>(), e_ntry__gui_inputs},
-            Event::Button{Utils::get_type_ids<Gui>(), e_ntry__gui_audio},
+            Event::Text{"host port"},
+            Event::TextInput{Utils::get_type_ids<Network>(), "host port"},
         }
     };
     GuiUtils::next_window_bottom_left();
-    GuiUtils::create_table_window("WinJoin", table);
+    GuiUtils::create_table_window("WinChat", table);
+}
+
+void Gui::_menu_join()
+{
+    this->_menu_chat();
     this->_menu_disconnect();
 }
 
