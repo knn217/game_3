@@ -43,7 +43,23 @@ namespace GuiUtils{
         ImGui::AlignTextToFramePadding();
         Event::TextInput trigger_event = _event;
         trigger_event._text = "";
-        if (ImGui::InputText(_event._text.c_str(), &trigger_event._text)) {
+        bool enter_callback = ImGui::InputText(_event._text.c_str(), &trigger_event._text);
+        if (enter_callback) {
+            EventManager::_get_singleton().trigger(trigger_event);
+        }
+    }
+
+    void create_event_widget(Event::TextInputMulti _event, bool const &_fill)
+    {
+        ImGui::AlignTextToFramePadding();
+        Event::TextInputMulti trigger_event = _event;
+        trigger_event._text = "";
+        bool enter_callback = ImGui::InputTextMultiline(
+            _event._text.c_str(), &trigger_event._text,
+            ImVec2(0, 3 * ImGui::GetTextLineHeight()),
+            ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CtrlEnterForNewLine
+        );
+        if (enter_callback) {
             EventManager::_get_singleton().trigger(trigger_event);
         }
     }

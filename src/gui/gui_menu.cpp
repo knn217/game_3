@@ -95,7 +95,10 @@ void Gui::_menu_chat()
     GuiUtils::MenuEventsTable table{
         {
             Event::Text{Network::_get_singleton()._get_chat()},
-            Event::TextInput{Utils::get_type_ids<Network>(), "Type something to chat"},
+            Event::TextInputMulti{Utils::get_type_ids<Network>(),
+                "send: [enter]\n"
+                "type multiline: [ctrl + enter]"
+            },
         }
     };
     GuiUtils::next_window_bottom_left();

@@ -28,6 +28,7 @@ protected:
     void _disconnect_events();
 
     void _network(Event::Button const &_button_event);
+    void _msg_chat(Event::TextInputMulti const &_txt_input_multi_event);
 
     static void _init_SDCS();
     static void _deinit_SDCS();

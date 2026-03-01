@@ -31,6 +31,9 @@ export namespace Event{
     struct TextInput : public BaseEvent{
         std::string _text{};
     };
+    struct TextInputMulti : public BaseEvent{
+        std::string _text{};
+    };
     struct ConfigKb : public BaseEvent{
         std::size_t _language_id{};
         std::uint8_t _player_id{};
@@ -48,6 +51,7 @@ export namespace Event{
         Text,
         TextDebug,
         TextInput,
+        TextInputMulti,
         ConfigKb,
         Combo
     >;

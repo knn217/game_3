@@ -24,11 +24,13 @@ import BS.thread_pool;
 void Network::_connect_events()
 {
     EventManager::_get_singleton().sink<Event::Button>().connect<&Network::_network>(*this);
+    EventManager::_get_singleton().sink<Event::TextInputMulti>().connect<&Network::_msg_chat>(*this);
 }
 
 void Network::_disconnect_events()
 {
     EventManager::_get_singleton().sink<Event::Button>().disconnect<&Network::_network>(*this);
+    EventManager::_get_singleton().sink<Event::TextInputMulti>().disconnect<&Network::_msg_chat>(*this);
 }
 
 void Network::_init()
@@ -82,6 +84,12 @@ void Network::_network(Event::Button const &_button_event)
     } else if (e_ntry__gui_disconnect == _button_event._language_id) {
         this->_disconnect();
     }
+}
+
+void Network::_msg_chat(Event::TextInputMulti const &_txt_input_multi_event)
+{
+    this->_add_chat(std::format("YOU: {}", _txt_input_multi_event._text));
+    this->_send_to_all(_txt_input_multi_event._text);
 }
 
 void Network::_debug_output(ESteamNetworkingSocketsDebugOutputType _output_type, const char *_psz_msg)
@@ -265,25 +273,23 @@ void Network::_send_to_all(std::string const &_send_msg, HSteamNetConnection con
 }
 void Network::_poll_recieved_msg()
 {
-    char temp[1024];
     while (this->_connected) {
-        ISteamNetworkingMessage *pIncomingMsg = nullptr;
-        int numMsgs = this->_interface_SNS->ReceiveMessagesOnPollGroup(this->_poll_group, &pIncomingMsg, 1);
-        if (numMsgs == 0) { break; }
-        if (numMsgs < 0) { Utils::debug_printf("[Network] Error checking for messages"); }
-        assert(numMsgs == 1 && pIncomingMsg);
-        auto itClient = this->_connections.find(pIncomingMsg->m_conn);
-        assert(itClient != this->_connections.end());
+        ISteamNetworkingMessage *incoming_msg = nullptr;
+        int num_msgs = this->_interface_SNS->ReceiveMessagesOnPollGroup(this->_poll_group, &incoming_msg, 1);
+        if (num_msgs <= 0) { break; }
+        assert(num_msgs == 1 && incoming_msg);
+        auto iter_client = this->_connections.find(incoming_msg->m_conn);
+        assert(iter_client != this->_connections.end());
         // '\0'-terminate it to make it easier to parse
-        std::string sCmd;
-        sCmd.assign((const char *)pIncomingMsg->m_pData, pIncomingMsg->m_cbSize);
+        std::string txt_msg;
+        txt_msg.assign((const char *)incoming_msg->m_pData, incoming_msg->m_cbSize);
         // We don't need this anymore.
-        pIncomingMsg->Release();
-        std::string chat_msg = std::format("{}: {}", itClient->second._nick, sCmd);
+        incoming_msg->Release();
+        std::string chat_msg = std::format("{}: {}", iter_client->second._nick, txt_msg);
         this->_add_chat(chat_msg);
         // Host have to dispatch to everybody else
         if (this->_hosting) {
-            _send_to_all(chat_msg, itClient->first);
+            this->_send_to_all(chat_msg, iter_client->first);
         }
     }
 }
