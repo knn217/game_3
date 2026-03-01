@@ -84,13 +84,12 @@ void Network::_network(Event::Button const &_button_event)
     }
 }
 
-void Network::_debug_output(ESteamNetworkingSocketsDebugOutputType eType, const char *pszMsg)
+void Network::_debug_output(ESteamNetworkingSocketsDebugOutputType _output_type, const char *_psz_msg)
 {
     SteamNetworkingMicroseconds time = SteamNetworkingUtils()->GetLocalTimestamp() - Network::_log_time;
-    Utils::debug_printf("[_debug_output] %10.6f %s", time*1e-6, pszMsg);
+    Utils::debug_printf("[_debug_output] %10.6f %s", time*1e-6, _psz_msg);
     fflush(stdout); // print buffer immediately
-    if (eType == k_ESteamNetworkingSocketsDebugOutputType_Bug)
-    {
+    if (_output_type == k_ESteamNetworkingSocketsDebugOutputType_Bug) {
         fflush(stdout);
         fflush(stderr);
     }
@@ -137,7 +136,7 @@ void Network::_deinit_SDCS()
 
 // ==========================================================================================
 
-void Network::_host(uint16 nPort)
+void Network::_host(uint16 const &_port_number)
 {
     if (this->_connected) {
         if (this->_hosting) {
@@ -151,7 +150,7 @@ void Network::_host(uint16 nPort)
     // Create an address for listening
     SteamNetworkingIPAddr serverLocalAddr;
     serverLocalAddr.Clear();
-    serverLocalAddr.m_port = nPort;
+    serverLocalAddr.m_port = _port_number;
     // Create a socket with callback from the address
     SteamNetworkingConfigValue_t opt;
     opt.SetPtr(k_ESteamNetworkingConfig_Callback_ConnectionStatusChanged, (void*)Network::_static_cmn_callback);
@@ -168,7 +167,7 @@ void Network::_host(uint16 nPort)
     this->_connected = true;
     this->_loop();
 }
-void Network::_join(const SteamNetworkingIPAddr &_server_addr)
+void Network::_join(SteamNetworkingIPAddr const &_server_addr)
 {
     if (this->_connected) {
         if (this->_hosting) {
@@ -242,26 +241,26 @@ void Network::_close()
     this->_hosting = false;
     Utils::debug_printf("[Network] All connections closed");
 }
-void Network::_send_to_one(HSteamNetConnection conn, const char *str)
+void Network::_send_to_one(HSteamNetConnection const &_send_conn, std::string const &_send_msg)
 {
     std::string nick{"NONE"};
-    if (this->_connections.contains(conn)) {
-        nick = this->_connections[conn]._nick;
+    if (this->_connections.contains(_send_conn)) {
+        nick = this->_connections[_send_conn]._nick;
     }
-    Utils::debug_printf("[Network] Sending to (%d) (%s): (%s)", conn, nick.c_str(), str);
-    this->_interface_SNS->SendMessageToConnection(conn, str, (uint32)strlen(str), k_nSteamNetworkingSend_Reliable, nullptr);
+    Utils::debug_printf("[Network] Sending to (%d) (%s): (%s)", _send_conn, nick.c_str(), _send_msg.c_str());
+    this->_interface_SNS->SendMessageToConnection(_send_conn, _send_msg.c_str(), _send_msg.size(), k_nSteamNetworkingSend_Reliable, nullptr);
 }
-void Network::_send_to_all(const char *str, HSteamNetConnection except)
+void Network::_send_to_all(std::string const &_send_msg, HSteamNetConnection const &_excluded_conn)
 {
     std::string nick{"NONE"};
-    if (this->_connections.contains(except)) {
-        nick = this->_connections[except]._nick;
+    if (this->_connections.contains(_excluded_conn)) {
+        nick = this->_connections[_excluded_conn]._nick;
     }
-    Utils::debug_printf("[Network] Sending to all except (%s): (%s)", nick.c_str(), str);
+    Utils::debug_printf("[Network] Sending to all except (%s): (%s)", nick.c_str(), _send_msg.c_str());
     for (auto &c: this->_connections)
     {
-        if (c.first != except)
-            this->_send_to_one(c.first, str);
+        if (c.first == _excluded_conn) { continue; }
+        this->_send_to_one(c.first, _send_msg);
     }
 }
 void Network::_poll_recieved_msg()
@@ -309,12 +308,12 @@ std::string Network::_get_chat()
     }
     return combined_chat;
 }
-void Network::_set_nick(HSteamNetConnection hConn, const char *nick)
+void Network::_set_nick(HSteamNetConnection const &_set_conn, std::string const &_nickname)
 {
     // Remember their nick
-    this->_connections[hConn]._nick = nick;
+    this->_connections[_set_conn]._nick = _nickname;
     // Set the connection name, too, which is useful for debugging
-    this->_interface_SNS->SetConnectionName(hConn, nick);
+    this->_interface_SNS->SetConnectionName(_set_conn, _nickname.c_str());
 }
 void Network::_static_cmn_callback(SteamNetConnectionStatusChangedCallback_t *_callback_info)
 {

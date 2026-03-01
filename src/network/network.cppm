@@ -32,19 +32,17 @@ protected:
     static void _init_SDCS();
     static void _deinit_SDCS();
 
-    static void _debug_output(ESteamNetworkingSocketsDebugOutputType eType, const char *pszMsg);
-    void _host(std::uint16_t nPort);
-    void _join(const SteamNetworkingIPAddr &_server_addr);
+    static void _debug_output(ESteamNetworkingSocketsDebugOutputType _output_type, const char *_psz_msg);
+    void _host(std::uint16_t const &_port_number);
+    void _join(SteamNetworkingIPAddr const &_server_addr);
     void _loop();
     void _close();
     void _add_connection(HSteamNetConnection const &_new_conn);
     void _del_connection(HSteamNetConnection const &_del_conn);
-    void _send_to_one(HSteamNetConnection conn, const char *str);
-    void _send_to_one(HSteamNetConnection conn, std::string str) { this->_send_to_one(conn, str.c_str()); }
-    void _send_to_all(const char *str, HSteamNetConnection except = k_HSteamNetConnection_Invalid);
-    void _send_to_all(std::string str, HSteamNetConnection except = k_HSteamNetConnection_Invalid) { this->_send_to_all(str.c_str(), except); }
+    void _send_to_one(HSteamNetConnection const &_send_conn, std::string const &_send_msg);
+    void _send_to_all(std::string const &_send_msg, HSteamNetConnection const &_excluded_conn = k_HSteamNetConnection_Invalid);
     void _poll_recieved_msg();
-    void _set_nick(HSteamNetConnection hConn, const char *nick);
+    void _set_nick(HSteamNetConnection const &_set_conn, std::string const &_nickname);
     void _common_callback(SteamNetConnectionStatusChangedCallback_t *_callback_info);
     static void _static_cmn_callback(SteamNetConnectionStatusChangedCallback_t *_callback_info);
     void _poll_conn_changes();
