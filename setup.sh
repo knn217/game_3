@@ -26,7 +26,8 @@ main(){
     parse "$@"
     set_config
     choices
-    setup_env
+    setup_env_linux
+    setup_env_windows
     download_binaries
     build $CMAKE_CONFIG $SCRIPTDIR build
     compile_shaders
@@ -70,8 +71,8 @@ choices(){
     echo "================="
 }
 
-setup_env(){
-    packages=(
+setup_env_linux(){
+    local packages=(
         # Clang
         ninja-build clang clang-tools
         libc++-dev libc++abi-dev
@@ -97,6 +98,23 @@ setup_env(){
     done
     # LLVM path is broken for clang-scan-deps, use the command below
     # export PATH=/usr/lib/llvm-18/bin:$PATH
+}
+
+setup_env_windows(){
+    local packages=(
+        # GameNetworkingSocket deps
+        FireDaemon.OpenSSL
+    )
+    for pkg in "${packages[@]}"; do
+        if ! winget list --id "$pkg" --exact >/dev/null 2>&1; then
+            echo "Installing $pkg..."
+            winget install --id "$pkg" --exact --silent --accept-package-agreements --accept-source-agreements
+        else
+            echo "$pkg already installed"
+        fi
+    done
+    # Winget doesn't automatically set the environment variables
+    export OPENSSL_ROOT_DIR="/c/Program Files/FireDaemon OpenSSL 3"
 }
 
 download_binaries(){
