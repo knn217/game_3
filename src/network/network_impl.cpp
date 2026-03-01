@@ -79,6 +79,8 @@ void Network::_network(Event::Button const &_button_event)
         SteamNetworkingIPAddr addrServer;
         addrServer.ParseString("127.0.0.1:1234");
         ThreadPool::_get_singleton().detach_task([this, addrServer]{this->_join(addrServer);}, priority);
+    } else if (e_ntry__gui_disconnect == _button_event._language_id) {
+        this->_disconnect();
     }
 }
 
@@ -229,10 +231,12 @@ void Network::_close()
         // connection close reason as a place to send final data.  However,
         // that's usually best left for more diagnostic/debug text not actual
         // protocol strings.
-        this->_send_to_one( it.first, "Server is shutting down.  Goodbye." );
+        if (this->_hosting) { this->_send_to_one( it.first, "Server is shutting down.  Goodbye." ); }
+        else { this->_send_to_one( it.first, "Disconnecting.  Goodbye." ); }
         // Close the connection.  We use "linger mode" to ask SteamNetworkingSockets
         // to flush this out and close gracefully.
         // This also remove the connection from poll group
+        std::this_thread::sleep_for( std::chrono::milliseconds( 1000 ) ); // 1 second sleep to ensure the message reaches
         this->_interface_SNS->CloseConnection( it.first, 0, "Server Shutdown", true );
     }
     this->_connections.clear();
@@ -250,7 +254,7 @@ void Network::_send_to_one( HSteamNetConnection conn, const char *str )
     if (this->_connections.contains(conn)) {
         nick = this->_connections[conn]._nick;
     }
-    Utils::debug_printf( "[Network] Sending to (%d) (%s)", conn, nick.c_str());
+    Utils::debug_printf( "[Network] Sending to (%d) (%s): (%s)", conn, nick.c_str(), str);
     this->_interface_SNS->SendMessageToConnection( conn, str, (uint32)strlen(str), k_nSteamNetworkingSend_Reliable, nullptr );
 }
 void Network::_send_to_all( const char *str, HSteamNetConnection except )
@@ -285,10 +289,10 @@ void Network::_poll_recieved_msg()
         sCmd.assign( (const char *)pIncomingMsg->m_pData, pIncomingMsg->m_cbSize );
         // We don't need this anymore.
         pIncomingMsg->Release();
-        this->_add_chat(sCmd);
+        std::string chat_msg = std::format("{}: {}", itClient->second._nick, sCmd);
+        this->_add_chat(chat_msg);
         // Host have to dispatch to everybody else
         if (this->_hosting) {
-            std::string chat_msg = std::format("{}: {}", itClient->second._nick, sCmd);
             _send_to_all( chat_msg, itClient->first );
         }
     }

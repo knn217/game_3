@@ -19,7 +19,7 @@ export class Network :
 public:
     Network(){ this->_init(); }
     ~Network(){ this->_deinit(); }
-    void _disconnect() { this->_connected = false; this->_hosting = false; }
+    void _disconnect() { this->_connected = false; }
     std::string _get_chat();
 protected:
     void _init();

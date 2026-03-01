@@ -57,7 +57,7 @@ void Gui::_menu_disconnect()
 {
     GuiUtils::MenuEventsTable table{
         {
-            Event::Button{Utils::get_type_ids<Gui>(), e_ntry__gui_disconnect}
+            Event::Button{Utils::get_type_ids<Gui, Network>(), e_ntry__gui_disconnect}
         }
     };
     GuiUtils::next_window_top_right();
