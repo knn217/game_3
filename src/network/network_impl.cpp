@@ -240,13 +240,6 @@ void Network::_join()
         this->_error_msg = "Failed to create connection";
         return;
     }
-    // This must be a new connection
-    assert(this->_connections.find(m_hConnection) == this->_connections.end());
-    // Add them to the client list, using std::map wacky syntax
-    this->_connections[m_hConnection];
-    this->_set_nick(m_hConnection, "SERVER");
-    // Assign the poll group
-    this->_interface_SNS->SetConnectionPollGroup(m_hConnection, this->_poll_group);
     this->_add_chat(std::format("This machine is joining as client, at server: {}", this->_server_addr.c_str()));
     this->_connected = true;
     this->_loop();
@@ -385,18 +378,14 @@ void Network::_common_callback(SteamNetConnectionStatusChangedCallback_t* info)
     {
     case k_ESteamNetworkingConnectionState_Connecting: {
         // Connecting means client trying to connect to server -> Only server perform action (accept)
-        if (isServerSide)
-        {
+        if (isServerSide) {
             // ================= SERVER =================
             // Incoming connection request, accept (validate if more advanced)
-            if (_interface_SNS->AcceptConnection(conn) != k_EResultOK)
-            {
+            if (_interface_SNS->AcceptConnection(conn) != k_EResultOK) {
                 _interface_SNS->CloseConnection(conn, 0, nullptr, false);
                 break;
             }
-        }
-        else
-        {
+        } else {
             // ================= CLIENT =================
             // Wait until server accept connection
         }
@@ -423,7 +412,9 @@ void Network::_add_connection(HSteamNetConnection const &_new_conn)
         Utils::debug_printf("[Network] Failed to set poll group?");
         return;
     }
-    std::string nick = std::format("BraveWarrior{}", 10000 + (rand() % 100000));
+    std::string nick = "";
+    if (this->_hosting) { nick = std::format("Client{}", 10000 + (rand() % 100000)); }
+    else { nick = std::format("Server{}", 10000 + (rand() % 100000)); }
     this->_connections[_new_conn]; // add to map
     this->_connections[_new_conn]._nick = nick;
     if (!this->_hosting) { return; }
