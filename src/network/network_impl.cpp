@@ -20,6 +20,7 @@ import event.manager;
 import event.gui;
 import thread.pool;
 import BS.thread_pool;
+import gui;
 
 void Network::_connect_events()
 {
@@ -187,9 +188,10 @@ void Network::_deinit_SDCS()
 
 void Network::_host()
 {
-    std::uint16_t port_num = std::stoi(this->_port_number);
+    std::uint16_t port_num = Utils::stoi_or_zero(this->_port_number);
     if (!port_num) {
         this->_error_msg = std::format("Invalid port number ({})", this->_port_number);
+        EventManager::_get_singleton().trigger(Event::Button{Utils::get_type_ids<Gui, Network>(), e_ntry__gui_disconnect});
         return;
     }
     if (this->_connected) {
@@ -211,10 +213,10 @@ void Network::_host()
     this->_listen_socket = this->_interface_SNS->CreateListenSocketIP(serverLocalAddr, 1, &opt);
     if (k_HSteamListenSocket_Invalid == this->_listen_socket) {
         this->_error_msg = std::format("Failed to listen on ({}), this port might be used by another process already", this->_port_number);
+        EventManager::_get_singleton().trigger(Event::Button{Utils::get_type_ids<Gui, Network>(), e_ntry__gui_disconnect});
         return;
     }
-    Utils::debug_printf("[Network] Server listening on (%s)", this->_port_number.c_str());
-    this->_add_chat(std::format("This machine is hosting as server on port ({})", this->_port_number));
+    this->_add_chat(std::format("Hosting as server on port ({})", this->_port_number));
     this->_hosting = true;
     this->_connected = true;
     this->_loop();
@@ -238,9 +240,10 @@ void Network::_join()
     HSteamNetConnection m_hConnection = this->_interface_SNS->ConnectByIPAddress(address, 1, &opt);
     if (k_HSteamNetConnection_Invalid == m_hConnection) {
         this->_error_msg = "Failed to create connection";
+        EventManager::_get_singleton().trigger(Event::Button{Utils::get_type_ids<Gui, Network>(), e_ntry__gui_disconnect});
         return;
     }
-    this->_add_chat(std::format("This machine is joining as client, at server: {}", this->_server_addr.c_str()));
+    this->_add_chat(std::format("Trying to connect to server: {} ...", this->_server_addr.c_str()));
     this->_connected = true;
     this->_loop();
 }
@@ -417,15 +420,20 @@ void Network::_add_connection(HSteamNetConnection const &_new_conn)
     else { nick = std::format("Server{}", 10000 + (rand() % 100000)); }
     this->_connections[_new_conn]; // add to map
     this->_connections[_new_conn]._nick = nick;
-    if (!this->_hosting) { return; }
-    // Below here are host only logic
-    std::string noti = std::format("Another client has joined, with nick: '{}', current room size: {}", nick, (int)_connections.size());
-    this->_add_chat(noti);
-    this->_send_to_all(noti);
-    this->_send_to_one(_new_conn, std::format("Welcome to Chat Room, your nick is: '{}'", nick)); 
-    this->_send_to_one(_new_conn, std::format("Here are the current {} client(s):", this->_connections.size())); 
-    for (auto const &_old_conn: this->_connections) {
-        this->_send_to_one(_new_conn, _old_conn.second._nick.c_str());
+    if (!this->_hosting) {
+        // Client only logic
+        this->_add_chat(std::format("Joined as client on server: {}", nick));
+        return;
+    } else {
+        // Host only logic
+        std::string noti = std::format("Another client has joined, with nick: '{}', current room size: {}", nick, (int)_connections.size());
+        this->_add_chat(noti);
+        this->_send_to_all(noti);
+        this->_send_to_one(_new_conn, std::format("Welcome to Chat Room, your nick is: '{}'", nick)); 
+        this->_send_to_one(_new_conn, std::format("Here are the current {} client(s):", this->_connections.size())); 
+        for (auto const &_old_conn: this->_connections) {
+            this->_send_to_one(_new_conn, _old_conn.second._nick.c_str());
+        }
     }
 }
 
@@ -439,4 +447,8 @@ void Network::_del_connection(HSteamNetConnection const &_del_conn)
     }
     this->_interface_SNS->CloseConnection(_del_conn, 0, nullptr, false);
     this->_connections.erase(_del_conn);
+    if (!this->_hosting) {
+        this->_error_msg = "Connection timed out: Server is invalid or refused connection";
+        EventManager::_get_singleton().trigger(Event::Button{Utils::get_type_ids<Gui, Network>(), e_ntry__gui_disconnect});
+    }
 }

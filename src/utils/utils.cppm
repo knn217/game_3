@@ -20,6 +20,7 @@ export namespace Utils{
     bool create_parent_path(std::filesystem::path const &file_path);
     std::uint8_t extract_bits(std::uint16_t number, std::uint8_t size, std::uint8_t pos);
     FilesVec list_dir_files(std::string const &_dir);
+    int stoi_or_zero(std::string const &_string);
     template <typename T>
     chrono::steady_clock::time_point yield_time(T _interval, chrono::steady_clock::time_point _last_time)
     {

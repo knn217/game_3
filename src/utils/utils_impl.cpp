@@ -2,6 +2,7 @@ module;
 
 // C++ standard
 #include <filesystem>
+#include <charconv>
 
 #if defined(_WIN32)
 #include <windows.h>
@@ -86,6 +87,14 @@ namespace Utils{
             }
         }
         return result;
+    }
+
+    int stoi_or_zero(std::string const &_string)
+    {
+        int value = 0;
+        auto result = std::from_chars(_string.data(), _string.data() + _string.size(), value);
+        if (std::errc() != result.ec) { return 0; }
+        return value;
     }
 
 
