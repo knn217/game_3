@@ -32,21 +32,21 @@ protected:
     static void _init_SDCS();
     static void _deinit_SDCS();
 
-    static void DebugOutput( ESteamNetworkingSocketsDebugOutputType eType, const char *pszMsg );
-    void _host( std::uint16_t nPort );
+    static void _debug_output(ESteamNetworkingSocketsDebugOutputType eType, const char *pszMsg);
+    void _host(std::uint16_t nPort);
     void _join(const SteamNetworkingIPAddr &_server_addr);
     void _loop();
     void _close();
     void _add_connection(HSteamNetConnection const &_new_conn);
     void _del_connection(HSteamNetConnection const &_del_conn);
-    void _send_to_one( HSteamNetConnection conn, const char *str );
-    void _send_to_one( HSteamNetConnection conn, std::string str ) { this->_send_to_one(conn, str.c_str()); }
-    void _send_to_all( const char *str, HSteamNetConnection except = k_HSteamNetConnection_Invalid );
-    void _send_to_all( std::string str, HSteamNetConnection except = k_HSteamNetConnection_Invalid ) { this->_send_to_all(str.c_str(), except); }
+    void _send_to_one(HSteamNetConnection conn, const char *str);
+    void _send_to_one(HSteamNetConnection conn, std::string str) { this->_send_to_one(conn, str.c_str()); }
+    void _send_to_all(const char *str, HSteamNetConnection except = k_HSteamNetConnection_Invalid);
+    void _send_to_all(std::string str, HSteamNetConnection except = k_HSteamNetConnection_Invalid) { this->_send_to_all(str.c_str(), except); }
     void _poll_recieved_msg();
-    void _set_nick( HSteamNetConnection hConn, const char *nick );
-    void _common_callback( SteamNetConnectionStatusChangedCallback_t *_callback_info );
-    static void _static_cmn_callback( SteamNetConnectionStatusChangedCallback_t *_callback_info );
+    void _set_nick(HSteamNetConnection hConn, const char *nick);
+    void _common_callback(SteamNetConnectionStatusChangedCallback_t *_callback_info);
+    static void _static_cmn_callback(SteamNetConnectionStatusChangedCallback_t *_callback_info);
     void _poll_conn_changes();
     void _add_chat(std::string const &_chat_msg);
 
