@@ -29,10 +29,12 @@ export namespace Event{
     };
     // ====================
     struct TextInput : public BaseEvent{
-        std::string _text{};
+        std::size_t _language_id{}; // For the guide text
+        std::string _text{};        // For the input text
     };
     struct TextInputMulti : public BaseEvent{
-        std::string _text{};
+        std::size_t _language_id{}; // For the guide text
+        std::string _text{};        // For the input text
     };
     struct ConfigKb : public BaseEvent{
         std::size_t _language_id{};

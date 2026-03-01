@@ -21,21 +21,24 @@ public:
     ~Network(){ this->_deinit(); }
     void _disconnect() { this->_connected = false; }
     std::string _get_chat();
+    std::string _get_port_number() { return this->_port_number; }
+    std::string _get_server_addr() { return this->_server_addr; }
 protected:
     void _init();
     void _deinit();
     void _connect_events();
     void _disconnect_events();
 
-    void _network(Event::Button const &_button_event);
-    void _msg_chat(Event::TextInputMulti const &_txt_input_multi_event);
+    void _button(Event::Button const &_button_event);
+    void _txt_input(Event::TextInput const &_txt_input_event);
+    void _txt_input_multi(Event::TextInputMulti const &_txt_input_multi_event);
 
     static void _init_SDCS();
     static void _deinit_SDCS();
 
     static void _debug_output(ESteamNetworkingSocketsDebugOutputType _output_type, const char *_psz_msg);
-    void _host(std::uint16_t const &_port_number);
-    void _join(SteamNetworkingIPAddr const &_server_addr);
+    void _host();
+    void _join();
     void _loop();
     void _close();
     void _add_connection(HSteamNetConnection const &_new_conn);
@@ -60,6 +63,8 @@ protected:
     inline static Network *_callback_instance = nullptr;
     bool _connected = false;
     bool _hosting = false;
+    std::string _port_number = "1234";
+    std::string _server_addr = "127.0.0.1:1234";
 
     std::deque<std::string> _queue_chat{}; // Use circle queue with size 256
     std::size_t _chat_max_history = 256;

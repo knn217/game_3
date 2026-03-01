@@ -53,8 +53,11 @@ export enum LanguageEntry : std::size_t {
     e_ntry__gui_main,          // gui.main_menu.buttons
     e_ntry__gui_start,
     e_ntry__gui_online,
+    e_ntry__gui_host_port,
+    e_ntry__gui_server_ip,
     e_ntry__gui_host,
     e_ntry__gui_join,
+    e_ntry__gui_chat,
     e_ntry__gui_disconnect,
     e_ntry__gui_settings,
     e_ntry__gui_language,

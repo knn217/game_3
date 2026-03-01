@@ -74,11 +74,11 @@ void Gui::_menu_online()
     Network::_get_singleton();
     GuiUtils::MenuEventsTable table{
         {
-            Event::TextInput{Utils::get_type_ids<Network>(), "host port"},
+            Event::TextInput{Utils::get_type_ids<Network>(), e_ntry__gui_host_port, Network::_get_singleton()._get_port_number()},
             Event::Button{Utils::get_type_ids<Gui, Network>(), e_ntry__gui_host},
         },
         {
-            Event::TextInput{Utils::get_type_ids<Network>(), "Server IP"},
+            Event::TextInput{Utils::get_type_ids<Network>(), e_ntry__gui_server_ip, Network::_get_singleton()._get_server_addr()},
             Event::Button{Utils::get_type_ids<Gui, Network>(), e_ntry__gui_join},
         }
     };
@@ -95,10 +95,7 @@ void Gui::_menu_chat()
     GuiUtils::MenuEventsTable table{
         {
             Event::Text{Network::_get_singleton()._get_chat()},
-            Event::TextInputMulti{Utils::get_type_ids<Network>(),
-                "send: [enter]\n"
-                "type multiline: [ctrl + enter]"
-            },
+            Event::TextInputMulti{Utils::get_type_ids<Network>(), e_ntry__gui_chat},
         }
     };
     GuiUtils::next_window_bottom_left();

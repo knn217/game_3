@@ -41,26 +41,24 @@ namespace GuiUtils{
     void create_event_widget(Event::TextInput _event, bool const &_fill)
     {
         ImGui::AlignTextToFramePadding();
-        Event::TextInput trigger_event = _event;
-        trigger_event._text = "";
-        bool enter_callback = ImGui::InputText(_event._text.c_str(), &trigger_event._text);
+        bool enter_callback = ImGui::InputText(
+            LanguageManager::_get_singleton()._get_entry(_event._language_id).data(), &_event._text
+        );
         if (enter_callback) {
-            EventManager::_get_singleton().trigger(trigger_event);
+            EventManager::_get_singleton().trigger(_event);
         }
     }
 
     void create_event_widget(Event::TextInputMulti _event, bool const &_fill)
     {
         ImGui::AlignTextToFramePadding();
-        Event::TextInputMulti trigger_event = _event;
-        trigger_event._text = "";
         bool enter_callback = ImGui::InputTextMultiline(
-            _event._text.c_str(), &trigger_event._text,
+            LanguageManager::_get_singleton()._get_entry(_event._language_id).data(), &_event._text,
             ImVec2(0, 3 * ImGui::GetTextLineHeight()),
             ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CtrlEnterForNewLine
         );
         if (enter_callback) {
-            EventManager::_get_singleton().trigger(trigger_event);
+            EventManager::_get_singleton().trigger(_event);
         }
     }
 

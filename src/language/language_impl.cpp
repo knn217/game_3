@@ -159,8 +159,11 @@ LanguageVec LanguageManager::_generate_key_vector()
     key_vector[e_ntry__gui_main] = "gui_main";                    // gui.main_menu.buttons
     key_vector[e_ntry__gui_start] = "gui_start";
     key_vector[e_ntry__gui_online] = "gui_online";
+    key_vector[e_ntry__gui_host_port] = "gui_host_port";
+    key_vector[e_ntry__gui_server_ip] = "gui_server_ip";
     key_vector[e_ntry__gui_host] = "gui_host";
     key_vector[e_ntry__gui_join] = "gui_join";
+    key_vector[e_ntry__gui_chat] = "gui_chat";
     key_vector[e_ntry__gui_disconnect] = "gui_disconnect";
     key_vector[e_ntry__gui_settings] = "gui_settings";
     key_vector[e_ntry__gui_language] = "gui_language";

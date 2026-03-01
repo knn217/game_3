@@ -23,14 +23,16 @@ import BS.thread_pool;
 
 void Network::_connect_events()
 {
-    EventManager::_get_singleton().sink<Event::Button>().connect<&Network::_network>(*this);
-    EventManager::_get_singleton().sink<Event::TextInputMulti>().connect<&Network::_msg_chat>(*this);
+    EventManager::_get_singleton().sink<Event::Button>().connect<&Network::_button>(*this);
+    EventManager::_get_singleton().sink<Event::TextInput>().connect<&Network::_txt_input>(*this);
+    EventManager::_get_singleton().sink<Event::TextInputMulti>().connect<&Network::_txt_input_multi>(*this);
 }
 
 void Network::_disconnect_events()
 {
-    EventManager::_get_singleton().sink<Event::Button>().disconnect<&Network::_network>(*this);
-    EventManager::_get_singleton().sink<Event::TextInputMulti>().disconnect<&Network::_msg_chat>(*this);
+    EventManager::_get_singleton().sink<Event::Button>().disconnect<&Network::_button>(*this);
+    EventManager::_get_singleton().sink<Event::TextInput>().connect<&Network::_txt_input>(*this);
+    EventManager::_get_singleton().sink<Event::TextInputMulti>().disconnect<&Network::_txt_input_multi>(*this);
 }
 
 void Network::_init()
@@ -65,31 +67,70 @@ void Network::_deinit()
     Network::_deinit_SDCS();
 }
 
-void Network::_network(Event::Button const &_button_event)
+void Network::_button(Event::Button const &_button_event)
 {
     if (!_button_event._subscriber_ids.contains(Utils::get_type_id<Network>())) {
         Utils::debug_printf("[Network] Event's subscriber ID not found in this event, ignoring");
         return;
     }
-    if (e_ntry__gui_host == _button_event._language_id) {
+    switch (_button_event._language_id)
+    {
+    case e_ntry__gui_host: {
         Utils::debug_printf("[Network] Server triggered");
         int priority = 123;
-        ThreadPool::_get_singleton().detach_task([this]{this->_host(1234);}, priority);
-    } else if (e_ntry__gui_join == _button_event._language_id) {
+        ThreadPool::_get_singleton().detach_task([this]{this->_host();}, priority);
+    } break;
+    case e_ntry__gui_join: {
         Utils::debug_printf("[Network] Client triggered");
         int priority = 123;
-        SteamNetworkingIPAddr addrServer;
-        addrServer.ParseString("127.0.0.1:1234");
-        ThreadPool::_get_singleton().detach_task([this, addrServer]{this->_join(addrServer);}, priority);
-    } else if (e_ntry__gui_disconnect == _button_event._language_id) {
+        ThreadPool::_get_singleton().detach_task([this]{this->_join();}, priority);
+    } break;
+    case e_ntry__gui_disconnect: {
+        Utils::debug_printf("[Network] Disconnected");
         this->_disconnect();
+    } break;
+    default:
+        break;
     }
 }
 
-void Network::_msg_chat(Event::TextInputMulti const &_txt_input_multi_event)
+void Network::_txt_input(Event::TextInput const &_txt_input_event)
 {
-    this->_add_chat(std::format("YOU: {}", _txt_input_multi_event._text));
-    this->_send_to_all(_txt_input_multi_event._text);
+    if (!_txt_input_event._subscriber_ids.contains(Utils::get_type_id<Network>())) {
+        Utils::debug_printf("[Network] Event's subscriber ID not found in this event, ignoring");
+        return;
+    }
+    switch (_txt_input_event._language_id)
+    {
+    case e_ntry__gui_host_port: {
+        Utils::debug_printf("[Network] Setting host port as (%s)", _txt_input_event._text.c_str());
+        this->_port_number = _txt_input_event._text;
+    } break;
+    case e_ntry__gui_server_ip: {
+        Utils::debug_printf("[Network] Setting server ip as (%s)", _txt_input_event._text.c_str());
+        this->_server_addr = _txt_input_event._text;
+    } break;
+    default:
+        break;
+    }
+}
+
+void Network::_txt_input_multi(Event::TextInputMulti const &_txt_input_multi_event)
+{
+    if (!_txt_input_multi_event._subscriber_ids.contains(Utils::get_type_id<Network>())) {
+        Utils::debug_printf("[Network] Event's subscriber ID not found in this event, ignoring");
+        return;
+    }
+    switch (_txt_input_multi_event._language_id)
+    {
+    case e_ntry__gui_chat: {
+        Utils::debug_printf("[Network] Adding local chat input");
+        this->_add_chat(std::format("YOU: {}", _txt_input_multi_event._text));
+        this->_send_to_all(_txt_input_multi_event._text);
+    } break;
+    default:
+        break;
+    }
 }
 
 void Network::_debug_output(ESteamNetworkingSocketsDebugOutputType _output_type, const char *_psz_msg)
@@ -144,8 +185,13 @@ void Network::_deinit_SDCS()
 
 // ==========================================================================================
 
-void Network::_host(uint16 const &_port_number)
+void Network::_host()
 {
+    std::uint16_t port_num = std::stoi(this->_port_number);
+    if (!port_num) {
+        Utils::debug_printf("[Network] Invalid port number (%d)", port_num);
+        return;
+    }
     if (this->_connected) {
         if (this->_hosting) {
             Utils::debug_printf("[Network] Already hosting as server");
@@ -158,7 +204,7 @@ void Network::_host(uint16 const &_port_number)
     // Create an address for listening
     SteamNetworkingIPAddr serverLocalAddr;
     serverLocalAddr.Clear();
-    serverLocalAddr.m_port = _port_number;
+    serverLocalAddr.m_port = port_num;
     // Create a socket with callback from the address
     SteamNetworkingConfigValue_t opt;
     opt.SetPtr(k_ESteamNetworkingConfig_Callback_ConnectionStatusChanged, (void*)Network::_static_cmn_callback);
@@ -166,16 +212,16 @@ void Network::_host(uint16 const &_port_number)
     char szAddr[SteamNetworkingIPAddr::k_cchMaxString];
     serverLocalAddr.ToString(szAddr, sizeof(szAddr), true);
     if (k_HSteamListenSocket_Invalid == this->_listen_socket) {
-        Utils::debug_printf("[Network] Failed to listen on %s", szAddr);
+        Utils::debug_printf("[Network] Failed to listen on (%s), this port might be used by another process already", szAddr);
         return;
     }
     Utils::debug_printf("[Network] Server listening on %s", szAddr);
-    this->_add_chat("This machine is hosting as server");
+    this->_add_chat(std::format("This machine is hosting as server on port ({})", this->_port_number));
     this->_hosting = true;
     this->_connected = true;
     this->_loop();
 }
-void Network::_join(SteamNetworkingIPAddr const &_server_addr)
+void Network::_join()
 {
     if (this->_connected) {
         if (this->_hosting) {
@@ -186,12 +232,12 @@ void Network::_join(SteamNetworkingIPAddr const &_server_addr)
         return;
     }
     // Start connecting
-    char szAddr[SteamNetworkingIPAddr::k_cchMaxString];
-    _server_addr.ToString(szAddr, sizeof(szAddr), true);
-    Utils::debug_printf("[Network] Connecting to chat server at %s", szAddr);
+    SteamNetworkingIPAddr address{};
+    address.ParseString(this->_server_addr.c_str());
+    Utils::debug_printf("[Network] Connecting to chat server at %s", this->_server_addr.c_str());
     SteamNetworkingConfigValue_t opt;
     opt.SetPtr(k_ESteamNetworkingConfig_Callback_ConnectionStatusChanged, (void*)Network::_static_cmn_callback);
-    HSteamNetConnection m_hConnection = this->_interface_SNS->ConnectByIPAddress(_server_addr, 1, &opt);
+    HSteamNetConnection m_hConnection = this->_interface_SNS->ConnectByIPAddress(address, 1, &opt);
     if (k_HSteamNetConnection_Invalid == m_hConnection) {
         Utils::debug_printf("[Network] Failed to create connection");
         return;
@@ -208,7 +254,7 @@ void Network::_join(SteamNetworkingIPAddr const &_server_addr)
         Utils::debug_printf("[Network] Failed to set poll group?");
         return;
     }
-    this->_add_chat(std::format("This machine is joining as client, at server: {}", szAddr));
+    this->_add_chat(std::format("This machine is joining as client, at server: {}", this->_server_addr.c_str()));
     this->_connected = true;
     this->_loop();
 }
