@@ -189,15 +189,15 @@ void Network::_host()
 {
     std::uint16_t port_num = std::stoi(this->_port_number);
     if (!port_num) {
-        Utils::debug_printf("[Network] Invalid port number (%d)", port_num);
+        this->_error_msg = std::format("Invalid port number ({})", this->_port_number);
         return;
     }
     if (this->_connected) {
         if (this->_hosting) {
-            Utils::debug_printf("[Network] Already hosting as server");
+            this->_error_msg = "Already hosting as server";
             return;
         }
-        Utils::debug_printf("[Network] Already connected as client");
+        this->_error_msg = "Already connected as client";
         return;
     }
     Utils::debug_printf("[Network] Starting to host");
@@ -209,13 +209,11 @@ void Network::_host()
     SteamNetworkingConfigValue_t opt;
     opt.SetPtr(k_ESteamNetworkingConfig_Callback_ConnectionStatusChanged, (void*)Network::_static_cmn_callback);
     this->_listen_socket = this->_interface_SNS->CreateListenSocketIP(serverLocalAddr, 1, &opt);
-    char szAddr[SteamNetworkingIPAddr::k_cchMaxString];
-    serverLocalAddr.ToString(szAddr, sizeof(szAddr), true);
     if (k_HSteamListenSocket_Invalid == this->_listen_socket) {
-        Utils::debug_printf("[Network] Failed to listen on (%s), this port might be used by another process already", szAddr);
+        this->_error_msg = std::format("Failed to listen on ({}), this port might be used by another process already", this->_port_number);
         return;
     }
-    Utils::debug_printf("[Network] Server listening on %s", szAddr);
+    Utils::debug_printf("[Network] Server listening on (%s)", this->_port_number.c_str());
     this->_add_chat(std::format("This machine is hosting as server on port ({})", this->_port_number));
     this->_hosting = true;
     this->_connected = true;
@@ -225,10 +223,10 @@ void Network::_join()
 {
     if (this->_connected) {
         if (this->_hosting) {
-            Utils::debug_printf("[Network] Already hosting as server");
+            this->_error_msg = "Already hosting as server";
             return;
         }
-        Utils::debug_printf("[Network] Already joined as client");
+        this->_error_msg = "Already joined as client";
         return;
     }
     // Start connecting
@@ -239,7 +237,7 @@ void Network::_join()
     opt.SetPtr(k_ESteamNetworkingConfig_Callback_ConnectionStatusChanged, (void*)Network::_static_cmn_callback);
     HSteamNetConnection m_hConnection = this->_interface_SNS->ConnectByIPAddress(address, 1, &opt);
     if (k_HSteamNetConnection_Invalid == m_hConnection) {
-        Utils::debug_printf("[Network] Failed to create connection");
+        this->_error_msg = "Failed to create connection";
         return;
     }
     // This must be a new connection
@@ -248,12 +246,7 @@ void Network::_join()
     this->_connections[m_hConnection];
     this->_set_nick(m_hConnection, "SERVER");
     // Assign the poll group
-    if (!this->_interface_SNS->SetConnectionPollGroup(m_hConnection, this->_poll_group))
-    {
-        this->_interface_SNS->CloseConnection(m_hConnection, 0, nullptr, false);
-        Utils::debug_printf("[Network] Failed to set poll group?");
-        return;
-    }
+    this->_interface_SNS->SetConnectionPollGroup(m_hConnection, this->_poll_group);
     this->_add_chat(std::format("This machine is joining as client, at server: {}", this->_server_addr.c_str()));
     this->_connected = true;
     this->_loop();
@@ -353,7 +346,9 @@ void Network::_add_chat(std::string const &_chat_msg)
 }
 std::string Network::_get_chat()
 {
-    if (!this->_connected) { return "NOT CONNECTED"; }
+    if (!this->_connected) {
+        return "NOT CONNECTED\n" + _error_msg;
+    }
     std::string combined_chat = "";
     for (auto const &_msg : this->_queue_chat) {
         combined_chat += _msg + "\n";
@@ -409,7 +404,8 @@ void Network::_common_callback(SteamNetConnectionStatusChangedCallback_t* info)
     case k_ESteamNetworkingConnectionState_Connected: {
         this->_add_connection(conn);
     } break;
-    case k_ESteamNetworkingConnectionState_ClosedByPeer: tedLocally: {
+    case k_ESteamNetworkingConnectionState_ClosedByPeer:
+    case k_ESteamNetworkingConnectionState_ProblemDetectedLocally: {
         this->_del_connection(conn);
     } break;
     default:

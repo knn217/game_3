@@ -65,6 +65,7 @@ protected:
     bool _hosting = false;
     std::string _port_number = "1234";
     std::string _server_addr = "127.0.0.1:1234";
+    std::string _error_msg = "";
 
     std::deque<std::string> _queue_chat{}; // Use circle queue with size 256
     std::size_t _chat_max_history = 256;
