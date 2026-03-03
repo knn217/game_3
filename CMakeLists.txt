@@ -7,13 +7,10 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_CXX_SCAN_FOR_MODULES ON)
 # set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fmodules")
 set(CMAKE_SKIP_RPATH TRUE)  # Prevents CMake from setting any RPATH
-set(SHARED_LIB_GODOT "gdgame")
 
 if(WIN32)
     #add_compile_options(-fsanitize=address)
 endif(WIN32)
-
-project(${SHARED_LIB_GODOT})
 
 # =================================================================================
 # External projects are for building binaries to use as tools -> only build release
@@ -185,16 +182,47 @@ FetchContent_Declare(gns
 set(Protobuf_FOUND TRUE)
 set(Protobuf_INCLUDE_DIR "${protobuf_SOURCE_DIR}/src")
 set(Protobuf_LIBRARIES protobuf::libprotobuf)
+set(BUILD_STATIC_LIB ON CACHE BOOL "" FORCE)
+set(BUILD_SHARED_LIB OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(gns)
 
 # =================================================================================
+# Create common functions
+function(run_flatc TARGET)
+    set(SCHEMA ${CMAKE_SOURCE_DIR}/src/language/language.fbs)
+    set(GEN_DIR   ${CMAKE_SOURCE_DIR}/src/language/generated/)
+    set(GEN_HEADER ${GEN_DIR}/language_generated.h)
+
+    if(UNIX)
+        set(FLATC_EXE ${flatbuffers_BINARY_DIR}/flatc)
+    elseif(WIN32)
+        set(FLATC_EXE ${flatbuffers_BINARY_DIR}/flatc.exe)
+    endif()
+    add_custom_command(
+        OUTPUT ${GEN_HEADER}
+        COMMAND ${FLATC_EXE}
+                --cpp
+                -o ${GEN_DIR}
+                ${SCHEMA}
+        DEPENDS ${SCHEMA}
+        COMMENT "Generating FlatBuffers for ${SCHEMA}"
+    )
+    add_custom_target(language_fbs DEPENDS ${GEN_HEADER})
+    add_dependencies(${TARGET} language_fbs)
+endfunction()
+
+# =================================================================================
+# Call project here, ${CMAKE_SOURCE_DIR} will point to this dir
+project(game_3)
+
+
 # Setup target source
 file(GLOB_RECURSE PROJECT_SOURCES CONFIGURE_DEPENDS 
-    "${CMAKE_SOURCE_DIR}/src/*.cpp"
+    ${CMAKE_SOURCE_DIR}/src/*.cpp
     )
 file(GLOB_RECURSE PROJECT_MODULES CONFIGURE_DEPENDS 
-    "${CMAKE_SOURCE_DIR}/src/*.cppm"
-    "${thread-pool_SOURCE_DIR}/modules/*.cppm"
+    ${CMAKE_SOURCE_DIR}/src/*.cppm
+    ${thread-pool_SOURCE_DIR}/modules/*.cppm
     )
 set(DEP_IMGUI_SOURCES 
     ${imgui_SOURCE_DIR}/imgui.cpp
@@ -207,92 +235,5 @@ set(DEP_IMGUI_SOURCES
     ${imgui_SOURCE_DIR}/misc/cpp/imgui_stdlib.cpp
     )
 
-add_executable(${PROJECT_NAME})
-target_sources(${PROJECT_NAME} PRIVATE
-    FILE_SET modules TYPE CXX_MODULES
-        FILES ${PROJECT_MODULES}
-    )
-target_sources(${PROJECT_NAME} PRIVATE
-    ${PROJECT_SOURCES}
-    ${DEP_IMGUI_SOURCES}
-    )
-target_compile_definitions(${PROJECT_NAME} PRIVATE
-    IMGUI_DISABLE_DEFAULT_FONT
-    )
-
-add_dependencies(sdl_shadercross sdl3)
-add_dependencies(sdl_shadercross spirv_cross)
-add_dependencies(${PROJECT_NAME} sdl_shadercross)
-# Run flatc before building
-add_subdirectory(${CMAKE_SOURCE_DIR}/src/language)
-add_dependencies(${PROJECT_NAME} language_fbs)
-
-set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$(Configuration)")
-
-# properties
-if(WIN32)
-    set_target_properties(${PROJECT_NAME} PROPERTIES
-        # VS_DPI_AWARE "PerMonitor"                                           # Change DPI awareness in Windows
-        # VS_DEBUGGER_WORKING_DIRECTORY "$(ProjectDir)/$(Configuration)"      # Set dir for Visual Studio
-        CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$(Configuration)"  # Allow dynamic lib to link with static dependencies
-    )
-    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$(Configuration)")
-elseif(UNIX)
-    find_package(X11)
-    string(APPEND LINK_PATHS " -Wl,-rpath,$ORIGIN/lib")
-    set_target_properties(${PROJECT_NAME} PROPERTIES
-        LINK_FLAGS ${LINK_PATHS} # executable look for shared libraries in custom directory
-    )
-endif()
-set_target_properties(${PROJECT_NAME} PROPERTIES
-    # This option tells CMake to generate position-independent code (PIC). 
-    # PIC code can be loaded and executed at any address in memory. 
-    # This is necessary when building shared/dynamic libraries.
-    POSITION_INDEPENDENT_CODE ON
-    # This option tells CMake to export the compile commands for the target. 
-    # This can be useful for debugging and profiling purposes.
-    CMAKE_EXPORT_COMPILE_COMMANDS ON
-    # This option tells CMake to enable interprocedural optimization for the target. 
-    # This can improve the performance of the target by optimizing code across multiple functions.
-    CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE ON
-    # This option tells CMake to place the static library archive for the target in the specified directory.
-    ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin/$<0:>
-    # This option tells CMake to place the shared library for the target in the specified directory.
-    LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin/$<0:>
-    # This option tells CMake to place the runtime library for the target in the specified directory.
-    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin/$<0:>
-    # This option tells CMake to place the program database (PDB) file for the target in the specified directory. 
-    # The PDB file contains debugging information for the target.
-    CMAKE_PDB_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin/$<0:>
-    # This option tells CMake to place the compile-time PDB file for the target in the specified directory.
-    # The compile-time PDB file contains debugging information that can be used to debug the target while it is being built.
-    CMAKE_COMPILE_PDB_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin/$<0:>
-    # These options format the output name.
-    OUTPUT_NAME ${PROJECT_NAME}.${CMAKE_SYSTEM_NAME}.$<CONFIG>.${CMAKE_SYSTEM_PROCESSOR}
-)
-
-# include
-target_include_directories(${PROJECT_NAME} PRIVATE 
-    ${CMAKE_SOURCE_DIR}/src
-    ${CMAKE_SOURCE_DIR}/src/utils
-
-    ${sdl_SOURCE_DIR}/include
-    ${imgui_SOURCE_DIR}
-    ${glm_SOURCE_DIR}
-    # ${bgfx_SOURCE_DIR}/include
-    # ${bgfx_SOURCE_DIR}/3rdparty/dear-imgui
-    # ${bx_SOURCE_DIR}/include
-    ${glaze_SOURCE_DIR}/include
-    ${flatbuffers_SOURCE_DIR}/include
-    ${mio_SOURCE_DIR}/include
-    ${entt_SOURCE_DIR}/src
-    ${ordered-map_SOURCE_DIR}/include
-    ${thread-pool_SOURCE_DIR}/include
-    ${gns_SOURCE_DIR}/include
-)
-
-# link libs
-target_link_libraries(${PROJECT_NAME} PRIVATE
-    SDL3::SDL3-static
-    GameNetworkingSockets::static
-)
+# Add subdirectories at the end, so that they can detect the fetched contents
+add_subdirectory(${CMAKE_SOURCE_DIR}/src_exe)

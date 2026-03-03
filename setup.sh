@@ -212,8 +212,8 @@ run(){
     if [ "$RUN" = "false" ]; then
         return
     fi
-    $SCRIPTDIR/build/$CMAKE_CONFIG/bin/gdgame.Linux.$CMAKE_CONFIG.x86_64 ||
-    $SCRIPTDIR/build/$CMAKE_CONFIG/bin/gdgame.Windows.$CMAKE_CONFIG.AMD64.exe ||
+    $SCRIPTDIR/build/$CMAKE_CONFIG/bin/game_alpha.Linux.$CMAKE_CONFIG.x86_64 ||
+    $SCRIPTDIR/build/$CMAKE_CONFIG/bin/game_alpha.Windows.$CMAKE_CONFIG.AMD64.exe ||
     exit $?
 }
 
