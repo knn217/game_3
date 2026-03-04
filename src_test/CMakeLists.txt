@@ -75,4 +75,5 @@ target_include_directories(${TEST_EXE} PRIVATE
 target_link_libraries(${TEST_EXE} PRIVATE
     SDL3::SDL3-static
     GameNetworkingSockets::static
+    # input_lite
 )

@@ -115,6 +115,10 @@ FetchContent_Declare(ordered-map
     GIT_REPOSITORY https://github.com/Tessil/ordered-map.git
     GIT_TAG        3f7ee9abc68ce35047250f3723d7760a5362481e
 )
+FetchContent_Declare(input_lite
+    GIT_REPOSITORY https://github.com/smasherprog/input_lite.git
+    GIT_TAG        20dc7ad31df4d8d7b758d4cae6353626207ff4e6
+) # There are also https://github.com/developer239/robot-cpp and https://github.com/kwhat/libuiohook
 # FetchContent_Declare(concurrentqueue
 #     GIT_REPOSITORY https://github.com/cameron314/concurrentqueue.git
 #     GIT_TAG        593df78ec309be7a7b456b3334025ccade1d2d66
@@ -144,6 +148,7 @@ FetchContent_MakeAvailable(
     thread-pool
     entt
     ordered-map
+    input_lite
 )
 
 # # Fetch librats
