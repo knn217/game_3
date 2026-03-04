@@ -188,7 +188,7 @@ FetchContent_MakeAvailable(gns)
 
 # =================================================================================
 # Create common functions
-function(run_flatc TARGET)
+function(gen_language_flatbuf TARGET)
     set(SCHEMA ${CMAKE_SOURCE_DIR}/src/language/language.fbs)
     set(GEN_DIR   ${CMAKE_SOURCE_DIR}/src/language/generated/)
     set(GEN_HEADER ${GEN_DIR}/language_generated.h)
@@ -207,7 +207,10 @@ function(run_flatc TARGET)
         DEPENDS ${SCHEMA}
         COMMENT "Generating FlatBuffers for ${SCHEMA}"
     )
-    add_custom_target(language_fbs DEPENDS ${GEN_HEADER})
+    # Add dependency to ensure faltc run before building the input TARGET
+    if(NOT TARGET language_fbs)
+        add_custom_target(language_fbs DEPENDS ${GEN_HEADER})
+    endif()
     add_dependencies(${TARGET} language_fbs)
 endfunction()
 
@@ -237,3 +240,4 @@ set(DEP_IMGUI_SOURCES
 
 # Add subdirectories at the end, so that they can detect the fetched contents
 add_subdirectory(${CMAKE_SOURCE_DIR}/src_exe)
+add_subdirectory(${CMAKE_SOURCE_DIR}/src_test)

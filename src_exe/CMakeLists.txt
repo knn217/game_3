@@ -26,10 +26,8 @@ target_compile_definitions(${GAME_EXE} PRIVATE
 add_dependencies(sdl_shadercross sdl3)
 add_dependencies(sdl_shadercross spirv_cross)
 add_dependencies(${GAME_EXE} sdl_shadercross)
-# Run flatc before building
-run_flatc(${GAME_EXE})
-
-set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$(Configuration)")
+# Generate language flatbuf with flatc before building this target
+gen_language_flatbuf(${GAME_EXE})
 
 # properties
 set_target_properties(${GAME_EXE} PROPERTIES
