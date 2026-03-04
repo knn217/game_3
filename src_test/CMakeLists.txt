@@ -76,4 +76,7 @@ target_link_libraries(${TEST_EXE} PRIVATE
     SDL3::SDL3-static
     GameNetworkingSockets::static
     # input_lite
+    # GTest::gtest_main
 )
+
+# gtest_discover_tests(hello_test)

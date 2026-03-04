@@ -116,9 +116,14 @@ FetchContent_Declare(ordered-map
     GIT_TAG        3f7ee9abc68ce35047250f3723d7760a5362481e
 )
 FetchContent_Declare(input_lite
+    # There are also https://github.com/developer239/robot-cpp and https://github.com/kwhat/libuiohook
     GIT_REPOSITORY https://github.com/smasherprog/input_lite.git
     GIT_TAG        20dc7ad31df4d8d7b758d4cae6353626207ff4e6
-) # There are also https://github.com/developer239/robot-cpp and https://github.com/kwhat/libuiohook
+)
+FetchContent_Declare(googletest
+    # Docuementation for CMake: https://google.github.io/googletest/quickstart-cmake.html
+    URL https://github.com/google/googletest/archive/03597a01ee50ed33e9dfd640b249b4be3799d395.zip
+)
 # FetchContent_Declare(concurrentqueue
 #     GIT_REPOSITORY https://github.com/cameron314/concurrentqueue.git
 #     GIT_TAG        593df78ec309be7a7b456b3334025ccade1d2d66
@@ -137,6 +142,8 @@ set(FLATBUFFERS_INSTALL OFF CACHE BOOL "" FORCE)
 set(FLATBUFFERS_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(FLATBUFFERS_BUILD_GRPCTEST OFF CACHE BOOL "" FORCE)
 set(FLATBUFFERS_LIBCXX_WITH_CLANG ON CACHE BOOL "" FORCE)
+# For Windows: Prevent overriding the parent project's compiler/linker settings
+set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
 # Make dependencies avalable
 FetchContent_MakeAvailable(
     sdl
@@ -149,6 +156,7 @@ FetchContent_MakeAvailable(
     entt
     ordered-map
     input_lite
+    googletest
 )
 
 # # Fetch librats
