@@ -8,16 +8,23 @@ set(CMAKE_CXX_SCAN_FOR_MODULES ON)
 set(CMAKE_SKIP_RPATH TRUE)  # Prevents CMake from setting any RPATH
 set(TEST_EXE "test_alpha")
 
+file(GLOB_RECURSE TEST_SOURCES CONFIGURE_DEPENDS 
+    ${CMAKE_SOURCE_DIR}/src_test/*.cpp
+    )
+file(GLOB_RECURSE TEST_MODULES CONFIGURE_DEPENDS 
+    ${CMAKE_SOURCE_DIR}/src_test/*.cppm
+    )
+
 add_executable(${TEST_EXE})
 target_sources(${TEST_EXE} PRIVATE
     FILE_SET modules TYPE CXX_MODULES
         BASE_DIRS ${CMAKE_SOURCE_DIR} # Base dir is assumed to be at this CMakeLists.txt if not set
-        FILES ${PROJECT_MODULES}
+        FILES ${PROJECT_MODULES} ${TEST_MODULES}
     )
 target_sources(${TEST_EXE} PRIVATE
     ${PROJECT_SOURCES}
     ${DEP_IMGUI_SOURCES}
-    ${CMAKE_SOURCE_DIR}/src_exe/main.cpp
+    ${TEST_SOURCES}
     )
 target_compile_definitions(${TEST_EXE} PRIVATE
     IMGUI_DISABLE_DEFAULT_FONT
@@ -69,6 +76,7 @@ target_include_directories(${TEST_EXE} PRIVATE
     ${ordered-map_SOURCE_DIR}/include
     ${thread-pool_SOURCE_DIR}/include
     ${gns_SOURCE_DIR}/include
+    ${googletest_SOURCE_DIR}/googletest/include
 )
 
 # link libs
@@ -76,7 +84,7 @@ target_link_libraries(${TEST_EXE} PRIVATE
     SDL3::SDL3-static
     GameNetworkingSockets::static
     # input_lite
-    # GTest::gtest_main
+    GTest::gtest_main
 )
 
 # gtest_discover_tests(hello_test)

@@ -5,18 +5,21 @@ SCRIPTDIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 CMAKE_CONFIG=Debug
 BUILD=false
 RUN=false
+TEST=false
 JOBS=1
 
 SHORT_OPTS=\
 c:\
 b\
 r\
+t\
 a\
 j:
 LONG_OPTS=\
 config:,\
 build,\
 run,\
+test,\
 all,\
 jobs:
 
@@ -33,6 +36,7 @@ main(){
     compile_shaders
     copy_resources
     run
+    test
     choices
 }
 
@@ -53,6 +57,7 @@ parse(){
             -c | --config ) CMAKE_CONFIG="$2"; shift 2 ;;
             -b | --build )  BUILD=true; shift ;;
             -r | --run )    RUN=true; shift ;;
+            -t | --test )   TEST=true; shift ;;
             -a | --all )    ENGINE=true; BUILD=true; RUN=true; shift ;;
             -j | --jobs )   JOBS="$2"; shift 2 ;;
             -- ) shift; break ;;
@@ -67,6 +72,7 @@ choices(){
     echo "CMAKE_CONFIG:     $CMAKE_CONFIG"
     echo "BUILD:            $BUILD"
     echo "RUN:              $RUN"
+    echo "TEST:             $TEST"
     echo "JOBS:             $JOBS"
     echo "================="
 }
@@ -206,14 +212,30 @@ copy_resources(){
     local TARGET_NOTO_REGULAR="$SCRIPTDIR/build/$CMAKE_CONFIG/bin/resources/font/NotoSans-Regular.ttf"
     (cp -rf $SCRIPTDIR/resources $SCRIPTDIR/build/$CMAKE_CONFIG/bin/) || exit $?
     [ ! -f $TARGET_NOTO_REGULAR ] && ((curl -L $URL_NOTO_REGULAR -o $TARGET_NOTO_REGULAR) || exit $?)
+    # Sync the resources at test binary folder
+    (cp -rf $SCRIPTDIR/build/$CMAKE_CONFIG/bin/resources/ $SCRIPTDIR/build/$CMAKE_CONFIG/bin_test/resources/) || exit $?
 }
 
 run(){
     if [ "$RUN" = "false" ]; then
         return
     fi
+    echo "Running binary ..."
     $SCRIPTDIR/build/$CMAKE_CONFIG/bin/game_alpha.Linux.$CMAKE_CONFIG.x86_64 ||
     $SCRIPTDIR/build/$CMAKE_CONFIG/bin/game_alpha.Windows.$CMAKE_CONFIG.AMD64.exe ||
+    exit $?
+}
+
+test(){
+    if [ "$RUN" != "false" ]; then
+        return
+    fi
+    if [ "$TEST" = "false" ]; then
+        return
+    fi
+    echo "Running test ..."
+    $SCRIPTDIR/build/$CMAKE_CONFIG/bin_test/test_alpha.Linux.$CMAKE_CONFIG.x86_64 ||
+    $SCRIPTDIR/build/$CMAKE_CONFIG/bin_test/test_alpha.Windows.$CMAKE_CONFIG.AMD64.exe ||
     exit $?
 }
 
