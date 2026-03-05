@@ -118,7 +118,7 @@ void Gui::_menu_settings()
 {
     GuiUtils::MenuEventsTable table{
         {
-            Event::Combo{Utils::get_type_ids<>(), LanguageManager::_get_singleton()._get_entry(e_ntry__gui_language).data(), "EN_default.json", LanguageManager::_get_singleton()._get_lang_files()},
+            Event::Combo{Utils::get_type_ids<>(), e_ntry__gui_language, "EN_default.json", LanguageManager::_get_singleton()._get_lang_files()},
             Event::Button{Utils::get_type_ids<Gui>(), e_ntry__gui_inputs},
             Event::Button{Utils::get_type_ids<Gui>(), e_ntry__gui_audio},
         }

@@ -108,7 +108,7 @@ namespace GuiUtils{
         static std::string current_item = _event._current;
         static float width = ImGui::CalcTextSize(current_item.c_str()).x + ImGui::GetFrameHeight() + ImGui::GetStyle().FramePadding.x * 2;
         ImGui::SetNextItemWidth(width);
-        if (ImGui::BeginCombo(_event._text.c_str(), current_item.c_str())) // The second parameter is the label previewed before opening the combo.
+        if (ImGui::BeginCombo(LanguageManager::_get_singleton()._get_entry(_event._language_id).data(), current_item.c_str())) // The second parameter is the label previewed before opening the combo.
         {
             for (auto const &_option : _event._options)
             {

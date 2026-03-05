@@ -42,7 +42,7 @@ export namespace Event{
         std::uint8_t _control_id{};
     };
     struct Combo : public BaseEvent{
-        std::string _text{};
+        std::size_t _language_id{};
         std::string _current{};
         std::vector<std::string> _options{};
     };
