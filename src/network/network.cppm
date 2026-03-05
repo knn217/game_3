@@ -56,7 +56,7 @@ protected:
     struct Client_t {
         std::string _nick;
     };
-    std::map< HSteamNetConnection, Client_t > _connections{};
+    std::map<HSteamNetConnection, Client_t> _connections{};
     HSteamListenSocket _listen_socket = k_HSteamListenSocket_Invalid; // This is for accepting new connections
     HSteamNetPollGroup _poll_group = k_HSteamNetPollGroup_Invalid; // This is for group of connections
     ISteamNetworkingSockets *_interface_SNS = nullptr;

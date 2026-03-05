@@ -111,21 +111,6 @@ void Gui::_event(SDL_Event const &_event)
     ImGui_ImplSDL3_ProcessEvent(&_event);
 }
 
-void Gui::_switch_menu(Event::Button const &_button_event)
-{
-    if (!_button_event._subscriber_ids.contains(Utils::get_type_id<Gui>())) {
-        Utils::debug_printf("[Gui] Event's subscriber ID found in this event, ignoring");
-        return;
-    }
-    Utils::debug_printf("[Gui] Event's subscriber ID matched, processing");
-    if ((e_ntry__gui_back       == _button_event._language_id) ||
-        (e_ntry__gui_disconnect == _button_event._language_id))
-        { this->_history.pop_back(); }
-    else{ this->_history.push_back(_button_event._language_id); }
-    const char* next_menu = LanguageManager::_get_singleton()._get_entry(this->_history.back()).data();
-    Utils::debug_printf("[Gui] Switching menu to (%s)", next_menu);
-}
-
 void Gui::_construct_frame(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture* _swapchain_texture)
 {
     // Start the Dear ImGui frame
@@ -158,7 +143,6 @@ void Gui::_construct_frame(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture
         ImGui_ImplSDLGPU3_RenderDrawData(draw_data, _command_buffer, render_pass);
         SDL_EndGPURenderPass(render_pass);
     }
-
 }
 
 void Gui::_scale()
@@ -176,6 +160,36 @@ void Gui::_scale()
         ImGui::GetIO().FontGlobalScale *= new_size.x / old_size.x; // font: apply scales accumulatively
         old_size = new_size;
     }
+}
+
+void Gui::_add_interactive(std::size_t const &_key, ImRect const &_val)
+{
+    this->_interactives[_key] = _val;
+}
+
+bool Gui::_get_interactive(std::size_t const &_key, ImRect &_val)
+{
+    if (!this->_interactives.contains(_key)) { return false; }
+    _val = this->_interactives[_key];
+    return true;
+}
+
+void Gui::_switch_menu(Event::Button const &_button_event)
+{
+    if (!_button_event._subscriber_ids.contains(Utils::get_type_id<Gui>())) {
+        Utils::debug_printf("[Gui] Event's subscriber ID found in this event, ignoring");
+        return;
+    }
+    Utils::debug_printf("[Gui] Event's subscriber ID matched, processing");
+    // Switch menu
+    if ((e_ntry__gui_back       == _button_event._language_id) ||
+        (e_ntry__gui_disconnect == _button_event._language_id))
+        { this->_history.pop_back(); }
+    else{ this->_history.push_back(_button_event._language_id); }
+    const char* next_menu = LanguageManager::_get_singleton()._get_entry(this->_history.back()).data();
+    Utils::debug_printf("[Gui] Switching menu to (%s)", next_menu);
+    // Clear interactives for new menu
+    this->_interactives.clear();
 }
 
 void Gui::_load_menu()
@@ -212,7 +226,7 @@ void Gui::_find_menu()
     } break;
     case e_ntry__gui_back:
     case e_ntry__gui_disconnect: {
-    } break; // Back and Disconnect is handled at _go_to already
+    } break; // Back and Disconnect is handled at _switch_menu already
     case e_ntry__gui_exit: {
         EventManager::_get_singleton().trigger(Event::Exit{});
     } break;

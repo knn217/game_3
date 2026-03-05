@@ -17,6 +17,7 @@ import event.gui;
 import language;
 import utils;
 import input.manager;
+import gui;
 
 namespace GuiUtils{
     void create_event_widget(Event::Variant _event, bool const &_fill)
@@ -47,6 +48,7 @@ namespace GuiUtils{
         if (enter_callback) {
             EventManager::_get_singleton().trigger(_event);
         }
+        Gui::_get_singleton()._add_interactive(_event._language_id, {ImGui::GetItemRectMin(), ImGui::GetItemRectMax()});
     }
 
     void create_event_widget(Event::TextInputMulti _event, bool const &_fill)
@@ -60,6 +62,7 @@ namespace GuiUtils{
         if (enter_callback) {
             EventManager::_get_singleton().trigger(_event);
         }
+        Gui::_get_singleton()._add_interactive(_event._language_id, {ImGui::GetItemRectMin(), ImGui::GetItemRectMax()});
     }
 
     void create_event_widget(Event::Button _event, bool const &_fill)
@@ -71,6 +74,7 @@ namespace GuiUtils{
         if (ImGui::Button(button_text.c_str(), button_size)) {
            EventManager::_get_singleton().trigger(_event);
         }
+        Gui::_get_singleton()._add_interactive(_event._language_id, {ImGui::GetItemRectMin(), ImGui::GetItemRectMax()});
     }
 
     void create_event_widget(Event::ConfigKb _event, bool const &_fill)
@@ -100,6 +104,7 @@ namespace GuiUtils{
             // But this event is too specific for Keyboard -> only InputManager use this
             InputManager::_get_singleton()._toggle_wait_input(_event._player_id, _event._control_id);
         }
+        Gui::_get_singleton()._add_interactive((_event._language_id * 10 + _event._player_id), {ImGui::GetItemRectMin(), ImGui::GetItemRectMax()});
         if (active && pressed){ ImGui::PopStyleColor(1); }
     }
 
@@ -122,6 +127,7 @@ namespace GuiUtils{
                 if (is_selected) { ImGui::SetItemDefaultFocus(); } // Focus on the selected item
             }
             ImGui::EndCombo();
+            Gui::_get_singleton()._add_interactive(_event._language_id, {ImGui::GetItemRectMin(), ImGui::GetItemRectMax()});
         }
     }
 

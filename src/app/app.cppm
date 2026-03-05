@@ -6,7 +6,6 @@ module;
 export module app;
 
 import singleton;
-import gui;
 import renderer;
 
 using tsl_set = tsl::ordered_set<std::int32_t,
@@ -33,7 +32,6 @@ private:
     SDL_WindowFlags _window_flags{};
     SDL_Window* _window = nullptr;
     SDL_GPUDevice* _gpu_device = nullptr;
-    Gui _gui{};
     Renderer _renderer{};
     bool _done{false}, _fullscreen{false}, _wait_mode{false};
     tsl_set _keyboards{};
