@@ -21,17 +21,18 @@ import event.app;
 App::App(){}
 App::~App(){}
 
-bool App::_init(){
+bool App::_init(std::string _display_server){
     // [1] Set SDL hint
     SDL_SetHintWithPriority(SDL_HINT_WINDOWS_RAW_KEYBOARD, "1", SDL_HINT_OVERRIDE);
 #if defined(_WIN32) || defined(_WIN64)
-#define CURRENT_DISPLAY_SERVER "windows"
+    _display_server = "windows";
 #elif defined(__linux__)
-#define CURRENT_DISPLAY_SERVER "wayland"
-// #define CURRENT_DISPLAY_SERVER "x11"
-    SDL_SetHintWithPriority(SDL_HINT_VIDEO_DRIVER, CURRENT_DISPLAY_SERVER, SDL_HINT_OVERRIDE);
-    Utils::debug_printf("Current display server: (%s)", CURRENT_DISPLAY_SERVER);
+    if ("x11" != _display_server) {
+        _display_server = "wayland";
+    }
+    SDL_SetHintWithPriority(SDL_HINT_VIDEO_DRIVER, _display_server.c_str(), SDL_HINT_OVERRIDE);
 #endif
+    Utils::debug_printf("Current display server: (%s)", _display_server.c_str());
     // [2] Setup SDL
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD)) {
         Utils::debug_printf("Error: SDL_Init(): %s", SDL_GetError());
@@ -43,7 +44,7 @@ bool App::_init(){
         | SDL_WINDOW_HIDDEN
         | SDL_WINDOW_HIGH_PIXEL_DENSITY
         ;
-    this->_window = SDL_CreateWindow("Apha Build", (int)(1280 * main_scale), (int)(800 * main_scale), this->_window_flags);
+    this->_window = SDL_CreateWindow("AlphaBuild", (int)(1280 * main_scale), (int)(800 * main_scale), this->_window_flags);
     if (this->_window == nullptr) {
         Utils::debug_printf("Error: SDL_CreateWindow(): %s", SDL_GetError());
         return false;
@@ -72,7 +73,7 @@ bool App::_init(){
     // [6] Init renderer, gui, input manager
     if (!this->_renderer._init(this->_window, this->_gpu_device)) { return false; }
     if (!Gui::_get_singleton()._init(this->_window, this->_gpu_device)) { return false; }
-    Gui::_get_singleton()._set_debug_text(std::format("Current display server: ({}).", CURRENT_DISPLAY_SERVER));
+    Gui::_get_singleton()._set_debug_text(std::format("Current display server: ({}).", _display_server.c_str()));
     InputManager::_get_singleton()._load_config(INPUT_PATH);
     // [7] Subscribe to receive events
     this->_connect_events();
@@ -190,6 +191,9 @@ void App::_event(SDL_Event &event){
         std::size_t kb_index = this->_get_kb_index(event.key.which);
         InputManager::_get_singleton()._input_off(kb_index, event.key.scancode);
         Gui::_get_singleton()._set_debug_text(std::format("Released ({}|{}).", SDL_GetKeyName(SDL_GetKeyFromScancode(event.key.scancode, SDL_KMOD_NONE, false)), kb_index));
+    } break;
+    case SDL_EVENT_MOUSE_MOTION: {
+        Gui::_get_singleton()._set_debug_text(std::format("Mouse moved ({}|{}).", event.motion.x, event.motion.y));
     } break;
     default: {
         // Utils::debug_printf("Un-implemented event (%d)", event.type);

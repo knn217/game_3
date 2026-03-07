@@ -17,7 +17,7 @@ protected:
     App();
     ~App();
 public:
-    bool _init();
+    bool _init(std::string _display_server="Default_display_server");
     void _loop();
     void _deinit();
 protected:

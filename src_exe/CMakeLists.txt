@@ -29,6 +29,17 @@ add_dependencies(${GAME_EXE} sdl_shadercross)
 # Generate language flatbuf with flatc before building this target
 gen_language_flatbuf(${GAME_EXE})
 
+# include
+target_include_directories(${GAME_EXE} PRIVATE 
+    ${DEP_INCLUDE_DIRS}
+)
+
+# link libs
+target_link_libraries(${GAME_EXE} PRIVATE
+    SDL3::SDL3-static
+    GameNetworkingSockets::static
+)
+
 # properties
 set_target_properties(${GAME_EXE} PROPERTIES
     # This option tells CMake to generate position-independent code (PIC). 
@@ -55,24 +66,4 @@ set_target_properties(${GAME_EXE} PROPERTIES
     CMAKE_COMPILE_PDB_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin/$<0:>
     # These options format the output name.
     OUTPUT_NAME ${GAME_EXE}.${CMAKE_SYSTEM_NAME}.$<CONFIG>.${CMAKE_SYSTEM_PROCESSOR}
-)
-
-# include
-target_include_directories(${GAME_EXE} PRIVATE 
-    ${sdl_SOURCE_DIR}/include
-    ${imgui_SOURCE_DIR}
-    ${glm_SOURCE_DIR}
-    ${glaze_SOURCE_DIR}/include
-    ${flatbuffers_SOURCE_DIR}/include
-    ${mio_SOURCE_DIR}/include
-    ${entt_SOURCE_DIR}/src
-    ${ordered-map_SOURCE_DIR}/include
-    ${thread-pool_SOURCE_DIR}/include
-    ${gns_SOURCE_DIR}/include
-)
-
-# link libs
-target_link_libraries(${GAME_EXE} PRIVATE
-    SDL3::SDL3-static
-    GameNetworkingSockets::static
 )

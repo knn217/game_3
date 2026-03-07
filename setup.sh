@@ -214,6 +214,7 @@ copy_resources(){
     [ ! -f $TARGET_NOTO_REGULAR ] && ((curl -L $URL_NOTO_REGULAR -o $TARGET_NOTO_REGULAR) || exit $?)
     # Sync the resources at test binary folder
     (cp -rf $SCRIPTDIR/build/$CMAKE_CONFIG/bin/resources/ $SCRIPTDIR/build/$CMAKE_CONFIG/bin_test/resources/) || exit $?
+    (cp -rf $SCRIPTDIR/winpos.sh $SCRIPTDIR/build/$CMAKE_CONFIG/bin_test/) || exit $?
 }
 
 run(){

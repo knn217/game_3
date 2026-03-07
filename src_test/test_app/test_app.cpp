@@ -31,7 +31,8 @@ void TestApp::_app_full()
     Utils::set_process_name("ALPHA TEST");
     std::filesystem::path exe_path = Utils::get_exe_dir();
     std::filesystem::current_path(exe_path);
-    if (!App::_get_singleton()._init()) { return; }
+    if (!App::_get_singleton()._init("x11")) // Use x11, wayland doesn't accept input simulation
+        { return; }
     Utils::debug_printf("App is initialized");
     this->_unlocked = true; // Mark as unlocked
     this->_con_var.notify_all(); // Wake all waiting threads

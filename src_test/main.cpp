@@ -1,48 +1,36 @@
 // Dependencies
 #include <gtest/gtest.h>
-#include <Input_Lite.h>
 
 // C++ standard
 #include <thread>
 #include <chrono>
 
 import test.app;
-import utils;
+import test.utils;
+import gui;
 
 using namespace std::chrono_literals;
 
-TEST(Scenario1, step1)
+void click_menu(std::size_t const &_menu)
+{
+    TestUtils::left_click_widget(_menu);
+    std::this_thread::sleep_for(20ms);
+    if (e_ntry__gui_back == _menu) { return; }
+    if (e_ntry__gui_disconnect == _menu) { return; }
+    EXPECT_EQ(_menu, Gui::_get_singleton()._get_current_menu());
+}
+
+TEST(GuiMenu, Traversal)
 {
     TestApp::_get_singleton()._init_app();
     //======================================================================================================
-    EXPECT_TRUE(true);
-    Utils::debug_printf("Starting Mouse move tests by Offset");
-    SL::Input_Lite::SendInput(SL::Input_Lite::MousePositionAbsoluteEvent{100, 100});
-    for (auto x = 0; x < 20; x++) {
-        SL::Input_Lite::SendInput(SL::Input_Lite::MousePositionOffsetEvent{1, 0});
-        std::this_thread::sleep_for(10ms);
-    }
-    for (auto y = 0; y < 20; y++) {
-        SL::Input_Lite::SendInput(SL::Input_Lite::MousePositionOffsetEvent{0, 1});
-        std::this_thread::sleep_for(10ms);
-    }
-    Utils::debug_printf("Starting Mouse move tests by Absolute");
-    for (auto x = 0; x < 20; x++) {
-        SL::Input_Lite::SendInput(SL::Input_Lite::MousePositionAbsoluteEvent{x, 300});
-        std::this_thread::sleep_for(10ms);
-    }
-    for (auto y = 0; y < 20; y++) {
-        SL::Input_Lite::SendInput(SL::Input_Lite::MousePositionAbsoluteEvent{500, y});
-        std::this_thread::sleep_for(10ms);
-    }
-    Utils::debug_printf("Starting Mouse Click tests right down up");
-    SL::Input_Lite::SendInput(SL::Input_Lite::MouseButtonEvent{true, SL::Input_Lite::MouseButtons::RIGHT});
-    SL::Input_Lite::SendInput(SL::Input_Lite::MouseButtonEvent{false, SL::Input_Lite::MouseButtons::RIGHT});
-
-    Utils::debug_printf("Starting Mouse Click tests left down up");
-    SL::Input_Lite::SendInput(SL::Input_Lite::MouseButtonEvent{true, SL::Input_Lite::MouseButtons::LEFT});
-    SL::Input_Lite::SendInput(SL::Input_Lite::MouseButtonEvent{false, SL::Input_Lite::MouseButtons::LEFT});
-
+    EXPECT_EQ(e_ntry__gui_main, Gui::_get_singleton()._get_current_menu());
+    click_menu(e_ntry__gui_start);
+    click_menu(e_ntry__gui_back);
+    click_menu(e_ntry__gui_online);
+    click_menu(e_ntry__gui_back);
+    click_menu(e_ntry__gui_settings);
+    click_menu(e_ntry__gui_back);
     //======================================================================================================
     TestApp::_get_singleton()._deinit_app();
 }

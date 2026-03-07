@@ -115,6 +115,10 @@ FetchContent_Declare(ordered-map
     GIT_REPOSITORY https://github.com/Tessil/ordered-map.git
     GIT_TAG        3f7ee9abc68ce35047250f3723d7760a5362481e
 )
+FetchContent_Declare(subprocess
+    GIT_REPOSITORY https://github.com/sheredom/subprocess.h.git
+    GIT_TAG        b49c56e9fe214488493021017bf3954b91c7c1f5
+)
 FetchContent_Declare(input_lite
     # There are also https://github.com/developer239/robot-cpp and https://github.com/kwhat/libuiohook
     GIT_REPOSITORY https://github.com/smasherprog/input_lite.git
@@ -155,6 +159,7 @@ FetchContent_MakeAvailable(
     thread-pool
     entt
     ordered-map
+    subprocess
     input_lite
     googletest
 )
@@ -249,6 +254,20 @@ set(DEP_IMGUI_SOURCES
     ${imgui_SOURCE_DIR}/backends/imgui_impl_sdl3.cpp
     ${imgui_SOURCE_DIR}/backends/imgui_impl_sdlgpu3.cpp
     ${imgui_SOURCE_DIR}/misc/cpp/imgui_stdlib.cpp
+    )
+
+set(DEP_INCLUDE_DIRS 
+    ${sdl_SOURCE_DIR}/include
+    ${imgui_SOURCE_DIR}
+    ${glm_SOURCE_DIR}
+    ${glaze_SOURCE_DIR}/include
+    ${flatbuffers_SOURCE_DIR}/include
+    ${mio_SOURCE_DIR}/include
+    ${entt_SOURCE_DIR}/src
+    ${ordered-map_SOURCE_DIR}/include
+    ${thread-pool_SOURCE_DIR}/include
+    ${gns_SOURCE_DIR}/include
+    ${subprocess_SOURCE_DIR}
     )
 
 # Add subdirectories at the end, so that they can detect the fetched contents

@@ -36,46 +36,9 @@ add_dependencies(${TEST_EXE} sdl_shadercross)
 # Generate language flatbuf with flatc before building this target
 gen_language_flatbuf(${TEST_EXE})
 
-# properties
-set_target_properties(${TEST_EXE} PROPERTIES
-    # This option tells CMake to generate position-independent code (PIC). 
-    # PIC code can be loaded and executed at any address in memory. 
-    # This is necessary when building shared/dynamic libraries.
-    POSITION_INDEPENDENT_CODE ON
-    # This option tells CMake to export the compile commands for the target. 
-    # This can be useful for debugging and profiling purposes.
-    CMAKE_EXPORT_COMPILE_COMMANDS ON
-    # This option tells CMake to enable interprocedural optimization for the target. 
-    # This can improve the performance of the target by optimizing code across multiple functions.
-    CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE ON
-    # This option tells CMake to place the static library archive for the target in the specified directory.
-    ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin_test/$<0:>
-    # This option tells CMake to place the shared library for the target in the specified directory.
-    LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin_test/$<0:>
-    # This option tells CMake to place the runtime library for the target in the specified directory.
-    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin_test/$<0:>
-    # This option tells CMake to place the program database (PDB) file for the target in the specified directory. 
-    # The PDB file contains debugging information for the target.
-    CMAKE_PDB_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin_test/$<0:>
-    # This option tells CMake to place the compile-time PDB file for the target in the specified directory.
-    # The compile-time PDB file contains debugging information that can be used to debug the target while it is being built.
-    CMAKE_COMPILE_PDB_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin_test/$<0:>
-    # These options format the output name.
-    OUTPUT_NAME ${TEST_EXE}.${CMAKE_SYSTEM_NAME}.$<CONFIG>.${CMAKE_SYSTEM_PROCESSOR}
-)
-
 # include
 target_include_directories(${TEST_EXE} PRIVATE 
-    ${sdl_SOURCE_DIR}/include
-    ${imgui_SOURCE_DIR}
-    ${glm_SOURCE_DIR}
-    ${glaze_SOURCE_DIR}/include
-    ${flatbuffers_SOURCE_DIR}/include
-    ${mio_SOURCE_DIR}/include
-    ${entt_SOURCE_DIR}/src
-    ${ordered-map_SOURCE_DIR}/include
-    ${thread-pool_SOURCE_DIR}/include
-    ${gns_SOURCE_DIR}/include
+    ${DEP_INCLUDE_DIRS}
     ${googletest_SOURCE_DIR}/googletest/include
     ${input_lite_SOURCE_DIR}/include
 )
@@ -111,3 +74,31 @@ target_link_libraries(${TEST_EXE} PRIVATE
 )
 
 # gtest_discover_tests(hello_test)
+
+# properties
+set_target_properties(${TEST_EXE} PROPERTIES
+    # This option tells CMake to generate position-independent code (PIC). 
+    # PIC code can be loaded and executed at any address in memory. 
+    # This is necessary when building shared/dynamic libraries.
+    POSITION_INDEPENDENT_CODE ON
+    # This option tells CMake to export the compile commands for the target. 
+    # This can be useful for debugging and profiling purposes.
+    CMAKE_EXPORT_COMPILE_COMMANDS ON
+    # This option tells CMake to enable interprocedural optimization for the target. 
+    # This can improve the performance of the target by optimizing code across multiple functions.
+    CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE ON
+    # This option tells CMake to place the static library archive for the target in the specified directory.
+    ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin_test/$<0:>
+    # This option tells CMake to place the shared library for the target in the specified directory.
+    LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin_test/$<0:>
+    # This option tells CMake to place the runtime library for the target in the specified directory.
+    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin_test/$<0:>
+    # This option tells CMake to place the program database (PDB) file for the target in the specified directory. 
+    # The PDB file contains debugging information for the target.
+    CMAKE_PDB_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin_test/$<0:>
+    # This option tells CMake to place the compile-time PDB file for the target in the specified directory.
+    # The compile-time PDB file contains debugging information that can be used to debug the target while it is being built.
+    CMAKE_COMPILE_PDB_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin_test/$<0:>
+    # These options format the output name.
+    OUTPUT_NAME ${TEST_EXE}.${CMAKE_SYSTEM_NAME}.$<CONFIG>.${CMAKE_SYSTEM_PROCESSOR}
+)
