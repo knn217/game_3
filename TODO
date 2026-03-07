@@ -2,7 +2,6 @@
 https://glusoft.com/sdl3-tutorials/
 
 <!-- TODO -->
-- HIGH: Add automation testing (maybe bash or python, google test)
 - Add version validation with hashing
 - Add common loading screen
 - Add runtime scripting (maybe custom lang)
