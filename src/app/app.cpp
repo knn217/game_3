@@ -69,7 +69,13 @@ bool App::_init(std::string _display_server){
         Utils::debug_printf("Error: SDL_ClaimWindowForGPUDevice(): %s", SDL_GetError());
         return false;
     }
-    SDL_SetGPUSwapchainParameters(this->_gpu_device, this->_window, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, SDL_GPU_PRESENTMODE_VSYNC);
+    if (SDL_WindowSupportsGPUPresentMode(this->_gpu_device, this->_window, SDL_GPU_PRESENTMODE_MAILBOX)) {
+        SDL_SetGPUSwapchainParameters(this->_gpu_device, this->_window,
+            SDL_GPU_SWAPCHAINCOMPOSITION_SDR, SDL_GPU_PRESENTMODE_MAILBOX);
+    } else {
+        SDL_SetGPUSwapchainParameters(this->_gpu_device, this->_window,
+            SDL_GPU_SWAPCHAINCOMPOSITION_SDR, SDL_GPU_PRESENTMODE_VSYNC);
+    }
     // [6] Init renderer, gui, input manager
     if (!this->_renderer._init(this->_window, this->_gpu_device)) { return false; }
     if (!Gui::_get_singleton()._init(this->_window, this->_gpu_device)) { return false; }
