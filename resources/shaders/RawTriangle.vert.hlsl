@@ -1,35 +1,19 @@
 struct Input
 {
-    uint VertexIndex : SV_VertexID;
+    float3 _pos : POSITION0;
+    float3 _color : _COLOR0;
 };
 
 struct Output
 {
-    float4 Color : TEXCOORD0;
-    float4 Position : SV_Position;
+    float4 _color : _COLOR0;
+    float4 _pos : SV_Position;
 };
 
 Output main(Input input)
 {
     Output output;
-    float2 pos;
-    switch (input.VertexIndex)
-    {
-    case 0: {
-        pos = float2(-1.0f, -1.0f);
-        output.Color = float4(1.0f, 0.0f, 0.0f, 1.0f);
-    } break;
-    case 1: {
-        pos = float2(1.0f, -1.0f);
-        output.Color = float4(0.0f, 1.0f, 0.0f, 1.0f);
-    } break;
-    case 2: {
-        pos = float2(0.0f, 1.0f);
-        output.Color = float4(0.0f, 0.0f, 1.0f, 1.0f);
-    } break;
-    default:
-        break;
-    }
-    output.Position = float4(pos, 0.0f, 1.0f);
+    output._pos = float4(input._pos, 1.0f); // green color from pos data
+    output._color = float4(input._color, 1.0f); // red color from color data
     return output;
 }

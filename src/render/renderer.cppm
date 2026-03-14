@@ -15,8 +15,11 @@ protected:
     void _connect_events(){}
     void _disconnect_events(){}
     bool _create_pipeline();
+    void _transfer(SDL_GPUCommandBuffer* _command_buffer);
 private:
     SDL_Window* _window = nullptr;
     SDL_GPUDevice* _gpu_device = nullptr;
     SDL_GPUGraphicsPipeline *_pipeline = nullptr;
+    SDL_GPUBuffer* _shader_buffer = nullptr;          // GPU-only buffer (read by shader)
+    SDL_GPUTransferBuffer* _transfer_buffer = nullptr; // CPU visible staging buffer
 };

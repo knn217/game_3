@@ -41,6 +41,8 @@ bool Renderer::_init(SDL_Window* window, SDL_GPUDevice* gpu_device)
 void Renderer::_deinit()
 {
     SDL_ReleaseGPUGraphicsPipeline(this->_gpu_device, this->_pipeline);
+    SDL_ReleaseGPUBuffer(this->_gpu_device, this->_shader_buffer);
+    SDL_ReleaseGPUTransferBuffer(this->_gpu_device, this->_transfer_buffer);
 }
 
 bool Renderer::_create_pipeline()
@@ -51,6 +53,17 @@ bool Renderer::_create_pipeline()
     SDL_GPUShader* frag_shader = RenderUtils::LoadShader(SDL_GPU_SHADERSTAGE_FRAGMENT, this->_gpu_device, FRAG_PATH, 0, 0, 0, 0);
     if (frag_shader == nullptr) { return false; }
 
+    // Create a GPU buffer for vertices (GPU friendly)
+    SDL_GPUBufferCreateInfo buf_info{};
+    buf_info.size = sizeof(float) * 6 * 3; // Size of the whole buffer is 3 verts, each vert has 6 floats for data
+    buf_info.usage = SDL_GPU_BUFFERUSAGE_VERTEX; // any readable usage is fine
+    this->_shader_buffer = SDL_CreateGPUBuffer(this->_gpu_device, &buf_info);
+
+    // Create transfer buffer for transport (for transport between CPU and GPU)
+    SDL_GPUTransferBufferCreateInfo transfer_info{};
+    transfer_info.size = sizeof(float) * 6 * 3; // Size of the whole buffer is 3 verts, each vert has 6 floats for data
+    this->_transfer_buffer = SDL_CreateGPUTransferBuffer(this->_gpu_device, &transfer_info);
+
     // Create pipeline
     SDL_GPUColorTargetDescription color_desc = {};
     color_desc.format = SDL_GetGPUSwapchainTextureFormat(this->_gpu_device, this->_window);
@@ -59,6 +72,35 @@ bool Renderer::_create_pipeline()
     pipeline_info.target_info.color_target_descriptions = &color_desc;
     pipeline_info.rasterizer_state.fill_mode = SDL_GPU_FILLMODE_FILL;
     pipeline_info.primitive_type = SDL_GPU_PRIMITIVETYPE_TRIANGLELIST;
+    {
+        SDL_GPUVertexBufferDescription vert_desc[]{
+            {
+                .slot = 0,
+                .input_rate = SDL_GPU_VERTEXINPUTRATE_VERTEX,
+                .instance_step_rate = 0,
+                .pitch = sizeof(float) * 6 // Size of each vert data
+            }
+        };
+        SDL_GPUVertexAttribute vert_attrs[] = {
+            {
+                .buffer_slot = 0,
+                .format = SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3,
+                .location = 0,
+                .offset = 0
+            }, {
+                .buffer_slot = 0,
+                .format = SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3,
+                .location = 1,
+                .offset = sizeof(float) * 3
+            }
+        };
+        SDL_GPUVertexInputState vert_input{};
+        vert_input.num_vertex_buffers = 1;
+        vert_input.vertex_buffer_descriptions = vert_desc;
+        vert_input.num_vertex_attributes = 2;
+        vert_input.vertex_attributes = vert_attrs;
+        pipeline_info.vertex_input_state = vert_input;
+    }
     pipeline_info.vertex_shader = vert_shader;
     pipeline_info.fragment_shader = frag_shader;
 
@@ -78,6 +120,7 @@ bool Renderer::_create_pipeline()
 
 void Renderer::_render(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture* _swapchain_texture)
 {
+    this->_transfer(_command_buffer);
     // Create a render pass for pipeline
     if (_swapchain_texture != nullptr) {
         SDL_GPUColorTargetInfo target_info = { 0 };
@@ -87,7 +130,44 @@ void Renderer::_render(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture* _s
         target_info.store_op = SDL_GPU_STOREOP_STORE;
         SDL_GPURenderPass* render_pass = SDL_BeginGPURenderPass(_command_buffer, &target_info, 1, nullptr);
         SDL_BindGPUGraphicsPipeline(render_pass, this->_pipeline);
+
+        // Bind the vertex buffer for this pass
+        SDL_GPUBufferBinding buffer_binding{};
+        buffer_binding.buffer = this->_shader_buffer;
+        buffer_binding.offset = 0;
+        SDL_BindGPUVertexBuffers(render_pass, 0, &buffer_binding, 1);
+
+        // Draw 3 verts, each vert has 6 floats for data in the buffer
         SDL_DrawGPUPrimitives(render_pass, 3, 1, 0, 0);
         SDL_EndGPURenderPass(render_pass);
     }
+}
+
+void Renderer::_transfer(SDL_GPUCommandBuffer* _command_buffer)
+{
+    // Upload CPU data (pos + color)
+    float data[6][3] = {
+        {1.0f, -1.0f, 0.0f},       {0.0f, 0.0f, 1.0f}, // vert 0
+        {0.0f, 0.0f, 0.0f},       {1.0f, 0.0f, 0.0f}, // vert 1
+        {-1.0f, -1.0f, 0.0f},       {0.0f, 1.0f, 0.0f}, // vert 2
+    };
+
+    void* ptr = SDL_MapGPUTransferBuffer(this->_gpu_device, this->_transfer_buffer, true);
+    memcpy(ptr, data, sizeof(data));
+    SDL_UnmapGPUTransferBuffer(this->_gpu_device, this->_transfer_buffer);
+
+    SDL_GPUCopyPass* copy_pass = SDL_BeginGPUCopyPass(_command_buffer);
+
+    SDL_GPUTransferBufferLocation src{};
+    src.transfer_buffer = this->_transfer_buffer;
+    src.offset = 0;
+
+    SDL_GPUBufferRegion dst{};
+    dst.buffer = this->_shader_buffer;
+    dst.offset = 0;
+    dst.size = sizeof(data);
+
+    SDL_UploadToGPUBuffer(copy_pass, &src, &dst, sizeof(data));
+
+    SDL_EndGPUCopyPass(copy_pass);
 }
