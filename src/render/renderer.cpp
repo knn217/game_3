@@ -5,6 +5,7 @@ module;
 #include <SDL3/SDL.h>
 
 // C++ standard
+#include <cmath>
 
 module renderer;
 
@@ -146,10 +147,12 @@ void Renderer::_render(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture* _s
 void Renderer::_transfer(SDL_GPUCommandBuffer* _command_buffer)
 {
     // Upload CPU data (pos + color)
+    static float time = 0.0f;
+    time += 0.01f;
     float data[6][3] = {
-        {1.0f, -1.0f, 0.0f},       {0.0f, 0.0f, 1.0f}, // vert 0
-        {0.0f, 0.0f, 0.0f},       {1.0f, 0.0f, 0.0f}, // vert 1
-        {-1.0f, -1.0f, 0.0f},       {0.0f, 1.0f, 0.0f}, // vert 2
+        { std::sin(time),      std::cos(time),      0.0f }, { (float)(sin(time)+1),      (float)(cos(time)+1),      (float)(sin(time)+1) },
+        { std::sin(time+1.0f), std::cos(time+1.0f), 0.0f }, { (float)(cos(time*1.2f)+1), (float)(sin(time*0.8f)+1), (float)(cos(time*0.6f)+1) },
+        { std::sin(time+2.0f), std::cos(time+2.0f), 0.0f }, { (float)(sin(time*0.7f)+1), (float)(cos(time*0.9f)+1), (float)(sin(time*1.4f)+1) },
     };
 
     void* ptr = SDL_MapGPUTransferBuffer(this->_gpu_device, this->_transfer_buffer, true);
