@@ -6,6 +6,7 @@ module;
 
 // C++ standard
 #include <cmath>
+#include <cstdint>
 
 module renderer;
 
@@ -16,6 +17,11 @@ import render.utils;;
 #define VERT_PATH               SHADER_PATH "RawTriangle.vert.hlsl.spv"
 #define FRAG_PATH               SHADER_PATH "SolidColor.frag.hlsl.spv"
 
+
+struct Vertex {
+    float x, y, z;
+    std::uint32_t   _color_id;
+};
 
 Renderer::Renderer(){}
 Renderer::~Renderer(){}
@@ -79,7 +85,7 @@ bool Renderer::_create_pipeline()
                 .slot = 0,
                 .input_rate = SDL_GPU_VERTEXINPUTRATE_VERTEX,
                 .instance_step_rate = 0,
-                .pitch = sizeof(float) * 6 // Size of each vert data
+                .pitch = sizeof(Vertex) // Size of each vert data
             }
         };
         SDL_GPUVertexAttribute vert_attrs[] = {
@@ -90,7 +96,7 @@ bool Renderer::_create_pipeline()
                 .offset = 0
             }, {
                 .buffer_slot = 0,
-                .format = SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3,
+                .format = SDL_GPU_VERTEXELEMENTFORMAT_UINT,
                 .location = 1,
                 .offset = sizeof(float) * 3
             }
@@ -143,16 +149,15 @@ void Renderer::_render(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture* _s
         SDL_EndGPURenderPass(render_pass);
     }
 }
-
 void Renderer::_transfer(SDL_GPUCommandBuffer* _command_buffer)
 {
     // Upload CPU data (pos + color)
     static float time = 0.0f;
     time += 0.01f;
-    float data[6][3] = {
-        { std::sin(time),      std::cos(time),      0.0f }, { (float)(sin(time)+1),      (float)(cos(time)+1),      (float)(sin(time)+1) },
-        { std::sin(time+1.0f), std::cos(time+1.0f), 0.0f }, { (float)(cos(time*1.2f)+1), (float)(sin(time*0.8f)+1), (float)(cos(time*0.6f)+1) },
-        { std::sin(time+2.0f), std::cos(time+2.0f), 0.0f }, { (float)(sin(time*0.7f)+1), (float)(cos(time*0.9f)+1), (float)(sin(time*1.4f)+1) },
+    Vertex data[3] = {
+        { std::sin(time),      std::cos(time),      0.0f, 0 },
+        { std::sin(time+1.0f), std::cos(time+1.0f), 0.0f, 1 },
+        { std::sin(time+2.0f), std::cos(time+2.0f), 0.0f, 2 },
     };
 
     void* ptr = SDL_MapGPUTransferBuffer(this->_gpu_device, this->_transfer_buffer, true);
