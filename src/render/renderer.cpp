@@ -23,6 +23,11 @@ struct Vertex {
     std::uint32_t   _color_id;
 };
 
+struct Color {
+    float r, g, b, a;
+};
+
+
 Renderer::Renderer(){}
 Renderer::~Renderer(){}
 
@@ -38,6 +43,8 @@ bool Renderer::_init(SDL_Window* window, SDL_GPUDevice* gpu_device)
         Utils::debug_printf("_init(): Invalid SDL GPU device");
         return false;
     }
+    this->_create_buffers();
+    this->_upload_storage_buffers();
     if (!this->_create_pipeline()) {
         Utils::debug_printf("_init(): Failed to create pipeline");
         return false;
@@ -49,17 +56,12 @@ void Renderer::_deinit()
 {
     SDL_ReleaseGPUGraphicsPipeline(this->_gpu_device, this->_pipeline);
     SDL_ReleaseGPUBuffer(this->_gpu_device, this->_shader_buffer);
+    SDL_ReleaseGPUBuffer(this->_gpu_device, this->_color_data_buffer);
     SDL_ReleaseGPUTransferBuffer(this->_gpu_device, this->_transfer_buffer);
 }
 
-bool Renderer::_create_pipeline()
+void Renderer::_create_buffers()
 {
-    // Load shaders
-    SDL_GPUShader* vert_shader = RenderUtils::LoadShader(SDL_GPU_SHADERSTAGE_VERTEX, this->_gpu_device, VERT_PATH, 0, 0, 0, 0);
-    if (vert_shader == nullptr) { return false; }
-    SDL_GPUShader* frag_shader = RenderUtils::LoadShader(SDL_GPU_SHADERSTAGE_FRAGMENT, this->_gpu_device, FRAG_PATH, 0, 0, 0, 0);
-    if (frag_shader == nullptr) { return false; }
-
     // Create a GPU buffer for vertices (GPU friendly)
     SDL_GPUBufferCreateInfo buf_info{};
     buf_info.size = sizeof(float) * 6 * 3; // Size of the whole buffer is 3 verts, each vert has 6 floats for data
@@ -68,10 +70,63 @@ bool Renderer::_create_pipeline()
 
     // Create transfer buffer for transport (for transport between CPU and GPU)
     SDL_GPUTransferBufferCreateInfo transfer_info{};
-    transfer_info.size = sizeof(float) * 6 * 3; // Size of the whole buffer is 3 verts, each vert has 6 floats for data
+    transfer_info.size = sizeof(Color) * 256; // Buffer size should be the max usage, currently, current max usage is sending the initial color data
     this->_transfer_buffer = SDL_CreateGPUTransferBuffer(this->_gpu_device, &transfer_info);
+}
 
-    // Create pipeline
+void Renderer::_upload_storage_buffers()
+{
+    // Initial =================================================================
+    // Upload color array to GPU storage buffer(for later use)
+    if (this->_color_data_buffer) {return;}
+    {
+        Color colors[3] = {
+            {1.0f, 0.0f, 0.0f, 1.0f}, // red
+            {0.0f, 1.0f, 0.0f, 1.0f}, // green
+            {0.0f, 0.0f, 1.0f, 1.0f}, // blue
+        };
+        SDL_GPUBufferCreateInfo info = {
+            .usage = SDL_GPU_BUFFERUSAGE_GRAPHICS_STORAGE_READ,
+            .size = sizeof(colors)
+        };
+        this->_color_data_buffer = SDL_CreateGPUBuffer(this->_gpu_device, &info);
+        void* ptr = SDL_MapGPUTransferBuffer(this->_gpu_device, this->_transfer_buffer, true);
+        memcpy(ptr, colors, sizeof(colors));
+        SDL_UnmapGPUTransferBuffer(this->_gpu_device, this->_transfer_buffer);
+        // copy transfer → GPU buffer
+        {
+            SDL_GPUCommandBuffer* command_buffer = SDL_AcquireGPUCommandBuffer(this->_gpu_device);
+            SDL_GPUCopyPass* copy_pass = SDL_BeginGPUCopyPass(command_buffer);
+            
+            SDL_GPUTransferBufferLocation src{};
+            src.transfer_buffer = this->_transfer_buffer;
+            src.offset = 0;
+            
+            SDL_GPUBufferRegion dst{};
+            dst.buffer = this->_color_data_buffer;
+            dst.offset = 0;
+            dst.size = sizeof(colors);
+            
+            SDL_UploadToGPUBuffer(copy_pass, &src, &dst, true);
+            
+            SDL_EndGPUCopyPass(copy_pass);
+            SDL_SubmitGPUCommandBuffer(command_buffer);
+        }
+    }
+}
+
+bool Renderer::_create_pipeline()
+{
+    // Load shaders (Need to specify the number of storage, uniform buffers,...)
+    SDL_GPUShader* vert_shader = RenderUtils::LoadShader(SDL_GPU_SHADERSTAGE_VERTEX,
+        this->_gpu_device, VERT_PATH, 0, 0, 1, 0);
+    if (vert_shader == nullptr) { return false; }
+    SDL_GPUShader* frag_shader = RenderUtils::LoadShader(SDL_GPU_SHADERSTAGE_FRAGMENT,
+        this->_gpu_device, FRAG_PATH, 0, 0, 0, 0);
+    if (frag_shader == nullptr) { return false; }
+
+    // Persistent pipeline =================================================================
+    // Create pipeline for sending vertex data
     SDL_GPUColorTargetDescription color_desc = {};
     color_desc.format = SDL_GetGPUSwapchainTextureFormat(this->_gpu_device, this->_window);
     SDL_GPUGraphicsPipelineCreateInfo pipeline_info = {};
@@ -127,9 +182,9 @@ bool Renderer::_create_pipeline()
 
 void Renderer::_render(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture* _swapchain_texture)
 {
-    this->_transfer(_command_buffer);
     // Create a render pass for pipeline
     if (_swapchain_texture != nullptr) {
+        this->_transfer(_command_buffer);
         SDL_GPUColorTargetInfo target_info = { 0 };
         target_info.texture = _swapchain_texture;
         target_info.clear_color = (SDL_FColor){ 0.0f, 0.0f, 0.0f, 1.0f };
@@ -137,6 +192,11 @@ void Renderer::_render(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture* _s
         target_info.store_op = SDL_GPU_STOREOP_STORE;
         SDL_GPURenderPass* render_pass = SDL_BeginGPURenderPass(_command_buffer, &target_info, 1, nullptr);
         SDL_BindGPUGraphicsPipeline(render_pass, this->_pipeline);
+
+        // bind storage buffer for vert shader
+        SDL_GPUBuffer* storage_buffers[] = { this->_color_data_buffer };
+        SDL_BindGPUVertexStorageBuffers(render_pass, 0, storage_buffers, 1);
+        // SDL_BindGPUFragmentStorageBuffers(render_pass, 0, storage_buffers, 1);
 
         // Bind the vertex buffer for this pass
         SDL_GPUBufferBinding buffer_binding{};
@@ -175,7 +235,7 @@ void Renderer::_transfer(SDL_GPUCommandBuffer* _command_buffer)
     dst.offset = 0;
     dst.size = sizeof(data);
 
-    SDL_UploadToGPUBuffer(copy_pass, &src, &dst, sizeof(data));
+    SDL_UploadToGPUBuffer(copy_pass, &src, &dst, true);
 
     SDL_EndGPUCopyPass(copy_pass);
 }
