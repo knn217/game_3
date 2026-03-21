@@ -7,7 +7,7 @@
 
 import test.app;
 import test.utils;
-import gui;
+import app;
 
 using namespace std::chrono_literals;
 
@@ -17,14 +17,14 @@ void click_menu(std::size_t const &_menu)
     std::this_thread::sleep_for(20ms);
     if (e_ntry__gui_back == _menu) { return; }
     if (e_ntry__gui_disconnect == _menu) { return; }
-    EXPECT_EQ(_menu, Gui::_get_singleton()._get_current_menu());
+    EXPECT_EQ(_menu, App::_get_singleton()._get_current_menu());
 }
 
 TEST(GuiMenu, Traversal)
 {
     TestApp::_get_singleton()._init_app();
     //======================================================================================================
-    EXPECT_EQ(e_ntry__gui_main, Gui::_get_singleton()._get_current_menu());
+    EXPECT_EQ(e_ntry__gui_main, App::_get_singleton()._get_current_menu());
     click_menu(e_ntry__gui_start);
     click_menu(e_ntry__gui_back);
     click_menu(e_ntry__gui_online);

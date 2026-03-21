@@ -10,7 +10,6 @@ module;
 
 module app;
 
-import gui;
 import utils;
 import input.manager;
 import event.manager;
@@ -78,8 +77,8 @@ bool App::_init(std::string _display_server){
     }
     // [6] Init renderer, gui, input manager
     if (!this->_renderer._init(this->_window, this->_gpu_device)) { return false; }
-    if (!Gui::_get_singleton()._init(this->_window, this->_gpu_device)) { return false; }
-    Gui::_get_singleton()._set_debug_text(std::format("Current display server: ({}).", _display_server.c_str()));
+    if (!this->_gui._init(this->_window, this->_gpu_device)) { return false; }
+    this->_gui._set_debug_text(std::format("Current display server: ({}).", _display_server.c_str()));
     InputManager::_get_singleton()._load_config(INPUT_PATH);
     // [7] Subscribe to receive events
     this->_connect_events();
@@ -94,7 +93,7 @@ void App::_deinit(){
     // Cleanup
     // [If using SDL_MAIN_USE_CALLBACKS: all code below would likely be your SDL_AppQuit() function]
     SDL_WaitForGPUIdle(this->_gpu_device);
-    Gui::_get_singleton()._deinit();
+    this->_gui._deinit();
     this->_renderer._deinit();
     SDL_ReleaseWindowFromGPUDevice(this->_gpu_device, this->_window);
     SDL_DestroyGPUDevice(this->_gpu_device);
@@ -125,7 +124,7 @@ void App::_loop(){
         auto now = chrono::steady_clock::now();
         float delta_sec = std::chrono::duration<float>(now - start).count();
         float real_FPS{(float)render_frame_count / delta_sec};
-        Gui::_get_singleton()._set_timer(std::format("Time: {}(ms)\nFPS: {}",
+        this->_gui._set_timer(std::format("Time: {}(ms)\nFPS: {}",
             (1000.0f / real_FPS),
             real_FPS
         ));
@@ -167,12 +166,12 @@ void App::_render(){
     // [2] Create a render pass for pipeline
     this->_renderer._render(command_buffer, swapchain_texture);
     // [3] Draw ImGui, which overlays with another render pass
-    Gui::_get_singleton()._construct_frame(command_buffer, swapchain_texture);
+    this->_gui._construct_frame(command_buffer, swapchain_texture);
     SDL_SubmitGPUCommandBuffer(command_buffer);
 }
 
 void App::_event(SDL_Event &event){
-    Gui::_get_singleton()._event(event);
+    this->_gui._event(event);
     switch (event.type)
     {
     case SDL_EVENT_QUIT: {
@@ -191,15 +190,15 @@ void App::_event(SDL_Event &event){
         // Release has OS-level bug that needs to release for all devices -> not reliable for detecting which device to config
         InputManager::_get_singleton()._config_input(kb_index, event.key.scancode);
         InputManager::_get_singleton()._input_on(kb_index, event.key.scancode);
-        Gui::_get_singleton()._set_debug_text(std::format("Pressed ({}|{}).", SDL_GetKeyName(SDL_GetKeyFromScancode(event.key.scancode, SDL_KMOD_NONE, false)), kb_index));
+        this->_gui._set_debug_text(std::format("Pressed ({}|{}).", SDL_GetKeyName(SDL_GetKeyFromScancode(event.key.scancode, SDL_KMOD_NONE, false)), kb_index));
     } break;
     case SDL_EVENT_KEY_UP: {
         std::size_t kb_index = this->_get_kb_index(event.key.which);
         InputManager::_get_singleton()._input_off(kb_index, event.key.scancode);
-        Gui::_get_singleton()._set_debug_text(std::format("Released ({}|{}).", SDL_GetKeyName(SDL_GetKeyFromScancode(event.key.scancode, SDL_KMOD_NONE, false)), kb_index));
+        this->_gui._set_debug_text(std::format("Released ({}|{}).", SDL_GetKeyName(SDL_GetKeyFromScancode(event.key.scancode, SDL_KMOD_NONE, false)), kb_index));
     } break;
     case SDL_EVENT_MOUSE_MOTION: {
-        Gui::_get_singleton()._set_debug_text(std::format("Mouse moved ({}|{}).", event.motion.x, event.motion.y));
+        this->_gui._set_debug_text(std::format("Mouse moved ({}|{}).", event.motion.x, event.motion.y));
     } break;
     default: {
         // Utils::debug_printf("Un-implemented event (%d)", event.type);

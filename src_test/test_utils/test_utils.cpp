@@ -12,7 +12,7 @@ module;
 module test.utils;
 
 import utils;
-import gui;
+import interact;
 
 using namespace std::chrono_literals;
 
@@ -83,12 +83,12 @@ namespace TestUtils
     void left_click_widget(std::size_t const &_menu, std::size_t _repeat)
     {
         static ImRect win_rect = get_win_rect();
-        ImRect widget_rect{0,0,0,0};
-        // Limited loop until the menu rect is valid
-        while ((0 < _repeat) && (!Gui::_get_singleton()._get_interactive(_menu, widget_rect))) {
+        // Limited loop until the menu rect is found in interactives
+        while ((0 < _repeat) && (!Interactives::_get_singleton().contains(_menu))) {
             std::this_thread::sleep_for(1ms);
             _repeat--;
         }
+        ImRect widget_rect = Interactives::_get_singleton()[_menu];
         Utils::debug_printf("Widget relative rect: (%f, %f, %f, %f)", widget_rect.Min.x, widget_rect.Min.y, widget_rect.Max.x, widget_rect.Max.y);
         // Calculate the absolute widget position relative to screen size
         ImVec2 widget_pos{win_rect.Min + ((widget_rect.Min + widget_rect.Max) / 2)};

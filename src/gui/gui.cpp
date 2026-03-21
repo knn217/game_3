@@ -17,6 +17,7 @@ import event.gui;
 import language;
 import utils;
 import network;
+import interact;
 
 #define FONT_PATH           "./resources/font/"
 #define FONT_DEFAULT        FONT_PATH "NotoSans-Regular.ttf"
@@ -162,18 +163,6 @@ void Gui::_scale()
     }
 }
 
-void Gui::_add_interactive(std::size_t const &_key, ImRect const &_val)
-{
-    this->_interactives[_key] = _val;
-}
-
-bool Gui::_get_interactive(std::size_t const &_key, ImRect &_val)
-{
-    if (!this->_interactives.contains(_key)) { return false; }
-    _val = this->_interactives[_key];
-    return true;
-}
-
 void Gui::_switch_menu(Event::Button const &_button_event)
 {
     if (!_button_event._subscriber_ids.contains(Utils::get_type_id<Gui>())) {
@@ -189,7 +178,7 @@ void Gui::_switch_menu(Event::Button const &_button_event)
     const char* next_menu = LanguageManager::_get_singleton()._get_entry(this->_history.back()).data();
     Utils::debug_printf("[Gui] Switching menu to (%s)", next_menu);
     // Clear interactives for new menu
-    this->_interactives.clear();
+    Interactives::_get_singleton().clear();
 }
 
 void Gui::_load_menu()

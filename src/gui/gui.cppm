@@ -7,15 +7,13 @@ module;
 #include <cstdint>
 #include <vector>
 #include <string>
-#include <map>
 
 export module gui;
 
-import singleton;
 import event.gui;
 import language;
 
-export class Gui : public Singleton<Gui>
+export class Gui
 {
 public:
     Gui();
@@ -26,9 +24,6 @@ public:
     void _construct_frame(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture* _swapchain_texture);
     void _set_debug_text(std::string const &_text);
     void _set_timer(std::string const &_text);
-    void _add_interactive(std::size_t const &_key, ImRect const &_val);
-    bool _get_interactive(std::size_t const &_key, ImRect &_val);
-    std::map<std::size_t, ImRect> _get_interactives() { return this->_interactives; }
     std::uint8_t _get_current_menu() { return this->_history.back(); }
 protected:
     void _connect_events();
@@ -50,7 +45,6 @@ protected:
     void _menu_debug();
 private:
     std::vector<std::uint8_t> _history{e_ntry__gui_main};
-    std::map<std::size_t, ImRect> _interactives{};
 #ifndef NDEBUG
     std::string _debug_text{"Default debug text"};
     std::string _timer{""};

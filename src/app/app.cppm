@@ -7,6 +7,7 @@ export module app;
 
 import singleton;
 import renderer;
+import gui;
 
 using tsl_set = tsl::ordered_set<std::int32_t,
     std::hash<std::int32_t>, std::equal_to<std::int32_t>,
@@ -20,6 +21,7 @@ public:
     bool _init(std::string _display_server="Default_display_server");
     void _loop();
     void _deinit();
+    std::uint8_t _get_current_menu() { return this->_gui._get_current_menu(); }
 protected:
     void _connect_events();
     void _disconnect_events();
@@ -33,6 +35,7 @@ private:
     SDL_Window* _window = nullptr;
     SDL_GPUDevice* _gpu_device = nullptr;
     Renderer _renderer{};
+    Gui _gui{};
     bool _done{false}, _fullscreen{false}, _wait_mode{false};
     tsl_set _keyboards{};
 };
