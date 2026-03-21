@@ -104,11 +104,15 @@ void App::_deinit(){
 void App::_connect_events()
 {
     EventManager::_get_singleton().sink<Event::Exit>().connect<&App::_exit>(*this);
+    EventManager::_get_singleton().sink<Event::RenderOn>().connect<&App::_render_on>(*this);
+    EventManager::_get_singleton().sink<Event::RenderOff>().connect<&App::_render_off>(*this);
 }
 
 void App::_disconnect_events()
 {
     EventManager::_get_singleton().sink<Event::Exit>().disconnect<&App::_exit>(*this);
+    EventManager::_get_singleton().sink<Event::RenderOn>().disconnect<&App::_render_on>(*this);
+    EventManager::_get_singleton().sink<Event::RenderOff>().disconnect<&App::_render_off>(*this);
 }
 
 void App::_loop(){
@@ -151,10 +155,10 @@ void App::_poll_events(){
     SDL_Event event;
     if (this->_wait_mode) {
         SDL_WaitEvent(&event); // Halt execution until user input
-        this->_event(event);
+        this->_event_sdl(event);
     }
     while (SDL_PollEvent(&event)) {
-        this->_event(event);
+        this->_event_sdl(event);
     }
 }
 
@@ -170,8 +174,8 @@ void App::_render(){
     SDL_SubmitGPUCommandBuffer(command_buffer);
 }
 
-void App::_event(SDL_Event &event){
-    this->_gui._event(event);
+void App::_event_sdl(SDL_Event &event){
+    this->_gui._event_sdl(event);
     switch (event.type)
     {
     case SDL_EVENT_QUIT: {

@@ -54,6 +54,7 @@ void Renderer::_deinit()
 void Renderer::_setup()
 {
     if (this->_ready) { return; }
+    SDL_WaitForGPUIdle(this->_gpu_device); // Make sure it's safe to setup
     this->_create_buffers();
     this->_upload_storage_buffers();
     if (!this->_create_pipeline()) {
@@ -65,7 +66,9 @@ void Renderer::_setup()
 
 void Renderer::_release()
 {
+    if (!this->_ready) { return; }
     this->_ready = false;
+    SDL_WaitForGPUIdle(this->_gpu_device); // Make sure it's safe to release
     SDL_ReleaseGPUGraphicsPipeline(this->_gpu_device, this->_pipeline);
     SDL_ReleaseGPUBuffer(this->_gpu_device, this->_shader_buffer);
     SDL_ReleaseGPUBuffer(this->_gpu_device, this->_color_data_buffer);

@@ -107,7 +107,7 @@ void Gui::_disconnect_events()
     EventManager::_get_singleton().sink<Event::Button>().disconnect<&Gui::_switch_menu>(*this);
 }
 
-void Gui::_event(SDL_Event const &_event)
+void Gui::_event_sdl(SDL_Event const &_event)
 {
     ImGui_ImplSDL3_ProcessEvent(&_event);
 }
@@ -194,9 +194,11 @@ void Gui::_find_menu()
     {
     case e_ntry__gui_main: {
         this->_menu_main();
+        EventManager::_get_singleton().trigger(Event::RenderOff{});
     } break;
     case e_ntry__gui_start: {
         this->_menu_start();
+        EventManager::_get_singleton().trigger(Event::RenderOn{});
     } break;
     case e_ntry__gui_online: {
         this->_menu_online();
