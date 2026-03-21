@@ -10,6 +10,8 @@ public:
     ~Renderer();
     bool _init(SDL_Window* window, SDL_GPUDevice* gpu_device);
     void _deinit();
+    void _setup();
+    void _release();
     void _render(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture* _swapchain_texture);
 protected:
     void _connect_events(){}
@@ -25,4 +27,5 @@ private:
     SDL_GPUBuffer* _shader_buffer = nullptr;          // GPU-only buffer (read by shader)
     SDL_GPUBuffer* _color_data_buffer = nullptr;
     SDL_GPUTransferBuffer* _transfer_buffer = nullptr; // CPU visible staging buffer
+    bool _ready = false;
 };

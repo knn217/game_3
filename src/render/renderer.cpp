@@ -43,17 +43,29 @@ bool Renderer::_init(SDL_Window* window, SDL_GPUDevice* gpu_device)
         Utils::debug_printf("_init(): Invalid SDL GPU device");
         return false;
     }
-    this->_create_buffers();
-    this->_upload_storage_buffers();
-    if (!this->_create_pipeline()) {
-        Utils::debug_printf("_init(): Failed to create pipeline");
-        return false;
-    }
     return true;
 }
 
 void Renderer::_deinit()
 {
+    this->_release();
+}
+
+void Renderer::_setup()
+{
+    if (this->_ready) { return; }
+    this->_create_buffers();
+    this->_upload_storage_buffers();
+    if (!this->_create_pipeline()) {
+        Utils::debug_printf("_init(): Failed to create pipeline");
+        return;
+    }
+    this->_ready = true;
+}
+
+void Renderer::_release()
+{
+    this->_ready = false;
     SDL_ReleaseGPUGraphicsPipeline(this->_gpu_device, this->_pipeline);
     SDL_ReleaseGPUBuffer(this->_gpu_device, this->_shader_buffer);
     SDL_ReleaseGPUBuffer(this->_gpu_device, this->_color_data_buffer);
@@ -78,7 +90,6 @@ void Renderer::_upload_storage_buffers()
 {
     // Initial =================================================================
     // Upload color array to GPU storage buffer(for later use)
-    if (this->_color_data_buffer) {return;}
     {
         Color colors[3] = {
             {1.0f, 0.0f, 0.0f, 1.0f}, // red
@@ -182,6 +193,7 @@ bool Renderer::_create_pipeline()
 
 void Renderer::_render(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture* _swapchain_texture)
 {
+    if (!this->_ready) { return; }
     // Create a render pass for pipeline
     if (_swapchain_texture != nullptr) {
         this->_transfer(_command_buffer);
