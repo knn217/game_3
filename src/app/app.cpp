@@ -124,7 +124,7 @@ void App::_disconnect_events()
 
 void App::_loop(){
     std::size_t render_frame_count = 0;
-    const chrono::steady_clock::time_point start = chrono::steady_clock::now();
+    chrono::steady_clock::time_point start = chrono::steady_clock::now();
     chrono::steady_clock::time_point last_time = start;
     // Main loop
     while (!this->_done)
@@ -133,6 +133,10 @@ void App::_loop(){
         auto now = chrono::steady_clock::now();
         float delta_sec = std::chrono::duration<float>(now - start).count();
         float real_FPS{(float)render_frame_count / delta_sec};
+        if (5 < delta_sec) {
+            render_frame_count = 0;
+            start = chrono::steady_clock::now();
+        }
         this->_gui._set_timer(std::format("Time: {}(ms)\nFPS: {}",
             (1000.0f / real_FPS),
             real_FPS
