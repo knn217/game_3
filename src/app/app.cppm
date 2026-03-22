@@ -18,7 +18,7 @@ protected:
     App();
     ~App();
 public:
-    bool _init(std::string _display_server="Default_display_server");
+    bool _init(std::string _display_server="Default_display_server", std::uint8_t const &_fps = 60);
     void _loop();
     void _deinit();
     std::uint8_t _get_current_menu() { return this->_gui._get_current_menu(); }
@@ -40,5 +40,6 @@ private:
     Renderer _renderer{};
     Gui _gui{};
     bool _done{false}, _fullscreen{false}, _wait_mode{false};
+    std::uint8_t _fps = 60; // if fps = 0 -> uncap
     tsl_set _keyboards{};
 };

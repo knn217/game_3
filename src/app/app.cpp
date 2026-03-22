@@ -20,17 +20,10 @@ import event.app;
 App::App(){}
 App::~App(){}
 
-bool App::_init(std::string _display_server){
+bool App::_init(std::string _display_server, std::uint8_t const &_fps)
+{
     // [1] Set SDL hint
     SDL_SetHintWithPriority(SDL_HINT_WINDOWS_RAW_KEYBOARD, "1", SDL_HINT_OVERRIDE);
-#if defined(_WIN32) || defined(_WIN64)
-    _display_server = "windows";
-#elif defined(__linux__)
-    if ("x11" != _display_server) {
-        _display_server = "wayland";
-    }
-    SDL_SetHintWithPriority(SDL_HINT_VIDEO_DRIVER, _display_server.c_str(), SDL_HINT_OVERRIDE);
-#endif
     Utils::debug_printf("Current display server: (%s)", _display_server.c_str());
     // [2] Setup SDL
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD)) {
@@ -80,7 +73,21 @@ bool App::_init(std::string _display_server){
     if (!this->_gui._init(this->_window, this->_gpu_device)) { return false; }
     this->_gui._set_debug_text(std::format("Current display server: ({}).", _display_server.c_str()));
     InputManager::_get_singleton()._load_config(INPUT_PATH);
-    // [7] Subscribe to receive events
+    // [7] Set FPS
+#if defined(_WIN32) || defined(_WIN64)
+    _display_server = "windows";
+#elif defined(__linux__)
+    if ("x11" != _display_server) {
+        _display_server = "wayland";
+    }
+    const SDL_DisplayMode *mode = SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(this->_window));
+    if (0 == _fps || (mode->refresh_rate > 0 && mode->refresh_rate < _fps)) {
+        _display_server = "x11";
+    }
+    SDL_SetHintWithPriority(SDL_HINT_VIDEO_DRIVER, _display_server.c_str(), SDL_HINT_OVERRIDE);
+#endif
+    this->_fps = _fps;
+    // [8] Subscribe to receive events
     this->_connect_events();
     return true;
 }
@@ -117,8 +124,6 @@ void App::_disconnect_events()
 
 void App::_loop(){
     std::size_t render_frame_count = 0;
-    const std::uint8_t FPS = 60;
-    const chrono::nanoseconds interval{1000000000 / FPS};
     const chrono::steady_clock::time_point start = chrono::steady_clock::now();
     chrono::steady_clock::time_point last_time = start;
     // Main loop
@@ -135,8 +140,10 @@ void App::_loop(){
         this->_render();
         render_frame_count++;
         if (this->_wait_mode) { continue; }
-        // Yield every 1/60 s
-        last_time = Utils::yield_time(interval, last_time);
+        // Yield based on FPS
+        if (0 != this->_fps) {
+            last_time = Utils::yield_time(chrono::nanoseconds{1000000000 / this->_fps}, last_time);
+        }
     }
 }
 
