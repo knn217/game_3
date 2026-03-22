@@ -136,7 +136,7 @@ bool Renderer::_create_pipeline()
         this->_gpu_device, VERT_PATH, 0, 0, 1, 0);
     if (vert_shader == nullptr) { return false; }
     SDL_GPUShader* frag_shader = RenderUtils::LoadShader(SDL_GPU_SHADERSTAGE_FRAGMENT,
-        this->_gpu_device, FRAG_PATH, 0, 0, 0, 0);
+        this->_gpu_device, FRAG_PATH, 0, 1, 0, 0);
     if (frag_shader == nullptr) { return false; }
 
     // Persistent pipeline =================================================================
@@ -212,6 +212,10 @@ void Renderer::_render(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture* _s
         SDL_GPUBuffer* storage_buffers[] = { this->_color_data_buffer };
         SDL_BindGPUVertexStorageBuffers(render_pass, 0, storage_buffers, 1);
         // SDL_BindGPUFragmentStorageBuffers(render_pass, 0, storage_buffers, 1);
+
+        // push uniform buffer to frag shader
+        float data[4] = {1280, 720, 1,0};
+        SDL_PushGPUFragmentUniformData(_command_buffer, 0, &data, sizeof(data));
 
         // Bind the vertex buffer for this pass
         SDL_GPUBufferBinding buffer_binding{};

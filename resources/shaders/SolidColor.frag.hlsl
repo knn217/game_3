@@ -1,9 +1,13 @@
-float4 main(float4 screenPos : SV_Position) : SV_Target {
-    // iResolution would be passed from your C++ app as a Constant Buffer
-    float2 iResolution = float2(1280, 720);
-    float2 uv = screenPos.xy / iResolution.xy; 
+cbuffer SceneData : register(b0, space3)
+{
+    float2 _res;
+    float  _time;
+    float  _padding; // Maintain 16-byte alignment
+};
 
-    // Mapping: Red = X-axis, Green = Y-axis, Blue = 0
-    return float4(uv.x, uv.y, 0.0, 1.0);
+float4 main(float4 screenPos : SV_Position) : SV_Target {
+    float2 uv = screenPos.xy / _res.xy; 
+
+    return float4(uv.x, uv.y, _time, 1.0);
 }
 
