@@ -194,7 +194,7 @@ void Gui::_find_menu()
     {
     case e_ntry__gui_main: {
         this->_menu_main();
-        EventManager::_get_singleton().trigger(Event::RenderOff{});
+        EventManager::_get_singleton().trigger(Event::RenderOn{});
     } break;
     case e_ntry__gui_start: {
         this->_menu_start();
