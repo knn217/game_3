@@ -214,7 +214,9 @@ void Renderer::_render(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture* _s
         // SDL_BindGPUFragmentStorageBuffers(render_pass, 0, storage_buffers, 1);
 
         // push uniform buffer to frag shader
-        float data[4] = {1280, 720, 1,0};
+        static float time = 0;
+        time += 0.01f;
+        float data[4] = {1280, 720, time, 0};
         SDL_PushGPUFragmentUniformData(_command_buffer, 0, &data, sizeof(data));
 
         // Bind the vertex buffer for this pass
