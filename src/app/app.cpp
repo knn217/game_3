@@ -36,7 +36,7 @@ bool App::_init(std::string _display_server, std::uint8_t const &_fps)
         | SDL_WINDOW_HIDDEN
         | SDL_WINDOW_HIGH_PIXEL_DENSITY
         ;
-    this->_window = SDL_CreateWindow("AlphaBuild", (int)(1280 * main_scale), (int)(800 * main_scale), this->_window_flags);
+    this->_window = SDL_CreateWindow("AlphaBuild", (int)(1920 * main_scale), (int)(1080 * main_scale), this->_window_flags);
     if (this->_window == nullptr) {
         Utils::debug_printf("Error: SDL_CreateWindow(): %s", SDL_GetError());
         return false;
