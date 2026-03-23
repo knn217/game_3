@@ -8,6 +8,14 @@ https://github.com/jsoulier/ray_tracing_in_one_weekend
 - shadertoy voxel raytrace
 https://www.shadertoy.com/view/4dX3zl
 
+<!-- IDEA -->
+Meshing + raycast hybrid
+- Meshing but ignore texture sameness -> reduce verts -> reduce transfer CPU to GPU
+- Meshes are abstract, chunks (example: 4x4x4)
+- Pixels at mesh should already know the distance -> reduce voxel traversal at frag shader
+- Raytrace only at mesh pixels
+- Access world data in GPU buffer to decide color at frag stage -> this is why ignore texture sameness when meshing
+
 <!-- TODO -->
 - Add version validation with hashing
 - Add common loading screen
