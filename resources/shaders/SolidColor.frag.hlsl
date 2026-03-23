@@ -8,7 +8,8 @@ cbuffer Constants : register(b0, space3)
     float  _pad;
 };
 
-#define MAX_RAY_STEPS 64
+#define VOXEL_SCALE (8.0 / 8.0)
+#define MAX_RAY_STEPS (64 / VOXEL_SCALE)
 static const bool USE_BRANCHLESS_DDA = true;
 
 // --------------------------------------------------
@@ -31,7 +32,7 @@ float sdBox(float3 p, float3 b)
 // --------------------------------------------------
 bool getVoxel(int3 c)
 {
-    float3 p = float3(c) + float3(0.5, 0.5, 0.5);
+    float3 p = (float3(c) + 0.5) * VOXEL_SCALE;
 
     float d = min(
         max(-sdSphere(p, 7.5), sdBox(p, float3(6.0, 6.0, 6.0))),
@@ -71,11 +72,11 @@ float4 main(float4 position : SV_Position) : SV_Target
     float3 cameraPlaneU  = float3(1.0, 0.0, 0.0);
     float3 cameraPlaneV  = float3(0.0, 1.0, 0.0) * (iResolution.y / iResolution.x);
 
-    float3 rayDir = cameraDir
+    float3 rayDir = (cameraDir
                   + screenPos.x * cameraPlaneU
-                  + screenPos.y * cameraPlaneV;
+                  + screenPos.y * cameraPlaneV) / VOXEL_SCALE;
 
-    float3 rayPos = float3(0.0, 2.0 * sin(iTime * 2.7), -12.0);
+    float3 rayPos = float3(0.0, 2.0 * sin(iTime * 2.7), -12.0) / VOXEL_SCALE;
 
     // rotate camera
     rayPos.xz = rotate2d(rayPos.xz, iTime);
