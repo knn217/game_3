@@ -1,7 +1,4 @@
-struct VSOutput {
-    float4 pos : SV_Position;
-    float2 uv  : TEXCOORD0;
-};
+#include "shader.hlsl"
 
 VSOutput main(uint id : SV_VertexID) {
     VSOutput output;

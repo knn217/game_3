@@ -1,13 +1,8 @@
+#include "shader.hlsl"
+
 // --------------------------------------------------
 // Constants
 // --------------------------------------------------
-cbuffer Constants : register(b0, space3)
-{
-    float2 iResolution;
-    float  iTime;
-    float  _pad;
-};
-
 #define VOXEL_SCALE (8.0 / 8.0)
 #define MAX_RAY_STEPS (64 / VOXEL_SCALE)
 static const bool USE_BRANCHLESS_DDA = true;

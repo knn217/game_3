@@ -195,12 +195,12 @@ compile_shaders(){
     cp -rf $SPIRV_DLL $SDL3_DLL $DXC_DLL $SDL_SHADER_CROSS_DIR
     mkdir -p $SCRIPTDIR/resources/shaders_compiled/
     cd $SCRIPTDIR/resources/shaders_compiled/
-    for file in $SCRIPTDIR/shaders/*; do
+    for file in $SCRIPTDIR/shaders/*.hlsl; do
         if [ -f "$file" ]; then
             local FILENAME=$((basename "$file") || exit $?)
-            # ($SDL_SHADER_CROSS_EXE "$file" -o ./"$FILENAME".msl) || exit $?
-            # ($SDL_SHADER_CROSS_EXE "$file" -o ./"$FILENAME".dxil) || exit $?
-            ($SDL_SHADER_CROSS_EXE "$file" -o ./"$FILENAME".spv) || exit $? # only support vulkan for now
+            # ($SDL_SHADER_CROSS_EXE "$file" -o ./"$FILENAME".msl -I $SCRIPTDIR/shaders/include) || exit $?
+            # ($SDL_SHADER_CROSS_EXE "$file" -o ./"$FILENAME".dxil -I $SCRIPTDIR/shaders/include) || exit $?
+            ($SDL_SHADER_CROSS_EXE "$file" -o ./"$FILENAME".spv -I $SCRIPTDIR/shaders/include) || exit $? # only support vulkan for now
         fi
     done
     echo "Finished compiling shaders ..."
