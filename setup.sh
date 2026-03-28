@@ -195,7 +195,7 @@ compile_shaders(){
     cp -rf $SPIRV_DLL $SDL3_DLL $DXC_DLL $SDL_SHADER_CROSS_DIR
     mkdir -p $SCRIPTDIR/resources/shaders_compiled/
     cd $SCRIPTDIR/resources/shaders_compiled/
-    for file in $SCRIPTDIR/resources/shaders/*; do
+    for file in $SCRIPTDIR/shaders/*; do
         if [ -f "$file" ]; then
             local FILENAME=$((basename "$file") || exit $?)
             # ($SDL_SHADER_CROSS_EXE "$file" -o ./"$FILENAME".msl) || exit $?
