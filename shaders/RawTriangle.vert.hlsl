@@ -1,29 +1,31 @@
 #include "shader.hlsl"
 
+StructuredBuffer<HLSLPP_Color> Colors : register(t0, space0);
+
 struct VertOutput 
 {
     // 1. POSITION (Mandatory)
     float4 _pos      : SV_Position;
 
     // 2. TEXTURE MAPPING
-    float2 _uv       : TEXCOORD0;
+    // float2 _uv       : TEXCOORD0;
     
     // 3. LIGHTING DATA
     // float3 _normal   : NORMAL;      // The direction the surface faces
     // float3 _tangent  : TANGENT;     // Used for Normal Mapping (bumps/detail)
     
     // 4. COLOR & TINT
-    // float4 _color    : COLOR0;
+    float4 _color    : COLOR0;
     
     // 5. WORLD DATA (For advanced lighting)
     // float3 _world_pos : TEXCOORD1;   // Raw 3D position in the world
 };
 
-VertOutput main(uint id : SV_VertexID) {
+#define VertInput   HLSLPP_Vertex
+
+VertOutput main(VertInput input) {
     VertOutput output;
-    // This trick generates a full-screen triangle using only the vertex ID
-    // No vertex buffer or input layout required!
-    output._uv = float2((id << 1) & 2, id & 2);
-    output._pos = float4(output._uv * float2(2, -2) + float2(-1, 1), 0, 1);
+    output._pos = float4(input._pos, 1.0f);
+    output._color = Colors[input._color_id]._color_rgba; // Query color from the storage buffer
     return output;
 }
