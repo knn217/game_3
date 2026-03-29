@@ -17,6 +17,8 @@ Meshing + raycast hybrid
 - Access world data in GPU buffer to decide color at frag stage -> this is why ignore texture sameness when meshing
 
 <!-- TODO -->
+- Upload camera pos as the uniform buffer (constant for GPU)
+- Upload world data (array of indexes) as the storage buffer
 - Add version validation with hashing
 - Add common loading screen
 - Add runtime scripting (maybe custom lang)

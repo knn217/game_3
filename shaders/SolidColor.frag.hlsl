@@ -61,21 +61,21 @@ float4 main(float4 position : SV_Position) : SV_Target
 {
     float2 fragCoord = position.xy;
 
-    float2 screenPos = (fragCoord / iResolution) * 2.0 - 1.0;
+    float2 screenPos = (fragCoord / _resolution) * 2.0 - 1.0;
 
     float3 cameraDir     = float3(0.0, 0.0, 0.8);
     float3 cameraPlaneU  = float3(1.0, 0.0, 0.0);
-    float3 cameraPlaneV  = float3(0.0, 1.0, 0.0) * (iResolution.y / iResolution.x);
+    float3 cameraPlaneV  = float3(0.0, 1.0, 0.0) * (_resolution.y / _resolution.x);
 
     float3 rayDir = (cameraDir
                   + screenPos.x * cameraPlaneU
                   + screenPos.y * cameraPlaneV) / VOXEL_SCALE;
 
-    float3 rayPos = float3(0.0, 2.0 * sin(iTime * 2.7), -12.0) / VOXEL_SCALE;
+    float3 rayPos = float3(0.0, 2.0 * sin(_time * 2.7), -12.0) / VOXEL_SCALE;
 
     // rotate camera
-    rayPos.xz = rotate2d(rayPos.xz, iTime);
-    rayDir.xz = rotate2d(rayDir.xz, iTime);
+    rayPos.xz = rotate2d(rayPos.xz, _time);
+    rayDir.xz = rotate2d(rayDir.xz, _time);
 
     int3 mapPos = int3(floor(rayPos));
 

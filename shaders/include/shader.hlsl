@@ -15,8 +15,8 @@ struct HLSLPP_Color {
 
 cbuffer HLSLPP_UniformBuffer_b0 SHADER_SYNTAX(: register(b0, space3))
 {
-    float2 iResolution;
-    float  iTime;
+    float2 _resolution;
+    float  _time;
     float  _pad;
 };
 
