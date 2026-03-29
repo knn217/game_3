@@ -1,6 +1,9 @@
 module;
 // Local headers
 
+// Shaders
+#include <shader.hlsl>
+
 // Dependencies
 #include <SDL3/SDL.h>
 
@@ -16,16 +19,6 @@ import render.utils;;
 #define SHADER_PATH             "./resources/shaders_compiled/"
 #define VERT_PATH               SHADER_PATH "RawTriangle.vert.hlsl.spv"
 #define FRAG_PATH               SHADER_PATH "SolidColor.frag.hlsl.spv"
-
-
-struct Vertex {
-    float x, y, z;
-    std::uint32_t   _color_id;
-};
-
-struct Color {
-    float r, g, b, a;
-};
 
 
 Renderer::Renderer(){}
@@ -85,7 +78,7 @@ void Renderer::_create_buffers()
 
     // Create transfer buffer for transport (for transport between CPU and GPU)
     SDL_GPUTransferBufferCreateInfo transfer_info{};
-    transfer_info.size = sizeof(Color) * 256; // Buffer size should be the max usage, currently, current max usage is sending the initial color data
+    transfer_info.size = sizeof(HLSLPP_Color) * 256; // Buffer size should be the max usage, currently, current max usage is sending the initial color data
     this->_transfer_buffer = SDL_CreateGPUTransferBuffer(this->_gpu_device, &transfer_info);
 }
 
@@ -94,10 +87,10 @@ void Renderer::_upload_storage_buffers()
     // Initial =================================================================
     // Upload color array to GPU storage buffer(for later use)
     {
-        Color colors[3] = {
-            {1.0f, 0.0f, 0.0f, 1.0f}, // red
-            {0.0f, 1.0f, 0.0f, 1.0f}, // green
-            {0.0f, 0.0f, 1.0f, 1.0f}, // blue
+        HLSLPP_Color colors[3] = {
+            hlslpp::float4{1.0f, 0.0f, 0.0f, 1.0f}, // red
+            hlslpp::float4{0.0f, 1.0f, 0.0f, 1.0f}, // green
+            hlslpp::float4{0.0f, 0.0f, 1.0f, 1.0f}, // blue
         };
         SDL_GPUBufferCreateInfo info = {
             .usage = SDL_GPU_BUFFERUSAGE_GRAPHICS_STORAGE_READ,
@@ -154,7 +147,7 @@ bool Renderer::_create_pipeline()
                 .slot = 0,
                 .input_rate = SDL_GPU_VERTEXINPUTRATE_VERTEX,
                 .instance_step_rate = 0,
-                .pitch = sizeof(Vertex) // Size of each vert data
+                .pitch = sizeof(HLSLPP_Vertex) // Size of each vert data
             }
         };
         SDL_GPUVertexAttribute vert_attrs[] = {
@@ -235,10 +228,10 @@ void Renderer::_transfer(SDL_GPUCommandBuffer* _command_buffer)
     // Upload CPU data (pos + color)
     static float time = 0.0f;
     time += 0.01f;
-    Vertex data[3] = {
-        { std::sin(time),      std::cos(time),      0.0f, 0 },
-        { std::sin(time+1.0f), std::cos(time+1.0f), 0.0f, 1 },
-        { std::sin(time+2.0f), std::cos(time+2.0f), 0.0f, 2 },
+    HLSLPP_Vertex data[3] = {
+        {hlslpp::float3{std::sin(time),      std::cos(time),      0.0f}, 0},
+        {hlslpp::float3{std::sin(time+1.0f), std::cos(time+1.0f), 0.0f}, 1},
+        {hlslpp::float3{std::sin(time+2.0f), std::cos(time+2.0f), 0.0f}, 2},
     };
 
     void* ptr = SDL_MapGPUTransferBuffer(this->_gpu_device, this->_transfer_buffer, true);

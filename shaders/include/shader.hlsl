@@ -1,16 +1,23 @@
 #ifndef SHADER_HLSL
 #define SHADER_HLSL
 
-cbuffer Constants : register(b0, space3)
+#include "shared.hlsl"
+
+cbuffer HLSLPP_UniformBuffer_b0 SHADER_SYNTAX(: register(b0, space3))
 {
     float2 iResolution;
     float  iTime;
     float  _pad;
 };
 
-struct VSOutput {
-    float4 pos : SV_Position;
-    float2 uv  : TEXCOORD0;
+struct HLSLPP_Vertex
+{
+    float3 _pos SHADER_SYNTAX(: POSITION0);
+    uint   _color_id SHADER_SYNTAX(: TEXCOORD0);
+};
+
+struct HLSLPP_Color {
+    float4 _color_rgba;
 };
 
 #endif

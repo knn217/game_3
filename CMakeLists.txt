@@ -115,6 +115,10 @@ FetchContent_Declare(ordered-map
     GIT_REPOSITORY https://github.com/Tessil/ordered-map.git
     GIT_TAG        3f7ee9abc68ce35047250f3723d7760a5362481e
 )
+FetchContent_Declare(hlslpp
+    GIT_REPOSITORY https://github.com/redorav/hlslpp.git
+    GIT_TAG        7934861842e159bdcfab01dce598e90317049113
+)
 FetchContent_Declare(subprocess
     GIT_REPOSITORY https://github.com/sheredom/subprocess.h.git
     GIT_TAG        b49c56e9fe214488493021017bf3954b91c7c1f5
@@ -159,6 +163,7 @@ FetchContent_MakeAvailable(
     thread-pool
     entt
     ordered-map
+    hlslpp
     subprocess
     input_lite
     googletest
@@ -265,6 +270,8 @@ set(DEP_INCLUDE_DIRS
     ${mio_SOURCE_DIR}/include
     ${entt_SOURCE_DIR}/src
     ${ordered-map_SOURCE_DIR}/include
+    ${hlslpp_SOURCE_DIR}/include
+    ${CMAKE_SOURCE_DIR}/shaders/include
     ${thread-pool_SOURCE_DIR}/include
     ${gns_SOURCE_DIR}/include
     ${subprocess_SOURCE_DIR}
