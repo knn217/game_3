@@ -207,10 +207,40 @@ void Renderer::_render(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture* _s
         // SDL_BindGPUFragmentStorageBuffers(render_pass, 0, storage_buffers, 1);
 
         // push uniform buffer to frag shader
-        static float time = 0;
-        time += 0.01f;
-        float data[4] = {1280, 720, time, 0};
-        SDL_PushGPUFragmentUniformData(_command_buffer, 0, &data, sizeof(data));
+        {
+            HLSLPP_UniformBuffer_b0 uniform_data{};
+            uniform_data._resolution = hlslpp::float2{1920, 1080};
+            static float t = 0;
+            t += 0.01;
+            // Camera rotation
+            float s = sin(t);
+            float c = cos(t);
+            // Camera Position
+            uniform_data._camera_pos = hlslpp::float3(0.0f, 2.0f * sin(t * 2.7f), -12.0f);
+            // Camera rotate XZ
+            uniform_data._camera_pos = hlslpp::float3(
+                uniform_data._camera_pos.x * c - uniform_data._camera_pos.z * s,
+                uniform_data._camera_pos.y,
+                uniform_data._camera_pos.x * s + uniform_data._camera_pos.z * c
+            );
+            // Camera dir
+            uniform_data._camera_dir = hlslpp::float3(
+                0.0f * c - 0.8f * s,
+                0.0f,
+                0.0f * s + 0.8f * c
+            );
+            // Camera Plane U
+            uniform_data._camera_right = hlslpp::float3(
+                1.0f * c - 0.0f * s,
+                0.0f,
+                1.0f * s + 0.0f * c
+            );
+            // Camera Plane V
+            float aspect = 1080.0f / 1920.0f;
+            uniform_data._camera_up = hlslpp::float3(0.0f, 1.0f * aspect, 0.0f);
+            // (no XZ rotation needed since it's pure Y axis)
+            SDL_PushGPUFragmentUniformData(_command_buffer, 0, &uniform_data, sizeof(uniform_data));
+        }
 
         // Bind the vertex buffer for this pass
         SDL_GPUBufferBinding buffer_binding{};

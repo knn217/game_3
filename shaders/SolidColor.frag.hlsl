@@ -40,14 +40,6 @@ bool getVoxel(int3 c)
 // --------------------------------------------------
 // Utility
 // --------------------------------------------------
-float2 rotate2d(float2 v, float a)
-{
-    float s = sin(a);
-    float c = cos(a);
-    return float2(v.x * c - v.y * s,
-                  v.y * c + v.x * s);
-}
-
 // GLSL lessThanEqual replacement
 bool3 lessThanEqual3(float3 a, float3 b)
 {
@@ -63,19 +55,14 @@ float4 main(float4 position : SV_Position) : SV_Target
 
     float2 screenPos = (fragCoord / _resolution) * 2.0 - 1.0;
 
-    float3 cameraDir     = float3(0.0, 0.0, 0.8);
-    float3 cameraPlaneU  = float3(1.0, 0.0, 0.0);
-    float3 cameraPlaneV  = float3(0.0, 1.0, 0.0) * (_resolution.y / _resolution.x);
+    // ======================================================
+    float3 rayDir = normalize(
+        _camera_dir +
+        screenPos.x * _camera_right +
+        screenPos.y * _camera_up
+    );
 
-    float3 rayDir = (cameraDir
-                  + screenPos.x * cameraPlaneU
-                  + screenPos.y * cameraPlaneV) / VOXEL_SCALE;
-
-    float3 rayPos = float3(0.0, 2.0 * sin(_time * 2.7), -12.0) / VOXEL_SCALE;
-
-    // rotate camera
-    rayPos.xz = rotate2d(rayPos.xz, _time);
-    rayDir.xz = rotate2d(rayDir.xz, _time);
+    float3 rayPos = _camera_pos / VOXEL_SCALE;
 
     int3 mapPos = int3(floor(rayPos));
 

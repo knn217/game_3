@@ -16,8 +16,19 @@ struct HLSLPP_Color {
 cbuffer HLSLPP_UniformBuffer_b0 SHADER_SYNTAX(: register(b0, space3))
 {
     float2 _resolution;
-    float  _time;
-    float  _pad;
+    float2 _pad0;
+
+    float3 _camera_pos;
+    float  _pad1;
+
+    float3 _camera_dir;
+    float  _pad2;
+
+    float3 _camera_right;
+    float  _pad3;
+
+    float3 _camera_up;
+    float  _pad4;
 };
 
 
