@@ -6,7 +6,7 @@
 struct HLSLPP_Vertex
 {
     float3 _pos SHADER_SYNTAX(: POSITION0);
-    uint   _color_id SHADER_SYNTAX(: TEXCOORD0);
+    // uint   _color_id SHADER_SYNTAX(: TEXCOORD0);
 };
 
 struct HLSLPP_Color {

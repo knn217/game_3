@@ -14,12 +14,15 @@ module;
 module renderer;
 
 import utils;
-import render.utils;;
+import render.utils;
+import world;
 
 #define SHADER_PATH             "./resources/shaders_compiled/"
 #define VERT_PATH               SHADER_PATH "RawTriangle.vert.hlsl.spv"
 #define FRAG_PATH               SHADER_PATH "SolidColor.frag.hlsl.spv"
 
+static World3d world{};
+static auto vertices = world.build_vertices();
 
 Renderer::Renderer(){}
 Renderer::~Renderer(){}
@@ -72,7 +75,7 @@ void Renderer::_create_buffers()
 {
     // Create a GPU buffer for vertices (GPU friendly)
     SDL_GPUBufferCreateInfo buf_info{};
-    buf_info.size = sizeof(float) * 6 * 3; // Size of the whole buffer is 3 verts, each vert has 6 floats for data
+    buf_info.size = sizeof(float) * 36 * 4;
     buf_info.usage = SDL_GPU_BUFFERUSAGE_VERTEX; // any readable usage is fine
     this->_shader_buffer = SDL_CreateGPUBuffer(this->_gpu_device, &buf_info);
 
@@ -139,7 +142,10 @@ bool Renderer::_create_pipeline()
     SDL_GPUGraphicsPipelineCreateInfo pipeline_info = {};
     pipeline_info.target_info.num_color_targets = 1;
     pipeline_info.target_info.color_target_descriptions = &color_desc;
-    pipeline_info.rasterizer_state.fill_mode = SDL_GPU_FILLMODE_FILL;
+    // pipeline_info.rasterizer_state.fill_mode = SDL_GPU_FILLMODE_FILL;
+    pipeline_info.rasterizer_state.fill_mode = SDL_GPU_FILLMODE_LINE;
+    pipeline_info.rasterizer_state.cull_mode = SDL_GPU_CULLMODE_FRONT;
+    pipeline_info.rasterizer_state.front_face = SDL_GPU_FRONTFACE_COUNTER_CLOCKWISE;
     pipeline_info.primitive_type = SDL_GPU_PRIMITIVETYPE_TRIANGLELIST;
     {
         SDL_GPUVertexBufferDescription vert_desc[]{
@@ -249,23 +255,23 @@ void Renderer::_render(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture* _s
         SDL_BindGPUVertexBuffers(render_pass, 0, &buffer_binding, 1);
 
         // Draw 3 verts, each vert has 6 floats for data in the buffer
-        SDL_DrawGPUPrimitives(render_pass, 3, 1, 0, 0);
+        SDL_DrawGPUPrimitives(render_pass, 36, 1, 0, 0);
         SDL_EndGPURenderPass(render_pass);
     }
 }
+
 void Renderer::_transfer(SDL_GPUCommandBuffer* _command_buffer)
 {
-    // Upload CPU data (pos + color)
+    // Upload CPU vert data (pos + color)
     static float time = 0.0f;
     time += 0.01f;
-    HLSLPP_Vertex data[3] = {
-        {hlslpp::float3{std::sin(time),      std::cos(time),      0.0f}, 0},
-        {hlslpp::float3{std::sin(time+1.0f), std::cos(time+1.0f), 0.0f}, 1},
-        {hlslpp::float3{std::sin(time+2.0f), std::cos(time+2.0f), 0.0f}, 2},
-    };
 
+    Utils::debug_printf("Size of hlslpp float 3: (%d)", sizeof(hlslpp::float3));
     void* ptr = SDL_MapGPUTransferBuffer(this->_gpu_device, this->_transfer_buffer, true);
-    memcpy(ptr, data, sizeof(data));
+    // int buff_size = vertices.size() * sizeof(float) * 3;
+    int buff_size = vertices.size() * sizeof(World3d::Vertex);
+    Utils::debug_printf("Size of buffer: (%d)", buff_size);
+    memcpy(ptr, vertices.data(), buff_size);
     SDL_UnmapGPUTransferBuffer(this->_gpu_device, this->_transfer_buffer);
 
     SDL_GPUCopyPass* copy_pass = SDL_BeginGPUCopyPass(_command_buffer);
@@ -277,7 +283,7 @@ void Renderer::_transfer(SDL_GPUCommandBuffer* _command_buffer)
     SDL_GPUBufferRegion dst{};
     dst.buffer = this->_shader_buffer;
     dst.offset = 0;
-    dst.size = sizeof(data);
+    dst.size = buff_size;
 
     SDL_UploadToGPUBuffer(copy_pass, &src, &dst, true);
 
