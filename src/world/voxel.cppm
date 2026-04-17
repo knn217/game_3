@@ -72,8 +72,8 @@ struct Chunk
         verts.reserve(_node_data.size() * 36); // each cube has 36 triangles
         for (size_t i = 0; i < _node_data.size(); ++i)
         {
-            if (_node_data[i] == 0)
-                continue;
+            // if (_node_data[i] == 0)
+            //     continue;
             auto c = get_coords(i);
             Utils::debug_printf("Voxel %d", i);
             for (int v = 0; v < 36; ++v)

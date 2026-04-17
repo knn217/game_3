@@ -23,6 +23,8 @@ import world;
 
 static World3d world{};
 static auto vertices = world.build_vertices();
+int vert_size = vertices.size();
+int buff_size = vert_size * sizeof(World3d::Vertex);
 
 Renderer::Renderer(){}
 Renderer::~Renderer(){}
@@ -75,13 +77,13 @@ void Renderer::_create_buffers()
 {
     // Create a GPU buffer for vertices (GPU friendly)
     SDL_GPUBufferCreateInfo buf_info{};
-    buf_info.size = sizeof(float) * 36 * 4;
+    buf_info.size = buff_size;
     buf_info.usage = SDL_GPU_BUFFERUSAGE_VERTEX; // any readable usage is fine
     this->_shader_buffer = SDL_CreateGPUBuffer(this->_gpu_device, &buf_info);
 
     // Create transfer buffer for transport (for transport between CPU and GPU)
     SDL_GPUTransferBufferCreateInfo transfer_info{};
-    transfer_info.size = sizeof(HLSLPP_Color) * 256; // Buffer size should be the max usage, currently, current max usage is sending the initial color data
+    transfer_info.size = buff_size; // Buffer size should be the max usage, currently, current max usage is sending the initial color data
     this->_transfer_buffer = SDL_CreateGPUTransferBuffer(this->_gpu_device, &transfer_info);
 }
 
@@ -255,7 +257,7 @@ void Renderer::_render(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture* _s
         SDL_BindGPUVertexBuffers(render_pass, 0, &buffer_binding, 1);
 
         // Draw 3 verts, each vert has 6 floats for data in the buffer
-        SDL_DrawGPUPrimitives(render_pass, 36, 1, 0, 0);
+        SDL_DrawGPUPrimitives(render_pass, vert_size, 1, 0, 0);
         SDL_EndGPURenderPass(render_pass);
     }
 }
@@ -266,11 +268,10 @@ void Renderer::_transfer(SDL_GPUCommandBuffer* _command_buffer)
     static float time = 0.0f;
     time += 0.01f;
 
-    Utils::debug_printf("Size of hlslpp float 3: (%d)", sizeof(hlslpp::float3));
+    // Utils::debug_printf("Size of hlslpp float 3: (%d)", sizeof(hlslpp::float3));
     void* ptr = SDL_MapGPUTransferBuffer(this->_gpu_device, this->_transfer_buffer, true);
     // int buff_size = vertices.size() * sizeof(float) * 3;
-    int buff_size = vertices.size() * sizeof(World3d::Vertex);
-    Utils::debug_printf("Size of buffer: (%d)", buff_size);
+    // Utils::debug_printf("Size of buffer: (%d)", buff_size);
     memcpy(ptr, vertices.data(), buff_size);
     SDL_UnmapGPUTransferBuffer(this->_gpu_device, this->_transfer_buffer);
 

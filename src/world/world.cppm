@@ -7,7 +7,7 @@ export module world;
 
 import voxel;
 
-export class World3d : public Chunk<2, 2, 2>
+export class World3d : public Chunk<4, 4, 4>
 {
 public:
     World3d(){}

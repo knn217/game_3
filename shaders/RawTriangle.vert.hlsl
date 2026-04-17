@@ -40,8 +40,9 @@ VertOutput main(VertInput input)
     pos -= float3(0.5f, 0.5f, 0.5f);
 
     // move it forward so it's in front of camera
-    pos.z += 2.0f;
-    pos.y += 0.75f;
+    pos.z += 10.0f;
+    pos.y += 4.0f;
+    pos.x += 4.0f;
 
     // simple perspective projection
     float f = 1.0f; // tweak this (bigger = more zoom)
