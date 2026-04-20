@@ -17,6 +17,7 @@ Meshing + raycast hybrid
 - Access world data in GPU buffer to decide color at frag stage -> this is why ignore texture sameness when meshing
 
 <!-- TODO -->
+- Add music generation to the develop env (Use csound for feature rich text based composition)
 - Add audio system
 - Upload world data (array of indexes) as the storage buffer
 - Research buffer strategies

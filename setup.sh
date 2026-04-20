@@ -93,6 +93,8 @@ setup_env_linux(){
         # GameNetworkingSocket deps
         libssl-dev
         # libprotobuf-dev protobuf-compiler # these 2 can have mismatched versions
+        # For audio creation
+        csound
     )
     for pkg in "${packages[@]}"; do
         if ! dpkg -s "$pkg" >/dev/null 2>&1; then
@@ -110,6 +112,8 @@ setup_env_windows(){
     local packages=(
         # GameNetworkingSocket deps
         FireDaemon.OpenSSL
+        # For audio creation
+        Csound.Csound
     )
     for pkg in "${packages[@]}"; do
         if ! winget list --id "$pkg" --exact >/dev/null 2>&1; then
@@ -133,6 +137,20 @@ download_binaries(){
     fi
 
     download_extract "$SCRIPTDIR/build/external/dxc" $URL_DXC
+}
+
+download(){
+    local LOCAL_FILE_DIR="$1"
+    local URL="$2"
+
+    if [ ! -f $LOCAL_FILE_DIR ]; then
+        echo "File ($LOCAL_FILE_DIR) not found. Downloading from ($URL)"
+        mkdir $(dirname $LOCAL_FILE_DIR)
+        (curl -L $URL -o $LOCAL_FILE_DIR) || exit $?
+    else
+        echo "File ($LOCAL_FILE_DIR) already exists. Skipping."
+    fi
+    (chmod +x $LOCAL_FILE_DIR) || exit $?
 }
 
 download_extract(){
