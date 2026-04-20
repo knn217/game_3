@@ -14,6 +14,7 @@ import utils;
 import input.manager;
 import event.manager;
 import event.app;
+import audio.manager;
 
 #define INPUT_PATH              "./resources/input/input.json"
 
@@ -26,7 +27,7 @@ bool App::_init(std::string _display_server, std::uint8_t const &_fps)
     SDL_SetHintWithPriority(SDL_HINT_WINDOWS_RAW_KEYBOARD, "1", SDL_HINT_OVERRIDE);
     Utils::debug_printf("Current display server: (%s)", _display_server.c_str());
     // [2] Setup SDL
-    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD)) {
+    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD | SDL_INIT_AUDIO)) {
         Utils::debug_printf("Error: SDL_Init(): %s", SDL_GetError());
         return false;
     }
@@ -68,11 +69,12 @@ bool App::_init(std::string _display_server, std::uint8_t const &_fps)
         SDL_SetGPUSwapchainParameters(this->_gpu_device, this->_window,
             SDL_GPU_SWAPCHAINCOMPOSITION_SDR, SDL_GPU_PRESENTMODE_VSYNC);
     }
-    // [6] Init renderer, gui, input manager
+    // [6] Init renderer, gui, input manager, audio
     if (!this->_renderer._init(this->_window, this->_gpu_device)) { return false; }
     if (!this->_gui._init(this->_window, this->_gpu_device)) { return false; }
     this->_gui._set_debug_text(std::format("Current display server: ({}).", _display_server.c_str()));
     InputManager::_get_singleton()._load_config(INPUT_PATH);
+    if (!AudioManager::_get_singleton()._init()) { return false; }
     // [7] Set FPS
 #if defined(_WIN32) || defined(_WIN64)
     _display_server = "windows";
