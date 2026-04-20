@@ -1,0 +1,31 @@
+/home/quan/repos/game_3/build/Release/bin/
+├── game_alpha.Linux.Release.x86_64*
+├── imgui.ini
+└── resources/
+    ├── font/
+    │   └── NotoSans-Regular.ttf
+    ├── img_exported/
+    │   └── icons/
+    │       ├── back.png
+    │       ├── gear.png
+    │       └── keyboard.png
+    ├── img_src/
+    │   └── icons/
+    │       ├── back.xcf
+    │       ├── gear.xcf
+    │       └── keyboard.xcf
+    ├── input/
+    │   └── input.json
+    ├── language/
+    │   ├── EN_default.json
+    │   ├── memmap/
+    │   │   └── EN_default.json
+    │   └── VIET.json
+    ├── shaders/
+    │   ├── RawTriangle.vert.hlsl
+    │   └── SolidColor.frag.hlsl
+    └── shaders_compiled/
+        ├── RawTriangle.vert.hlsl.spv
+        └── SolidColor.frag.hlsl.spv
+
+12 directories, 17 files

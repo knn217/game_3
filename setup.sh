@@ -4,6 +4,7 @@ SCRIPTDIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 
 CMAKE_CONFIG=Debug
 BUILD=false
+UPDATE=false
 RUN=false
 TEST=false
 JOBS=1
@@ -11,16 +12,16 @@ JOBS=1
 SHORT_OPTS=\
 c:\
 b\
+u\
 r\
 t\
-a\
 j:
 LONG_OPTS=\
 config:,\
 build,\
+update,\
 run,\
 test,\
-all,\
 jobs:
 
 URL_NOTO_REGULAR="https://github.com/notofonts/noto-fonts/raw/main/hinted/ttf/NotoSans/NotoSans-Regular.ttf"
@@ -35,6 +36,8 @@ main(){
     build $CMAKE_CONFIG $SCRIPTDIR build
     compile_shaders
     copy_resources
+    update_package_struct
+    validate_package_struct
     run
     test
     choices
@@ -56,14 +59,20 @@ parse(){
         case "$1" in
             -c | --config ) CMAKE_CONFIG="$2"; shift 2 ;;
             -b | --build )  BUILD=true; shift ;;
+            -u | --update ) UPDATE=true; shift ;;
             -r | --run )    RUN=true; shift ;;
             -t | --test )   TEST=true; shift ;;
-            -a | --all )    ENGINE=true; BUILD=true; RUN=true; shift ;;
             -j | --jobs )   JOBS="$2"; shift 2 ;;
             -- ) shift; break ;;
             * ) break ;;
         esac
     done
+
+    # Validate
+    case "$CMAKE_CONFIG" in
+        Debug|Release ) break ;; # valid
+        * )             echo "Invalid CMAKE_CONFIG: $CMAKE_CONFIG" >&2; exit 1 ;;
+    esac
 }
 
 choices(){
@@ -79,6 +88,8 @@ choices(){
 
 setup_env_linux(){
     local packages=(
+        # Utilities
+        tree
         # Clang
         ninja-build clang clang-tools
         libc++-dev libc++abi-dev
@@ -233,6 +244,22 @@ copy_resources(){
     # Sync the resources at test binary folder
     (cp -rf $SCRIPTDIR/build/$CMAKE_CONFIG/bin/resources/ $SCRIPTDIR/build/$CMAKE_CONFIG/bin_test/resources/) || exit $?
     (cp -rf $SCRIPTDIR/winpos.sh $SCRIPTDIR/build/$CMAKE_CONFIG/bin_test/) || exit $?
+}
+
+update_package_struct(){
+    if [ "$UPDATE" = "false" ]; then
+        return
+    fi
+    local PACKAGE_DIR="$SCRIPTDIR/build/$CMAKE_CONFIG/bin"
+    local PACKAGE_STRUCTURE="$SCRIPTDIR/package_structure.$OSTYPE.$CMAKE_CONFIG.txt"
+    mkdir $(dirname $PACKAGE_STRUCTURE)
+    tree -F $PACKAGE_DIR > $PACKAGE_STRUCTURE
+}
+
+validate_package_struct(){
+    local PACKAGE_DIR="$SCRIPTDIR/build/$CMAKE_CONFIG/bin"
+    local PACKAGE_STRUCTURE="$SCRIPTDIR/package_structure.$OSTYPE.$CMAKE_CONFIG.txt"
+    (diff <(tree -F $PACKAGE_DIR > $PACKAGE_STRUCTURE) $PACKAGE_STRUCTURE) || exit 1
 }
 
 run(){

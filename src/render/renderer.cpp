@@ -149,35 +149,33 @@ bool Renderer::_create_pipeline()
     pipeline_info.rasterizer_state.cull_mode = SDL_GPU_CULLMODE_FRONT;
     pipeline_info.rasterizer_state.front_face = SDL_GPU_FRONTFACE_COUNTER_CLOCKWISE;
     pipeline_info.primitive_type = SDL_GPU_PRIMITIVETYPE_TRIANGLELIST;
-    {
-        SDL_GPUVertexBufferDescription vert_desc[]{
-            {
-                .slot = 0,
-                .input_rate = SDL_GPU_VERTEXINPUTRATE_VERTEX,
-                .instance_step_rate = 0,
-                .pitch = sizeof(HLSLPP_Vertex) // Size of each vert data
-            }
-        };
-        SDL_GPUVertexAttribute vert_attrs[] = {
-            {
-                .buffer_slot = 0,
-                .format = SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3,
-                .location = 0,
-                .offset = 0
-            }, {
-                .buffer_slot = 0,
-                .format = SDL_GPU_VERTEXELEMENTFORMAT_UINT,
-                .location = 1,
-                .offset = sizeof(float) * 3
-            }
-        };
-        SDL_GPUVertexInputState vert_input{};
-        vert_input.num_vertex_buffers = 1;
-        vert_input.vertex_buffer_descriptions = vert_desc;
-        vert_input.num_vertex_attributes = 2;
-        vert_input.vertex_attributes = vert_attrs;
-        pipeline_info.vertex_input_state = vert_input;
-    }
+    SDL_GPUVertexBufferDescription vert_desc[]{
+        {
+            .slot = 0,
+            .input_rate = SDL_GPU_VERTEXINPUTRATE_VERTEX,
+            .instance_step_rate = 0,
+            .pitch = sizeof(HLSLPP_Vertex) // Size of each vert data
+        }
+    };
+    SDL_GPUVertexAttribute vert_attrs[] = {
+        {
+            .buffer_slot = 0,
+            .format = SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3,
+            .location = 0,
+            .offset = 0
+        }, {
+            .buffer_slot = 0,
+            .format = SDL_GPU_VERTEXELEMENTFORMAT_UINT,
+            .location = 1,
+            .offset = sizeof(float) * 3
+        }
+    };
+    SDL_GPUVertexInputState vert_input{};
+    vert_input.num_vertex_buffers = 1;
+    vert_input.vertex_buffer_descriptions = vert_desc;
+    vert_input.num_vertex_attributes = 2;
+    vert_input.vertex_attributes = vert_attrs;
+    pipeline_info.vertex_input_state = vert_input;
     pipeline_info.vertex_shader = vert_shader;
     pipeline_info.fragment_shader = frag_shader;
 
