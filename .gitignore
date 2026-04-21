@@ -3,6 +3,7 @@ src/language/generated/
 resources/input
 resources/language/memmap/
 resources/shaders_compiled
+resources/audio
 
 # Prerequisites
 *.d

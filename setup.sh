@@ -4,7 +4,7 @@ SCRIPTDIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 
 CMAKE_CONFIG=Debug
 BUILD=false
-UPDATE=false
+UPDATE_PACKAGE=false
 RUN=false
 TEST=false
 JOBS=1
@@ -35,6 +35,7 @@ main(){
     download_binaries
     build $CMAKE_CONFIG $SCRIPTDIR build
     compile_shaders
+    compile_csound
     copy_resources
     update_package_struct
     validate_package_struct
@@ -59,7 +60,7 @@ parse(){
         case "$1" in
             -c | --config ) CMAKE_CONFIG="$2"; shift 2 ;;
             -b | --build )  BUILD=true; shift ;;
-            -u | --update ) UPDATE=true; shift ;;
+            -u | --update ) UPDATE_PACKAGE=true; shift ;;
             -r | --run )    RUN=true; shift ;;
             -t | --test )   TEST=true; shift ;;
             -j | --jobs )   JOBS="$2"; shift 2 ;;
@@ -80,6 +81,7 @@ choices(){
     echo "OS:               $OSTYPE"
     echo "CMAKE_CONFIG:     $CMAKE_CONFIG"
     echo "BUILD:            $BUILD"
+    echo "UPDATE_PACKAGE:   $UPDATE_PACKAGE"
     echo "RUN:              $RUN"
     echo "TEST:             $TEST"
     echo "JOBS:             $JOBS"
@@ -235,6 +237,14 @@ compile_shaders(){
     echo "Finished compiling shaders ..."
 }
 
+compile_csound(){
+    echo "Compiling csound ..."
+    local AUDIO_DIR="$SCRIPTDIR/resources/audio"
+    mkdir -p $AUDIO_DIR
+    csound -o $AUDIO_DIR/example.wav $SCRIPTDIR/csound/example.csd
+    echo "Finished compiling csound ..."
+}
+
 copy_resources(){
     mkdir -p $SCRIPTDIR/build/$CMAKE_CONFIG/bin/
     mkdir -p $SCRIPTDIR/build/$CMAKE_CONFIG/bin/resources/font
@@ -247,7 +257,7 @@ copy_resources(){
 }
 
 update_package_struct(){
-    if [ "$UPDATE" = "false" ]; then
+    if [ "$UPDATE_PACKAGE" = "false" ]; then
         return
     fi
     local PACKAGE_DIR="$SCRIPTDIR/build/$CMAKE_CONFIG/bin"
