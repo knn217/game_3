@@ -105,7 +105,7 @@ setup_env_linux(){
         libssl-dev
         # libprotobuf-dev protobuf-compiler # these 2 can have mismatched versions
         # For audio creation
-        csound
+        csound csoundqt
     )
     for pkg in "${packages[@]}"; do
         if ! dpkg -s "$pkg" >/dev/null 2>&1; then
@@ -124,7 +124,7 @@ setup_env_windows(){
         # GameNetworkingSocket deps
         FireDaemon.OpenSSL
         # For audio creation
-        Csound.Csound
+        Csound.Csound # Need csoundqt too
     )
     for pkg in "${packages[@]}"; do
         if ! winget list --id "$pkg" --exact >/dev/null 2>&1; then
@@ -259,7 +259,7 @@ update_package_struct(){
 validate_package_struct(){
     local PACKAGE_DIR="$SCRIPTDIR/build/$CMAKE_CONFIG/bin"
     local PACKAGE_STRUCTURE="$SCRIPTDIR/package_structure.$OSTYPE.$CMAKE_CONFIG.txt"
-    (diff <(tree -F $PACKAGE_DIR > $PACKAGE_STRUCTURE) $PACKAGE_STRUCTURE) || exit 1
+    (diff <(tree -F $PACKAGE_DIR) $PACKAGE_STRUCTURE) || exit 1
 }
 
 run(){
