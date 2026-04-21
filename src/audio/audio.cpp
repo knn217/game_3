@@ -2,6 +2,9 @@ module;
 // Dependencies
 #include <SDL3/SDL.h>
 
+// C++standard
+#include <string>
+
 module audio.manager;
 
 import utils;
@@ -11,6 +14,9 @@ static int current_sine_sample = 0;
 static int note_sample_counter = 0;
 static int note_index = 0;
 static int in_silence = 0;
+
+static Uint8 *wav_data = NULL;
+static Uint32 wav_data_len = 0;
 
 /* C major scale: do re mi fa sol la si do */
 static const float notes[] = {
@@ -25,6 +31,14 @@ static const float notes[] = {
 };
 
 #define NUM_NOTES (sizeof(notes)/sizeof(notes[0]))
+
+static void SDLCALL FeedWav(void *userdata, SDL_AudioStream *astream, int additional_amount, int total_amount)
+{
+    if (SDL_GetAudioStreamQueued(stream) < (int)wav_data_len) {
+        /* feed more data to the stream. It will queue at the end, and trickle out as the hardware needs more data. */
+        SDL_PutAudioStreamData(stream, wav_data, wav_data_len);
+    }
+}
 
 /* this function will be called (usually in a background thread) when the audio stream is consuming data. */
 static void SDLCALL FeedTheAudioStreamMore(void *userdata, SDL_AudioStream *astream, int additional_amount, int total_amount)
@@ -79,7 +93,7 @@ static void SDLCALL FeedTheAudioStreamMore(void *userdata, SDL_AudioStream *astr
     }
 }
 
-bool AudioManager::_init()
+bool AudioManager::_create_custom_score()
 {
     /* We're just playing a single thing here, so we'll use the simplified option.
        We are always going to feed audio in as mono, float32 data at 8000Hz.
@@ -89,6 +103,29 @@ bool AudioManager::_init()
     spec.format = SDL_AUDIO_F32;
     spec.freq = 8000;
     stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, FeedTheAudioStreamMore, NULL);
+    if (!stream) {
+        Utils::debug_printf("Couldn't create audio stream: %s", SDL_GetError());
+        return false;
+    }
+
+    /* SDL_OpenAudioDeviceStream starts the device paused. You have to tell it to start! */
+    SDL_ResumeAudioStreamDevice(stream);
+
+    return true;
+}
+
+bool AudioManager::_load_wav(std::string const &_wav_path)
+{
+    Utils::debug_printf("Loading wav file: %s", _wav_path.c_str());
+    /* Load the .wav file from wherever the app is being run from. */
+    SDL_AudioSpec spec;
+    // load WAV
+    if (!SDL_LoadWAV(_wav_path.c_str(), &spec, &wav_data, &wav_data_len)) {
+        Utils::debug_printf("Couldn't load .wav file: %s", SDL_GetError());
+        return false;
+    }
+    // create stream
+    stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, FeedWav, NULL);
     if (!stream) {
         Utils::debug_printf("Couldn't create audio stream: %s", SDL_GetError());
         return false;
