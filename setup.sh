@@ -243,7 +243,7 @@ compile_csound(){
     echo "Compiling csound ..."
     local AUDIO_DIR="$SCRIPTDIR/resources/audio"
     mkdir -p $AUDIO_DIR
-    csound -o $AUDIO_DIR/example.wav $SCRIPTDIR/csound/example.csd
+    csound -o $AUDIO_DIR/example.wav $SCRIPTDIR/audio/csound/example.csd
     echo "Finished compiling csound ..."
 }
 
