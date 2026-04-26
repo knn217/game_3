@@ -108,6 +108,7 @@ setup_env_linux(){
         # libprotobuf-dev protobuf-compiler # these 2 can have mismatched versions
         # For audio creation
         csound csoundqt
+        supercollider # Try supercollider too
     )
     for pkg in "${packages[@]}"; do
         if ! dpkg -s "$pkg" >/dev/null 2>&1; then
@@ -127,6 +128,7 @@ setup_env_windows(){
         FireDaemon.OpenSSL
         # For audio creation
         Csound.Csound # Need csoundqt too
+        supercollider # Try supercollider too
     )
     for pkg in "${packages[@]}"; do
         if ! winget list --id "$pkg" --exact >/dev/null 2>&1; then
