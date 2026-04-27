@@ -109,6 +109,7 @@ setup_env_linux(){
         # For audio creation
         csound csoundqt
         supercollider # Try supercollider too
+        pipewire-jack # supercollider IDE need this audio BE to make sound, please execute with this BE: "pw-jack scide" (no need this BE if only for rendering into .wav)
     )
     for pkg in "${packages[@]}"; do
         if ! dpkg -s "$pkg" >/dev/null 2>&1; then
