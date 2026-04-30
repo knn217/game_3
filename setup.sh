@@ -9,21 +9,6 @@ RUN=false
 TEST=false
 JOBS=1
 
-SHORT_OPTS=\
-c:\
-b\
-u\
-r\
-t\
-j:
-LONG_OPTS=\
-config:,\
-build,\
-update,\
-run,\
-test,\
-jobs:
-
 URL_NOTO_REGULAR="https://github.com/notofonts/noto-fonts/raw/main/hinted/ttf/NotoSans/NotoSans-Regular.ttf"
 
 main(){
@@ -45,6 +30,22 @@ main(){
 }
 
 parse(){
+    local SHORT_OPTS="
+    c:
+    b
+    u
+    r
+    t
+    j:
+    "
+    local LONG_OPTS="
+    config:,
+    build,
+    update,
+    run,
+    test,
+    jobs:
+    "
     local TEMP=$(getopt \
         -o "$SHORT_OPTS" \
         --long "$LONG_OPTS" \
@@ -161,7 +162,7 @@ download(){
 
     if [ ! -f $LOCAL_FILE_DIR ]; then
         echo "File ($LOCAL_FILE_DIR) not found. Downloading from ($URL)"
-        mkdir $(dirname $LOCAL_FILE_DIR)
+        (mkdir -p $(dirname $LOCAL_FILE_DIR)) || exit $?
         (curl -L $URL -o $LOCAL_FILE_DIR) || exit $?
     else
         echo "File ($LOCAL_FILE_DIR) already exists. Skipping."
