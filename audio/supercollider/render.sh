@@ -61,6 +61,10 @@ compile_super_collider(){
         echo "Input file ($INPUT_FILE) not found"
         exit 1
     fi
+    if [ -z $OUTPUT_FILE ]; then
+        echo "Output file is empty"
+        exit 1
+    fi
     (mkdir -p $(dirname $OUTPUT_FILE)) || exit $?
     OUTPATH=$OUTPUT_FILE sclang $INPUT_FILE
 }
