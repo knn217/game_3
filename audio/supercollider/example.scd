@@ -1,11 +1,14 @@
 var out_path = "OUTPATH".getenv; // Grabs the path from the terminal
 var score, pattern;
 
+// Load defines
 ("./common/define.scd").loadRelative;
+// Load sythdefs
+(~absPathSynthdefs +/+ "piano.scd").load;
+// Load pattern
 pattern = (~absPathPatterns +/+ "test_pattern.scd").load;
-// pattern = Pseq(("./patterns/test_pattern.scd").loadRelative);
-
-score = pattern.asScore();
+// Create score by using the pattern with the synthdef
+score = pattern.(\piano2).asScore();
 
 // 3. Render as 16-bit WAV
 score.recordNRT(
