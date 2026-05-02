@@ -1,6 +1,3 @@
-("../common/define.scd").loadRelative;
-
-// 2. Create the Score from a Pattern
 { |instr|
     Pbind(
         \instrument, instr,
