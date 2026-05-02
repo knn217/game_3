@@ -7,7 +7,7 @@ SynthDef(\piano1, ugenGraphFunc:{
     var env = Env.perc(0.09,4,curve: -10);
     var final = mixedwaves * EnvGen.ar(env, gate, doneAction: 2);
     Out.ar(0, [final,final]);
-}).add;
+}).writeDefFile;
 
 SynthDef(\piano2, {
     arg
@@ -42,4 +42,4 @@ metadata: (
     category: \keyboards,
     tags: [\casio, \piano, \pitched]
 )
-).add;
+).writeDefFile;

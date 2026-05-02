@@ -17,7 +17,7 @@ main(){
     choices
     setup_env_linux
     setup_env_windows
-    download_binaries
+    download_external_tools
     build $CMAKE_CONFIG $SCRIPTDIR build
     compile_shaders
     compile_csound
@@ -144,7 +144,8 @@ setup_env_windows(){
     export OPENSSL_ROOT_DIR="/c/Program Files/FireDaemon OpenSSL 3"
 }
 
-download_binaries(){
+# External tools are for resource generation only, not included in building source code
+download_external_tools(){
     mkdir -p $SCRIPTDIR/build/external/
     cd $SCRIPTDIR/build/external/
     # Default is linux
@@ -178,7 +179,7 @@ download_extract(){
     rm -rf $COMPRESSED
     if [ ! -d $EXTRACT_DIR ]; then
         echo "Directory ($EXTRACT_DIR) not found. Downloading from ($URL)"
-        mkdir $EXTRACT_DIR
+        (mkdir -p $EXTRACT_DIR) || exit $?
         (curl -L $URL -o $COMPRESSED) || exit $?
         echo "Extracting to ($EXTRACT_DIR)"
         (tar -xf $COMPRESSED -C $EXTRACT_DIR) ||
