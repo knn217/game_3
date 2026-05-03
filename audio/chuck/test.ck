@@ -1,5 +1,5 @@
 // duration definition
-1::second / 2 => dur beat;
+2::second / 2 => dur beat;
 
 // recorder in the chain
 SinOsc osc => Gain g => WvOut w => dac;
