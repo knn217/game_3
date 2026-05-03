@@ -3,7 +3,7 @@ ksmps = 32
 nchnls = 2
 0dbfs = 1
 
-instr 2
+instr bass
   iLength = p3
   iAmp    = p4
   iCutoff = p5
