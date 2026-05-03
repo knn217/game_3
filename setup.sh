@@ -18,6 +18,7 @@ main(){
     setup_env_linux
     setup_env_windows
     download_external_tools
+    build_chuck
     build $CMAKE_CONFIG $SCRIPTDIR build
     compile_shaders
     compile_csound
@@ -111,6 +112,7 @@ setup_env_linux(){
         csound csoundqt
         supercollider # Try supercollider too
         pipewire-jack # supercollider IDE need this audio BE to make sound, please execute with this BE: "pw-jack scide" (no need this BE if only for rendering into .wav)
+        build-essential bison flex libsndfile1-dev libasound2-dev libpulse-dev libjack-jackd2-dev # for building chuck
     )
     for pkg in "${packages[@]}"; do
         if ! dpkg -s "$pkg" >/dev/null 2>&1; then
@@ -155,6 +157,14 @@ download_external_tools(){
     fi
 
     download_extract "$SCRIPTDIR/build/external/dxc" $URL_DXC
+}
+
+build_chuck(){
+    if [[ "$OSTYPE" == "linux-gnu" ]]; then
+        local URL_CHUCK="https://github.com/ccrma/chuck/archive/refs/heads/main.zip"
+        download_extract "$SCRIPTDIR/build/external/chuck" $URL_CHUCK
+        (cd "$SCRIPTDIR/build/external/chuck/chuck-main/src" && make linux-all) || exit $?
+    fi
 }
 
 download(){
