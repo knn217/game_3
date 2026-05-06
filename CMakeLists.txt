@@ -124,7 +124,6 @@ FetchContent_Declare(subprocess
     GIT_TAG        b49c56e9fe214488493021017bf3954b91c7c1f5
 )
 FetchContent_Declare(input_lite
-    # There are also https://github.com/developer239/robot-cpp and https://github.com/kwhat/libuiohook
     GIT_REPOSITORY https://github.com/smasherprog/input_lite.git
     GIT_TAG        20dc7ad31df4d8d7b758d4cae6353626207ff4e6
 )
