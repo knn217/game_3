@@ -119,6 +119,10 @@ FetchContent_Declare(hlslpp
     GIT_REPOSITORY https://github.com/redorav/hlslpp.git
     GIT_TAG        7934861842e159bdcfab01dce598e90317049113
 )
+FetchContent_Declare(audio_cycfi_q
+    GIT_REPOSITORY https://github.com/cycfi/q.git
+    GIT_TAG        5ecc5a416ee6621de0c96d11e711b76046d5ad9e
+)
 FetchContent_Declare(subprocess
     GIT_REPOSITORY https://github.com/sheredom/subprocess.h.git
     GIT_TAG        b49c56e9fe214488493021017bf3954b91c7c1f5
@@ -150,6 +154,9 @@ set(FLATBUFFERS_INSTALL OFF CACHE BOOL "" FORCE)
 set(FLATBUFFERS_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(FLATBUFFERS_BUILD_GRPCTEST OFF CACHE BOOL "" FORCE)
 set(FLATBUFFERS_LIBCXX_WITH_CLANG ON CACHE BOOL "" FORCE)
+set(Q_BUILD_IO OFF CACHE BOOL "" FORCE)
+set(Q_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(Q_BUILD_TEST OFF CACHE BOOL "" FORCE)
 # For Windows: Prevent overriding the parent project's compiler/linker settings
 set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
 # Make dependencies avalable
@@ -164,6 +171,7 @@ FetchContent_MakeAvailable(
     entt
     ordered-map
     hlslpp
+    audio_cycfi_q
     subprocess
     input_lite
     googletest
