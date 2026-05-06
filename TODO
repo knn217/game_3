@@ -17,6 +17,7 @@ Meshing + raycast hybrid
 - Access world data in GPU buffer to decide color at frag stage -> this is why ignore texture sameness when meshing
 
 <!-- TODO -->
+- Learn chuck examples: https://github.com/vscomputer/chuck-examples.git
 - Add c++ synthesis lib for dynamically synthed speech into SDL3 audio stream (This header-only one seems good: https://github.com/cycfi/q.git)
 - Add wiki system (multi-lang flatbuffer for the full wiki, with an unlock system that may use flexbuffer for storing unlock bool)
 - Add music generation to the develop env (Use csound for feature rich text based composition)
