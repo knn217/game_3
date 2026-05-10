@@ -119,7 +119,7 @@ FetchContent_Declare(hlslpp
     GIT_REPOSITORY https://github.com/redorav/hlslpp.git
     GIT_TAG        7934861842e159bdcfab01dce598e90317049113
 )
-FetchContent_Declare(audio_cycfi_q
+FetchContent_Declare(cycfi_q
     GIT_REPOSITORY https://github.com/cycfi/q.git
     GIT_TAG        5ecc5a416ee6621de0c96d11e711b76046d5ad9e
 )
@@ -171,7 +171,7 @@ FetchContent_MakeAvailable(
     entt
     ordered-map
     hlslpp
-    audio_cycfi_q
+    cycfi_q
     subprocess
     input_lite
     googletest
@@ -279,10 +279,15 @@ set(DEP_INCLUDE_DIRS
     ${entt_SOURCE_DIR}/src
     ${ordered-map_SOURCE_DIR}/include
     ${hlslpp_SOURCE_DIR}/include
+    ${cycfi_q_SOURCE_DIR}/q_lib/include
     ${CMAKE_SOURCE_DIR}/shaders/include
     ${thread-pool_SOURCE_DIR}/include
     ${gns_SOURCE_DIR}/include
     ${subprocess_SOURCE_DIR}
+    )
+
+set(DEP_TARGETS 
+    cycfi::infra
     )
 
 # Add subdirectories at the end, so that they can detect the fetched contents

@@ -36,6 +36,7 @@ target_include_directories(${GAME_EXE} PRIVATE
 
 # link libs
 target_link_libraries(${GAME_EXE} PRIVATE
+    ${DEP_TARGETS}
     SDL3::SDL3-static
     GameNetworkingSockets::static
 )
