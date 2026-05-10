@@ -123,6 +123,10 @@ FetchContent_Declare(cycfi_q
     GIT_REPOSITORY https://github.com/cycfi/q.git
     GIT_TAG        5ecc5a416ee6621de0c96d11e711b76046d5ad9e
 )
+FetchContent_Declare(tonic
+    GIT_REPOSITORY https://github.com/TonicAudio/Tonic.git
+    GIT_TAG        263772a2a8c2780cb8776c35464904d51306f30f
+)
 FetchContent_Declare(subprocess
     GIT_REPOSITORY https://github.com/sheredom/subprocess.h.git
     GIT_TAG        b49c56e9fe214488493021017bf3954b91c7c1f5
@@ -172,6 +176,7 @@ FetchContent_MakeAvailable(
     ordered-map
     hlslpp
     cycfi_q
+    tonic
     subprocess
     input_lite
     googletest
@@ -258,7 +263,8 @@ file(GLOB_RECURSE PROJECT_MODULES CONFIGURE_DEPENDS
     ${CMAKE_SOURCE_DIR}/src/*.cppm
     ${thread-pool_SOURCE_DIR}/modules/*.cppm
     )
-set(DEP_IMGUI_SOURCES 
+file(GLOB_RECURSE DEP_SOURCES CONFIGURE_DEPENDS  
+    # ImGui
     ${imgui_SOURCE_DIR}/imgui.cpp
     ${imgui_SOURCE_DIR}/imgui_demo.cpp
     ${imgui_SOURCE_DIR}/imgui_draw.cpp
@@ -267,6 +273,8 @@ set(DEP_IMGUI_SOURCES
     ${imgui_SOURCE_DIR}/backends/imgui_impl_sdl3.cpp
     ${imgui_SOURCE_DIR}/backends/imgui_impl_sdlgpu3.cpp
     ${imgui_SOURCE_DIR}/misc/cpp/imgui_stdlib.cpp
+    # Tonic
+    ${tonic_SOURCE_DIR}/src/Tonic/*.cpp
     )
 
 set(DEP_INCLUDE_DIRS 
@@ -280,6 +288,7 @@ set(DEP_INCLUDE_DIRS
     ${ordered-map_SOURCE_DIR}/include
     ${hlslpp_SOURCE_DIR}/include
     ${cycfi_q_SOURCE_DIR}/q_lib/include
+    ${tonic_SOURCE_DIR}/src
     ${CMAKE_SOURCE_DIR}/shaders/include
     ${thread-pool_SOURCE_DIR}/include
     ${gns_SOURCE_DIR}/include

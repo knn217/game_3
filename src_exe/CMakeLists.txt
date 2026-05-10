@@ -16,7 +16,7 @@ target_sources(${GAME_EXE} PRIVATE
     )
 target_sources(${GAME_EXE} PRIVATE
     ${PROJECT_SOURCES}
-    ${DEP_IMGUI_SOURCES}
+    ${DEP_SOURCES}
     ${CMAKE_SOURCE_DIR}/src_exe/main.cpp
     )
 target_compile_definitions(${GAME_EXE} PRIVATE

@@ -23,7 +23,7 @@ target_sources(${TEST_EXE} PRIVATE
     )
 target_sources(${TEST_EXE} PRIVATE
     ${PROJECT_SOURCES}
-    ${DEP_IMGUI_SOURCES}
+    ${DEP_SOURCES}
     ${TEST_SOURCES}
     )
 target_compile_definitions(${TEST_EXE} PRIVATE
