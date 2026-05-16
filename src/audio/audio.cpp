@@ -42,20 +42,6 @@ static void SDLCALL feed_audio_stream(void *userdata, SDL_AudioStream *astream, 
 }
 
 // ==============================================================================
-AudioManager::AudioManager()
-{
-    // You don't necessarily have to do this - it will default to 44100 if not set.
-    Tonic::setSampleRate(this->_sample_rate);
-    Tonic::Synth *synth_ptr = new Tonic::Synth();
-    this->_synth = synth_ptr;
-}
-
-AudioManager::~AudioManager()
-{
-    delete static_cast<Tonic::Synth*>(this->_synth);
-    this->_synth = nullptr;
-}
-
 void AudioManager::_feed_wav(void *userdata, SDL_AudioStream *astream, int additional_amount, int total_amount)
 {
     if (SDL_GetAudioStreamQueued(stream) < (int)this->_wav_data_len) {
@@ -68,8 +54,7 @@ void AudioManager::_feed_audio_stream(void *userdata, SDL_AudioStream *astream, 
 {
     int nBufferFrames = additional_amount / (sizeof(float) * this->_channels);
     std::vector<float> buffer(nBufferFrames * this->_channels);
-    Tonic::Synth *synth_ptr = static_cast<Tonic::Synth*>(this->_synth);
-    synth_ptr->fillBufferOfFloats(
+    this->_synth.fillBufferOfFloats(
         buffer.data(),
         nBufferFrames,
         this->_channels
@@ -84,7 +69,7 @@ void AudioManager::_feed_audio_stream(void *userdata, SDL_AudioStream *astream, 
 bool AudioManager::_create_custom_score()
 {
     // --------- MAKE A SYNTH HERE -----------
-    Synths::synth_1(this->_synth);
+    this->_synth.setOutputGen(Synths::synth_1());
     /* We're just playing a single thing here, so we'll use the simplified option.
        We are always going to feed audio in as mono, float32 data at 8000Hz.
        The stream will convert it to whatever the hardware wants on the other side. */

@@ -1,12 +1,13 @@
 module;
 // Dependencies
+#include <Tonic.h>
 
 // C++standard
 
 export module synths;
 
 export namespace Synths{
-    void synth_1(void *_synth);
-    void synth_2(void *_synth);
+    Tonic::Generator synth_1();
+    Tonic::Generator synth_2();
 }
 

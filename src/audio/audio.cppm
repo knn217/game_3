@@ -1,6 +1,7 @@
 module;
 // Dependencies
 #include <SDL3/SDL.h>
+#include <Tonic.h>
 
 // C++standard
 #include <string>
@@ -11,8 +12,8 @@ import singleton;
 
 export class AudioManager : public Singleton<AudioManager> {
 public:
-    AudioManager();
-    ~AudioManager();
+    AudioManager(){ Tonic::setSampleRate(this->_sample_rate); }
+    ~AudioManager(){}
 
     bool _create_custom_score();
     bool _load_wav(std::string const &_wav_path);
@@ -21,7 +22,7 @@ public:
 private:
     // TODO: Find a way to fix c++20 module .cppm compatibility with tonic if possible
     // Temporary passing with void* for now, but dangerous
-    void *_synth = nullptr;
+    Tonic::Synth _synth{};
     const int _channels = 1; // 2 for stereo, 1 for mono
     const unsigned int _sample_rate = 44100;
     std::uint8_t *_wav_data = nullptr;

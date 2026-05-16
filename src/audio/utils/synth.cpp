@@ -7,13 +7,12 @@ module;
 module synths;
 
 namespace Synths{
-    void synth_1(void *_synth)
+    Tonic::Generator synth_1()
     {
         Tonic::ControlMetro metro = Tonic::ControlMetro().bpm(100);
-        Tonic::ControlGenerator freq = Tonic::ControlRandom().trigger(metro).min(0).max(1);
+        Tonic::ControlGenerator freq = Tonic::ControlRandom().trigger(metro).min(200).max(800);
         Tonic::Generator tone = Tonic::SquareWaveBL().freq(
-                                         freq * 0.25 + 100
-                                         + 400
+                                         freq
                                          ) * Tonic::SineWave().freq(50);
         Tonic::ADSR env = Tonic::ADSR()
         .attack(0.01)
@@ -32,11 +31,10 @@ namespace Synths{
         Tonic::LPF24 filter = Tonic::LPF24().Q(2).cutoff( filterFreq );
         Tonic::Generator output = (( tone * env ) >> filter >> delay) * 0.3;
         // Map output into synth
-        Tonic::Synth *synth_ptr = static_cast<Tonic::Synth*>(_synth);
-        synth_ptr->setOutputGen(output);
+        return output;
     }
 
-    void synth_2(void *_synth)
+    Tonic::Generator synth_2()
     {
         //Tonic is a collection of signal generators and processors
         Tonic::TriangleWave tone1 = Tonic::TriangleWave();
@@ -51,5 +49,6 @@ namespace Synths{
         tone2.freq(baseFreq * 2 + vibrato * 20);
         // Tonic::ControlXYSpeed speed = Tonic::ControlXYSpeed().x(addParameter("x")).y(addParameter("y"));
         // Tonic::Generator outputGen = Tonic::RectWave().freq(100).pwm( 0.1 + (Tonic::SineWave().freq(0.1) + 1) * 0.1) * Tonic::SineWave().freq(1) >> Tonic::LPF12().cutoff(100 + 600 * speed);
+        return combinedSignal;
     }
 }
