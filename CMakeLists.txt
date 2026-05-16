@@ -5,6 +5,8 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_CXX_SCAN_FOR_MODULES ON)
+# Ignore legacy syntax
+add_compile_definitions(register=)
 # set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fmodules")
 set(CMAKE_SKIP_RPATH TRUE)  # Prevents CMake from setting any RPATH
 
@@ -124,8 +126,8 @@ FetchContent_Declare(hlslpp
 #     GIT_TAG        5ecc5a416ee6621de0c96d11e711b76046d5ad9e
 # )
 FetchContent_Declare(tonic
-    GIT_REPOSITORY https://github.com/TonicAudio/Tonic.git
-    GIT_TAG        263772a2a8c2780cb8776c35464904d51306f30f
+    GIT_REPOSITORY https://github.com/knn217/Tonic.git
+    GIT_TAG        da6bd88b831af64fad8bda39d15e80c15a5ee6e9
 )
 FetchContent_Declare(subprocess
     GIT_REPOSITORY https://github.com/sheredom/subprocess.h.git
@@ -273,8 +275,6 @@ file(GLOB_RECURSE DEP_SOURCES CONFIGURE_DEPENDS
     ${imgui_SOURCE_DIR}/backends/imgui_impl_sdl3.cpp
     ${imgui_SOURCE_DIR}/backends/imgui_impl_sdlgpu3.cpp
     ${imgui_SOURCE_DIR}/misc/cpp/imgui_stdlib.cpp
-    # Tonic
-    ${tonic_SOURCE_DIR}/src/Tonic/*.cpp
     )
 
 set(DEP_INCLUDE_DIRS 
@@ -297,6 +297,7 @@ set(DEP_INCLUDE_DIRS
 
 set(DEP_TARGETS 
     # cycfi::infra
+    Tonic
     )
 
 # Add subdirectories at the end, so that they can detect the fetched contents
