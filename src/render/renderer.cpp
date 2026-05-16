@@ -152,21 +152,21 @@ bool Renderer::_create_pipeline()
     SDL_GPUVertexBufferDescription vert_desc[]{
         {
             .slot = 0,
+            .pitch = sizeof(HLSLPP_Vertex), // Size of each vert data
             .input_rate = SDL_GPU_VERTEXINPUTRATE_VERTEX,
-            .instance_step_rate = 0,
-            .pitch = sizeof(HLSLPP_Vertex) // Size of each vert data
+            .instance_step_rate = 0
         }
     };
     SDL_GPUVertexAttribute vert_attrs[] = {
         {
+            .location = 0,
             .buffer_slot = 0,
             .format = SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3,
-            .location = 0,
             .offset = 0
         }, {
+            .location = 1,
             .buffer_slot = 0,
             .format = SDL_GPU_VERTEXELEMENTFORMAT_UINT,
-            .location = 1,
             .offset = sizeof(float) * 3
         }
     };

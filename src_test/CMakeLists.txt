@@ -29,6 +29,9 @@ target_sources(${TEST_EXE} PRIVATE
 target_compile_definitions(${TEST_EXE} PRIVATE
     IMGUI_DISABLE_DEFAULT_FONT
     )
+target_compile_options(${TEST_EXE} PRIVATE
+    # -Werror
+    )
 
 add_dependencies(sdl_shadercross sdl3)
 add_dependencies(sdl_shadercross spirv_cross)
