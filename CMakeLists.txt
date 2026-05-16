@@ -119,10 +119,10 @@ FetchContent_Declare(hlslpp
     GIT_REPOSITORY https://github.com/redorav/hlslpp.git
     GIT_TAG        7934861842e159bdcfab01dce598e90317049113
 )
-FetchContent_Declare(cycfi_q
-    GIT_REPOSITORY https://github.com/cycfi/q.git
-    GIT_TAG        5ecc5a416ee6621de0c96d11e711b76046d5ad9e
-)
+# FetchContent_Declare(cycfi_q
+#     GIT_REPOSITORY https://github.com/cycfi/q.git
+#     GIT_TAG        5ecc5a416ee6621de0c96d11e711b76046d5ad9e
+# )
 FetchContent_Declare(tonic
     GIT_REPOSITORY https://github.com/TonicAudio/Tonic.git
     GIT_TAG        263772a2a8c2780cb8776c35464904d51306f30f
@@ -175,7 +175,7 @@ FetchContent_MakeAvailable(
     entt
     ordered-map
     hlslpp
-    cycfi_q
+    # cycfi_q
     tonic
     subprocess
     input_lite
@@ -287,7 +287,7 @@ set(DEP_INCLUDE_DIRS
     ${entt_SOURCE_DIR}/src
     ${ordered-map_SOURCE_DIR}/include
     ${hlslpp_SOURCE_DIR}/include
-    ${cycfi_q_SOURCE_DIR}/q_lib/include
+    # ${cycfi_q_SOURCE_DIR}/q_lib/include
     ${tonic_SOURCE_DIR}/src
     ${CMAKE_SOURCE_DIR}/shaders/include
     ${thread-pool_SOURCE_DIR}/include
@@ -296,7 +296,7 @@ set(DEP_INCLUDE_DIRS
     )
 
 set(DEP_TARGETS 
-    cycfi::infra
+    # cycfi::infra
     )
 
 # Add subdirectories at the end, so that they can detect the fetched contents

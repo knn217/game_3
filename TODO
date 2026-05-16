@@ -18,7 +18,7 @@ Meshing + raycast hybrid
 
 <!-- TODO -->
 - Learn chuck examples: https://github.com/vscomputer/chuck-examples.git
-- Add c++ synthesis lib for dynamically synthed speech into SDL3 audio stream (This header-only one seems good: https://github.com/cycfi/q.git)
+- Add c++ synthesis lib for dynamically synthed speech into SDL3 audio stream
 - Add wiki system (multi-lang flatbuffer for the full wiki, with an unlock system that may use flexbuffer for storing unlock bool)
 - Add music generation to the develop env (Use csound for feature rich text based composition)
 - Add audio system
