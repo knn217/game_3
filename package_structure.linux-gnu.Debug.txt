@@ -2,6 +2,8 @@
 ├── game_alpha.Linux.Debug.x86_64*
 ├── imgui.ini
 └── resources/
+    ├── audio/
+    │   └── example.wav
     ├── font/
     │   └── NotoSans-Regular.ttf
     ├── img_exported/
@@ -26,4 +28,4 @@
         ├── RawTriangle.vert.hlsl.spv
         └── SolidColor.frag.hlsl.spv
 
-11 directories, 16 files
+12 directories, 17 files

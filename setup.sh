@@ -279,6 +279,7 @@ update_package_struct(){
     fi
     local PACKAGE_DIR="$SCRIPTDIR/build/$CMAKE_CONFIG/bin"
     local PACKAGE_STRUCTURE="$SCRIPTDIR/package_structure.$OSTYPE.$CMAKE_CONFIG.txt"
+    echo "Updating package struct ..."
     mkdir $(dirname $PACKAGE_STRUCTURE)
     tree -F $PACKAGE_DIR > $PACKAGE_STRUCTURE
 }
@@ -286,7 +287,8 @@ update_package_struct(){
 validate_package_struct(){
     local PACKAGE_DIR="$SCRIPTDIR/build/$CMAKE_CONFIG/bin"
     local PACKAGE_STRUCTURE="$SCRIPTDIR/package_structure.$OSTYPE.$CMAKE_CONFIG.txt"
-    (diff <(tree -F $PACKAGE_DIR) $PACKAGE_STRUCTURE) || exit 1
+    echo "Validating package struct ..."
+    (diff <(tree -F $PACKAGE_DIR) $PACKAGE_STRUCTURE) || exit $?
 }
 
 run(){
