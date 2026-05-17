@@ -3,11 +3,26 @@ module;
 #include <Tonic.h>
 
 // C++standard
+#include <vector>
 
 export module synths;
 
 export namespace Synths{
-    Tonic::Generator synth_1();
-    Tonic::Generator synth_2();
+    struct Envelope {
+        float _attack;
+        float _decay;
+        float _sustain;
+        float _release;
+    };
+    struct Note : public Envelope {
+        float _pitch;
+        float _amplitude;
+        float _duration;
+    };
+    using Notes = std::vector<Note>;
+    Tonic::Generator synth_simple(Notes const &_notes);
+    Tonic::Generator delay_filter(Tonic::Generator _generator);
+    Tonic::Generator synth_1(Notes const &_notes);
+    Tonic::Generator synth_2(Notes const &_notes);
 }
 

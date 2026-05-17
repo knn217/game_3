@@ -1,4 +1,7 @@
 module;
+// Local headers
+#include "./utils/pitch.h"
+
 // Dependencies
 #include <SDL3/SDL.h>
 #include <Tonic.h>
@@ -19,14 +22,14 @@ static int in_silence = 0;
 
 /* C major scale: do re mi fa sol la si do */
 static const float notes[] = {
-    261.63f, // do
-    293.66f, // re
-    329.63f, // mi
-    349.23f, // fa
-    392.00f, // sol
-    440.00f, // la
-    493.88f, // si
-    523.25f  // do (high)
+    PITCH_C4, // do
+    PITCH_D4, // re
+    PITCH_E4, // mi
+    PITCH_F4, // fa
+    PITCH_G4, // sol
+    PITCH_A4, // la
+    PITCH_B4, // si
+    PITCH_C5  // do (high)
 };
 
 #define NUM_NOTES (sizeof(notes)/sizeof(notes[0]))
@@ -69,7 +72,13 @@ void AudioManager::_feed_audio_stream(void *userdata, SDL_AudioStream *astream, 
 bool AudioManager::_create_custom_score()
 {
     // --------- MAKE A SYNTH HERE -----------
-    this->_synth.setOutputGen(Synths::synth_1());
+    Synths::Notes notes{
+        {._pitch = PITCH_A3},
+        {._pitch = PITCH_E4},
+        {._pitch = PITCH_A4},
+        {._pitch = PITCH_E5},
+    };
+    this->_synth.setOutputGen(Synths::synth_1(notes) * 0.5);
     /* We're just playing a single thing here, so we'll use the simplified option.
        We are always going to feed audio in as mono, float32 data at 8000Hz.
        The stream will convert it to whatever the hardware wants on the other side. */

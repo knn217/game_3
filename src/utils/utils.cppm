@@ -44,4 +44,16 @@ export namespace Utils{
         // We use an initializer list to call get_type_id for every type in the pack
         return { get_type_id<Ts>()... };
     }
+    template <typename T, typename MemberType>
+    std::vector<MemberType> vec_to_vecmem(const std::vector<T>& items, MemberType T::*member) {
+        std::vector<MemberType> member_values;
+        member_values.reserve(items.size());
+        for (const auto& item : items) {
+            MemberType value = item.*member;
+            member_values.push_back(value);
+        }
+        return member_values;
+    }
+
+    
 }
