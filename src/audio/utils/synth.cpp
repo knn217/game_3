@@ -6,29 +6,19 @@ module;
 
 module synths;
 
-import utils;
-
 namespace Synths{
     Tonic::Generator synth_simple(Notes const &_notes)
     {
         // Set the beat per minute (bpm)
-        Tonic::ControlMetro metro = Tonic::ControlMetro().bpm(200);
-        // Use stepper as iterator
-        Tonic::ControlStepper stepper = Tonic::ControlStepper()
-            .trigger(metro)
-            .start(0)
-            .end(_notes.size());
-        // Use switcher as an vector, with iterator = stepper
-        auto pitches = Utils::vec_to_vecmem(_notes, &Note::_pitch);
-        Tonic::ControlSwitcher switcher = Tonic::ControlSwitcher()
-            .inputIndex(stepper)
-            .setFloatInputs(pitches)
-            ;
-        Tonic::Generator tone = Tonic::SquareWaveBL().freq(switcher);
+        Tonic::ControlMetro metro = Tonic::ControlMetro().bpm(100);
+        // Load pitch
+        Tonic::ControlVec pitch_values = Tonic::vec_to_vec_ctrl(_notes, &Note::_pitch)
+            ._trigger(metro);
+        Tonic::Generator tone = Tonic::SquareWaveBL().freq(pitch_values);
         // Create envelope
         Tonic::ADSR env = Tonic::ADSR()
             .attack(0.01)
-            .decay( 0.4 )
+            .decay(0.4)
             .sustain(0)
             .release(0)
             .doesSustain(false)

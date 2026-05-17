@@ -45,15 +45,13 @@ export namespace Utils{
         return { get_type_id<Ts>()... };
     }
     template <typename T, typename MemberType>
-    std::vector<MemberType> vec_to_vecmem(const std::vector<T>& items, MemberType T::*member) {
+    std::vector<MemberType> vec_to_vec_mem(std::vector<T> const &_items, MemberType T::*_member) {
         std::vector<MemberType> member_values;
-        member_values.reserve(items.size());
-        for (const auto& item : items) {
-            MemberType value = item.*member;
+        member_values.reserve(_items.size());
+        for (const auto& item : _items) {
+            MemberType value = item.*_member;
             member_values.push_back(value);
         }
         return member_values;
     }
-
-    
 }

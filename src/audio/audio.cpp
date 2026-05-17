@@ -22,14 +22,14 @@ static int in_silence = 0;
 
 /* C major scale: do re mi fa sol la si do */
 static const float notes[] = {
-    PITCH_C4, // do
-    PITCH_D4, // re
-    PITCH_E4, // mi
-    PITCH_F4, // fa
-    PITCH_G4, // sol
-    PITCH_A4, // la
-    PITCH_B4, // si
-    PITCH_C5  // do (high)
+    PITCH_C(4), // do
+    PITCH_D(4), // re
+    PITCH_E(4), // mi
+    PITCH_F(4), // fa
+    PITCH_G(4), // sol
+    PITCH_A(4), // la
+    PITCH_B(4), // si
+    PITCH_C(5)  // do (high)
 };
 
 #define NUM_NOTES (sizeof(notes)/sizeof(notes[0]))
@@ -73,10 +73,10 @@ bool AudioManager::_create_custom_score()
 {
     // --------- MAKE A SYNTH HERE -----------
     Synths::Notes notes{
-        {._pitch = PITCH_A3},
-        {._pitch = PITCH_E4},
-        {._pitch = PITCH_A4},
-        {._pitch = PITCH_E5},
+        {._pitch = PITCH_A(3)},
+        {._pitch = PITCH_E(4)},
+        {._pitch = PITCH_A(4)},
+        {._pitch = PITCH_E(5)},
     };
     this->_synth.setOutputGen(Synths::synth_1(notes) * 0.5);
     /* We're just playing a single thing here, so we'll use the simplified option.
