@@ -8,6 +8,7 @@ module;
 export module custom.tonic;
 
 import utils;
+import custom.tonic_;
 
 export namespace Tonic{
     class ControlVec : public ControlSwitcher
@@ -24,6 +25,16 @@ export namespace Tonic{
         }
         // Public iter, can be modified externally for custo step, direction,...
         ControlStepper _iter{};
+    };
+
+    class ControlSequence : public TemplatedControlGenerator<Tonic_::ControlSequence_>{
+    public:
+        ControlSequence(float bpm = 120){
+            gen()->setBPMGen(ControlValue(bpm));
+        }
+        TONIC_MAKE_CTRL_GEN_SETTERS(ControlSequence, bpm, setBPMGen);
+        TONIC_MAKE_CTRL_GEN_SETTERS(ControlSequence, startTrigger, setStartTrigger);
+        TONIC_MAKE_CTRL_GEN_SETTERS(ControlSequence, stopTrigger, setStopTrigger);
     };
 
     template <typename T, typename MemberType>

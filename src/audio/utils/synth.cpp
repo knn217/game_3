@@ -12,7 +12,7 @@ namespace Synths{
     Tonic::Generator synth_simple(Notes const &_notes)
     {
         // Set the beat per minute (bpm)
-        Tonic::ControlMetro metro = Tonic::ControlMetro().bpm(100);
+        Tonic::ControlSequence metro = Tonic::ControlSequence().bpm(100);
         // Load pitch
         Tonic::ControlVec pitch_values = Tonic::vec_to_vec_ctrl(_notes, &Note::_pitch)
             ._trigger(metro);
