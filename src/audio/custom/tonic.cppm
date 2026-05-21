@@ -1,0 +1,37 @@
+module;
+// Dependencies
+#include <Tonic.h>
+
+// C++standard
+#include <vector>
+
+export module custom.tonic;
+
+import utils;
+
+export namespace Tonic{
+    class ControlVec : public ControlSwitcher
+    {
+    public:
+        ControlVec(){ this->inputIndex(this->_iter); }
+        ~ControlVec(){}
+        ControlVec& _trigger(ControlGenerator const &_arg){ this->_iter.trigger(_arg); return (*this); }
+        ControlVec& _load_vec(std::vector<float> const &_values)
+        {
+            this->setFloatInputs(_values);
+            this->_iter.start(0).end(_values.size());
+            return (*this);
+        }
+        // Public iter, can be modified externally for custo step, direction,...
+        ControlStepper _iter{};
+    };
+
+    template <typename T, typename MemberType>
+    ControlVec vec_to_vec_ctrl(std::vector<T> const &_items, MemberType T::*_member) {
+        auto values = Utils::vec_to_vec_mem(_items, _member);
+        ControlVec tonic_vec{};
+        return tonic_vec._load_vec(values);
+    }
+    float bpm_to_sec(float const &_bpm) { return 60.0f / _bpm; }
+    float sec_to_bpm(float const &_sec) { return 60.0f / _sec; }
+}

@@ -13,6 +13,7 @@ module audio.manager;
 
 import utils;
 import synths;
+import custom.tonic;
 
 static SDL_AudioStream *stream = NULL;
 static int current_sine_sample = 0;
@@ -73,10 +74,10 @@ bool AudioManager::_create_custom_score()
 {
     // --------- MAKE A SYNTH HERE -----------
     Synths::Notes notes{
-        {._pitch = PITCH_A(3)},
-        {._pitch = PITCH_E(4)},
-        {._pitch = PITCH_A(4)},
-        {._pitch = PITCH_E(5)},
+        {._pitch = PITCH_A(3), ._bpm = Tonic::sec_to_bpm(0.5)},
+        {._pitch = PITCH_E(4), ._bpm = Tonic::sec_to_bpm(1.5)},
+        {._pitch = PITCH_A(4), ._bpm = Tonic::sec_to_bpm(1)},
+        {._pitch = PITCH_E(5), ._bpm = Tonic::sec_to_bpm(2)},
     };
     this->_synth.setOutputGen(Synths::synth_1(notes) * 0.5);
     /* We're just playing a single thing here, so we'll use the simplified option.

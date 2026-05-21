@@ -6,6 +6,8 @@ module;
 
 module synths;
 
+import custom.tonic;
+
 namespace Synths{
     Tonic::Generator synth_simple(Notes const &_notes)
     {
