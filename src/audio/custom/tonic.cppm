@@ -37,8 +37,8 @@ export namespace Tonic{
         TONIC_MAKE_CTRL_GEN_SETTERS(ControlSequence, stop_trigger, _set_stop_trigger);
     };
 
-    template <typename T, typename MemberType>
-    ControlVec vec_to_vec_ctrl(std::vector<T> const &_items, MemberType T::*_member) {
+    template <typename Type, typename Owner, typename MemberType>
+    ControlVec vec_to_vec_ctrl(std::vector<Type> const &_items, MemberType Owner::*_member) {
         auto values = Utils::vec_to_vec_mem(_items, _member);
         ControlVec tonic_vec{};
         return tonic_vec._load_vec(values);
