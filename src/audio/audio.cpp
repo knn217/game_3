@@ -12,8 +12,7 @@ module;
 module audio.manager;
 
 import utils;
-import synths;
-import custom.tonic;
+import sound.track;
 
 static SDL_AudioStream *stream = NULL;
 static int current_sine_sample = 0;
@@ -72,14 +71,8 @@ void AudioManager::_feed_audio_stream(void *userdata, SDL_AudioStream *astream, 
 
 bool AudioManager::_create_custom_score()
 {
-    // --------- MAKE A SYNTH HERE -----------
-    Synths::Notes notes{
-        {._pitch = PITCH_A(3), ._dur = 0.2f},
-        {._pitch = PITCH_E(4), ._dur = 0.4f},
-        {._pitch = PITCH_A(4), ._dur = 0.6f},
-        {._pitch = PITCH_E(5), ._dur = 0.8f},
-    };
-    this->_synth.setOutputGen(Synths::synth_1(notes) * 0.5);
+    // --------- MAKE A TRACK HERE -----------
+    this->_synth.setOutputGen(Sound::track_1() * 0.5);
     /* We're just playing a single thing here, so we'll use the simplified option.
        We are always going to feed audio in as mono, float32 data at 8000Hz.
        The stream will convert it to whatever the hardware wants on the other side. */

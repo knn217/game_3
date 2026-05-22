@@ -9,20 +9,20 @@ export module synths;
 
 export namespace Synths{
     struct Envelope {
-        float _attack;
-        float _decay;
-        float _sustain;
-        float _release;
+        float _attack = 0.01;
+        float _decay = 0.4;
+        float _sustain = 0;
+        float _release = 0;
     };
     struct Note : public Envelope {
-        float _pitch;
-        float _amp;
+        float _pitch = 440;
+        float _amp = 1;
         float _dur = 0.5;
+        float _env = 1;
     };
     using Notes = std::vector<Note>;
     Tonic::Generator synth_simple(Notes const &_notes);
     Tonic::Generator delay_filter(Tonic::Generator _generator);
     Tonic::Generator synth_1(Notes const &_notes);
-    Tonic::Generator synth_2(Notes const &_notes);
 }
 
