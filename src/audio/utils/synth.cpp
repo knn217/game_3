@@ -13,28 +13,36 @@ namespace Synths{
     Tonic::Generator synth_simple(Notes const &_notes)
     {
         // Set the beat per minute (bpm)
-        auto dur_vaules = Utils::vec_to_vec_mem(_notes, &Note::_dur);
-        Tonic::ControlSequence metro = Tonic::ControlSequence(dur_vaules).step(1);
+        auto durs = Utils::vec_to_vec_mem(_notes, &Note::_dur);
+        Tonic::ControlSequence metro = Tonic::ControlSequence(durs).step(1);
         // Load pitch
         Tonic::ControlVec pitch_values = Tonic::vec_to_vec_ctrl(_notes, &Note::_pitch)._trigger(metro);
         Tonic::ControlVec amp_values = Tonic::vec_to_vec_ctrl(_notes, &Note::_amp)._trigger(metro);
+        Tonic::ControlVec dur_values = Tonic::vec_to_vec_ctrl(_notes, &Note::_dur)._trigger(metro);
         Tonic::ControlVec env_values = Tonic::vec_to_vec_ctrl(_notes, &Note::_env)._trigger(metro);
-        Tonic::ControlVec attack_values = Tonic::vec_to_vec_ctrl(_notes, &Envelope::_attack)._trigger(metro);
-        Tonic::ControlVec decay_values = Tonic::vec_to_vec_ctrl(_notes, &Envelope::_decay)._trigger(metro);
-        Tonic::ControlVec sustain_values = Tonic::vec_to_vec_ctrl(_notes, &Envelope::_sustain)._trigger(metro);
-        Tonic::ControlVec release_values = Tonic::vec_to_vec_ctrl(_notes, &Envelope::_release)._trigger(metro);
+        Tonic::ControlVec attack_values = Tonic::vec_to_vec_ctrl(_notes, &Note::_attack)._trigger(metro);
+        Tonic::ControlVec decay_values = Tonic::vec_to_vec_ctrl(_notes, &Note::_decay)._trigger(metro);
+        Tonic::ControlVec sustain_values = Tonic::vec_to_vec_ctrl(_notes, &Note::_sustain)._trigger(metro);
+        Tonic::ControlVec sustain_lvl_values = Tonic::vec_to_vec_ctrl(_notes, &Note::_sustain_lvl)._trigger(metro);
+        Tonic::ControlVec release_values = Tonic::vec_to_vec_ctrl(_notes, &Note::_release)._trigger(metro);
+        Tonic::ControlVec exp_values = Tonic::vec_to_vec_ctrl(_notes, &Note::_exp)._trigger(metro);
+        Tonic::ControlVec legato_values = Tonic::vec_to_vec_ctrl(_notes, &Note::_legato)._trigger(metro);
         Tonic::Generator tone = Tonic::SquareWaveBL().freq(pitch_values);
         // Create envelope
         Tonic::ADSR env = Tonic::ADSR()
-            .attack(attack_values)
-            .decay(decay_values)
-            .sustain(sustain_values)
-            .release(release_values)
-            .doesSustain(false)
+            .attack(attack_values * dur_values)
+            .decay(decay_values * dur_values)
+            .sustain(sustain_values * dur_values)
+            .release(release_values * dur_values)
+            .sustain(sustain_lvl_values)
+            .exponential(exp_values != 0)
+            .doesSustain(sustain_values != 0)
+            .legato(legato_values != 0)
             .trigger(metro)
             ;
-        Tonic::Generator output = tone * env * amp_values;
-        // Map output into synth
+        Tonic::Generator env_on = (env_values == 0) * tone;
+        Tonic::Generator env_off = (env_values != 0) * tone * env;
+        Tonic::Generator output = (env_on + env_off) * amp_values;
         return output;
     }
 
