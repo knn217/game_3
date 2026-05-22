@@ -6,13 +6,15 @@ module;
 
 module synths;
 
+import utils;
 import custom.tonic;
 
 namespace Synths{
     Tonic::Generator synth_simple(Notes const &_notes)
     {
         // Set the beat per minute (bpm)
-        Tonic::ControlSequence metro = Tonic::ControlSequence().bpm(100);
+        auto dur_vaules = Utils::vec_to_vec_mem(_notes, &Note::_dur);
+        Tonic::ControlSequence metro = Tonic::ControlSequence(dur_vaules).step(1);
         // Load pitch
         Tonic::ControlVec pitch_values = Tonic::vec_to_vec_ctrl(_notes, &Note::_pitch)
             ._trigger(metro);

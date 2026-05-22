@@ -17,7 +17,7 @@ export namespace Synths{
     struct Note : public Envelope {
         float _pitch;
         float _amp;
-        float _bpm = 100; // Cannot be 0
+        float _dur = 0.5;
     };
     using Notes = std::vector<Note>;
     Tonic::Generator synth_simple(Notes const &_notes);

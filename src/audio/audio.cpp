@@ -74,10 +74,10 @@ bool AudioManager::_create_custom_score()
 {
     // --------- MAKE A SYNTH HERE -----------
     Synths::Notes notes{
-        {._pitch = PITCH_A(3), ._bpm = Tonic::sec_to_bpm(0.5)},
-        {._pitch = PITCH_E(4), ._bpm = Tonic::sec_to_bpm(1.5)},
-        {._pitch = PITCH_A(4), ._bpm = Tonic::sec_to_bpm(1)},
-        {._pitch = PITCH_E(5), ._bpm = Tonic::sec_to_bpm(2)},
+        {._pitch = PITCH_A(3), ._dur = 0.2f},
+        {._pitch = PITCH_E(4), ._dur = 0.4f},
+        {._pitch = PITCH_A(4), ._dur = 0.6f},
+        {._pitch = PITCH_E(5), ._dur = 0.8f},
     };
     this->_synth.setOutputGen(Synths::synth_1(notes) * 0.5);
     /* We're just playing a single thing here, so we'll use the simplified option.

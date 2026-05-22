@@ -29,12 +29,12 @@ export namespace Tonic{
 
     class ControlSequence : public TemplatedControlGenerator<Tonic_::ControlSequence_>{
     public:
-        ControlSequence(float bpm = 120){
-            gen()->setBPMGen(ControlValue(bpm));
+        ControlSequence(std::vector<float> const &_values = {120}){
+            gen()->_set_durs(_values);
         }
-        TONIC_MAKE_CTRL_GEN_SETTERS(ControlSequence, bpm, setBPMGen);
-        TONIC_MAKE_CTRL_GEN_SETTERS(ControlSequence, startTrigger, setStartTrigger);
-        TONIC_MAKE_CTRL_GEN_SETTERS(ControlSequence, stopTrigger, setStopTrigger);
+        TONIC_MAKE_CTRL_GEN_SETTERS(ControlSequence, step, _set_step);
+        TONIC_MAKE_CTRL_GEN_SETTERS(ControlSequence, start_trigger, _set_start_trigger);
+        TONIC_MAKE_CTRL_GEN_SETTERS(ControlSequence, stop_trigger, _set_stop_trigger);
     };
 
     template <typename T, typename MemberType>
