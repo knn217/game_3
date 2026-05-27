@@ -11,6 +11,7 @@
     <showMargins>0</showMargins>
     <open>1</open>
     <metaTag name="arranger"></metaTag>
+    <metaTag name="audioComUrl"></metaTag>
     <metaTag name="composer">Composer / arranger</metaTag>
     <metaTag name="copyright"></metaTag>
     <metaTag name="creationDate">2026-05-26</metaTag>
@@ -19,6 +20,7 @@
     <metaTag name="movementTitle"></metaTag>
     <metaTag name="platform">Linux</metaTag>
     <metaTag name="source"></metaTag>
+    <metaTag name="sourceRevisionId"></metaTag>
     <metaTag name="subtitle">Subtitle</metaTag>
     <metaTag name="translator"></metaTag>
     <metaTag name="workNumber"></metaTag>
@@ -141,6 +143,12 @@
             <text>I
 C Major</text>
             </StaffText>
+          <Tempo>
+            <tempo>2.666667</tempo>
+            <followText>1</followText>
+            <eid>BkbESYtvD4E_b5mLoihVpSF</eid>
+            <text><sym>metNoteHalfUp</sym><font face="Edwin"/> = 80</text>
+            </Tempo>
           <Chord>
             <eid>Ef+k/p1Q+lP_23/ih6snQyC</eid>
             <durationType>whole</durationType>

@@ -5,6 +5,7 @@ resources/language/memmap/
 resources/shaders_compiled
 resources/audio
 *.wav
+*.bak
 
 # Prerequisites
 *.d
