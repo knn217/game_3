@@ -1,14 +1,30 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <instant>
+  <LastUsedSnapshot name="test_pulseaudio_backend"/>
   <Main x="2" y="49" w="1916" h="1029" current-tab="editor"/>
-  <Editor id="53" edit-horizontal-pane-pos="0.89999997615814209" notebook-shrunk="0" edit-vertical-pane-pos="0.89999997615814209" mixer-width="Wide" zoom-focus="ZoomFocusPlayhead" zoom="2068" grid-type="GridTypeBeat" snap-mode="SnapMagnetic" internal-grid-type="GridTypeBeat" internal-snap-mode="SnapOff" pre-internal-grid-type="GridTypeBeat" pre-internal-snap-mode="SnapMagnetic" edit-point="EditAtMouse" visible-track-count="-1" marker-click-behavior="MarkerClickSelectOnly" draw-length="GridTypeNone" draw-velocity="-1" draw-channel="-1" playhead="0" left-frame="0" y-origin="0" maximised="0" follow-playhead="1" stationary-playhead="0" mouse-mode="MouseObject" join-object-range="0" show-editor-mixer="1" show-editor-list="1" editor-list-page="0" show-marker-lines="0" show-touched-automation="0" nudge-clock-value="a1411200000@a0">
+  <Editor id="53" edit-horizontal-pane-pos="0.89999997615814209" notebook-shrunk="0" edit-vertical-pane-pos="0.92609184980392456" mixer-width="Wide" zoom-focus="ZoomFocusPlayhead" zoom="264" grid-type="GridTypeBeat" snap-mode="SnapMagnetic" internal-grid-type="GridTypeBeat" internal-snap-mode="SnapMagnetic" pre-internal-grid-type="GridTypeBeat" pre-internal-snap-mode="SnapMagnetic" edit-point="EditAtMouse" visible-track-count="-1" marker-click-behavior="MarkerClickSelectOnly" draw-length="GridTypeNone" draw-velocity="-1" draw-channel="-1" playhead="139264" left-frame="0" y-origin="0" maximised="0" follow-playhead="1" stationary-playhead="0" mouse-mode="MouseContent" join-object-range="0" show-editor-mixer="1" show-editor-list="1" editor-list-page="0" show-marker-lines="0" show-touched-automation="0" nudge-clock-value="a1411200000@a0">
     <Window name="Editor" visible="0" x-off="-1" y-off="-1" x-size="-1" y-size="-1" tabbed="1"/>
     <Buttons>
       <Press/>
       <Release/>
     </Buttons>
     <Selection>
-      <StripableView id="170"/>
+      <Regions>
+        <Region id="1711"/>
+      </Regions>
+      <MIDINotes region-id="1711">
+        <note note-id="2249"/>
+        <note note-id="2369"/>
+        <note note-id="2398"/>
+        <note note-id="2429"/>
+        <note note-id="2462"/>
+        <note note-id="2497"/>
+        <note note-id="2534"/>
+        <note note-id="2614"/>
+        <note note-id="2657"/>
+        <note note-id="2702"/>
+        <note note-id="3083"/>
+      </MIDINotes>
     </Selection>
     <EditorLocations clock-mode="BBT"/>
   </Editor>
