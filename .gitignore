@@ -8,6 +8,7 @@ resources/audio
 *.bak
 *.mid
 *.history
+*.rpp-bak
 
 # Prerequisites
 *.d
