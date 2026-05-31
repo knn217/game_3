@@ -1,0 +1,466 @@
+<REAPER_PROJECT 0.1 "7.73/linux-x86_64" 1780201301 0
+  <NOTES 0 2
+  >
+  RIPPLE 0 0
+  GROUPOVERRIDE 0 0 0 0
+  AUTOXFADE 129
+  ENVATTACH 3
+  POOLEDENVATTACH 0
+  TCPUIFLAGS 0
+  MIXERUIFLAGS 11 48
+  ENVFADESZ10 40
+  PEAKGAIN 1
+  FEEDBACK 0
+  PANLAW 1
+  PROJOFFS 0 0 0
+  MAXPROJLEN 0 0
+  GRID 3199 8 1 8 1 0 0 0
+  TIMEMODE 1 5 -1 30 0 0 -1 0
+  VIDEO_CONFIG 0 0 65792
+  PANMODE 3
+  PANLAWFLAGS 3
+  CURSOR 0
+  ZOOM 35.85960413809064 0 0
+  VZOOMEX 6 0
+  USE_REC_CFG 0
+  RECMODE 1
+  SMPTESYNC 0 30 100 40 1000 300 0 0 1 0 0
+  LOOP 0
+  LOOPGRAN 0 4
+  RECORD_PATH "Media" ""
+  <RECORD_CFG
+    ZXZhdxgAAQ==
+  >
+  <APPLYFX_CFG
+  >
+  RENDER_FILE ""
+  RENDER_PATTERN ""
+  RENDER_FMT 0 2 0
+  RENDER_1X 0
+  RENDER_RANGE 1 0 0 0 1000
+  RENDER_RESAMPLE 3 0 1
+  RENDER_ADDTOPROJ 0
+  RENDER_STEMS 0
+  RENDER_DITHER 0
+  RENDER_TRIM 0.000001 0.000001 0 0
+  TIMELOCKMODE 1
+  TEMPOENVLOCKMODE 1
+  ITEMMIX 1
+  DEFPITCHMODE 589824 0
+  TAKELANE 1
+  SAMPLERATE 44100 0 0
+  <RENDER_CFG
+    ZXZhdxgAAQ==
+  >
+  LOCK 1
+  <METRONOME 6 2
+    VOL 0.25 0.125
+    BEATLEN 4
+    FREQ 1760 880 1
+    SAMPLES "" "" "" ""
+    SPLIGNORE 0 0
+    SPLDEF 2 660 "" 0 ""
+    SPLDEF 3 440 "" 0 ""
+    PATTERN 0 169
+    PATTERNSTR ABBB
+    MULT 1
+  >
+  GLOBAL_AUTO -1
+  TEMPO 120 4 4 0
+  PLAYRATE 1 0 0.25 4
+  SELECTION 0 0
+  SELECTION2 0 0
+  MASTERAUTOMODE 0
+  MASTERTRACKHEIGHT 0 0
+  MASTERPEAKCOL 16576
+  MASTERMUTESOLO 0
+  MASTERTRACKVIEW 1 0.6667 0.5 0.5 0 0 0 0 0 0 0 0 0 0 1
+  MASTERHWOUT 0 0 1 0 0 0 0 -1
+  MASTER_NCH 2 2
+  MASTER_VOLUME 1 0 -1 -1 1
+  MASTER_PANMODE 3
+  MASTER_PANLAWFLAGS 3
+  MASTER_FX 1
+  MASTER_SEL 0
+  <MASTERFXLIST
+    WNDRECT 2 49 1916 1029
+    SHOW 0
+    LASTSEL 0
+    DOCKED 0
+    BYPASS 0 0 0
+    <VST "VST: ReaLimit (Cockos)" realimit.vst.so 0 "" 1919708532<565354726C6D747265616C696D697400> ""
+      dG1scu5e7f4CAAAAAQAAAAAAAAACAAAAAAAAAAIAAAABAAAAAAAAAAIAAAAAAAAAMAAAAAEAAAAAABAA
+      AwAAAAAAAAAAAAAAAAAAAAAAAAAAAOC/AgAAAAAAAABwBgAAuAMAAD+fduMQw8Y/
+      AAAQAAAA
+    >
+    FLOATPOS 0 0 0 0
+    FXID {5AA043E3-30EE-FC28-3EDA-C655FFF49D6C}
+    WAK 0 0
+  >
+  <MASTERPLAYSPEEDENV
+    EGUID {C7A1D3D1-9F7C-1D4B-690C-0838270992A8}
+    ACT 0 -1
+    VIS 0 1 1
+    LANEHEIGHT 0 0
+    ARM 0
+    DEFSHAPE 0 -1 -1
+  >
+  <TEMPOENVEX
+    EGUID {55D133A6-3B46-5ABC-B0F7-89D524737A29}
+    ACT 0 -1
+    VIS 1 0 1
+    LANEHEIGHT 0 0
+    ARM 0
+    DEFSHAPE 1 -1 -1
+  >
+  RULERHEIGHT 86 86
+  RULERLANE 1 4 "" 0 -1 0
+  RULERLANE 2 8 "" 0 -1 0
+  <PROJBAY
+  >
+  <TRACK {40081A81-9911-6926-8603-86B5452BE760}
+    NAME All
+    PEAKCOL 16576
+    BEAT -1
+    AUTOMODE 0
+    PANLAWFLAGS 3
+    VOLPAN 1 0 -1 -1 1
+    MUTESOLO 0 0 0
+    IPHASE 0
+    PLAYOFFS 0 1
+    ISBUS 0 0
+    BUSCOMP 0 0 0 0 0
+    SHOWINMIX 1 0.6667 0.5 1 0.5 0 0 0 0
+    FIXEDLANES 9 0 0 0 0
+    LANEREC -1 -1 -1 0
+    SEL 1
+    REC 0 0 1 0 0 0 0 0
+    VU 64
+    TRACKHEIGHT 0 0 0 0 0 0 0
+    INQ 0 0 0 0.5 100 0 0 100
+    NCHAN 2
+    FX 1
+    TRACKID {40081A81-9911-6926-8603-86B5452BE760}
+    PERF 0
+    MIDIOUT -1
+    MAINSEND 1 0
+    <FXCHAIN
+      WNDRECT 2 66 684 538
+      SHOW 0
+      LASTSEL 0
+      DOCKED 0
+    >
+    <ITEM
+      POSITION 0
+      SNAPOFFS 0
+      LENGTH 24
+      LOOP 0
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {7DD87A30-4681-39B8-8B06-C72C6DFB458B}
+      IID 2
+      NAME 01-MIDI
+      VOLPAN 1 0 1 -1
+      SOFFS 0 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {962CCE76-6DA6-257E-02D6-24B3705515EA}
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        CCINTERP 32
+        POOLEDEVTS {DED21678-0C46-2FF4-D1AC-6E85534490C1}
+        E 960 90 3c 60
+        E 0 90 40 60
+        E 0 90 43 60
+        E 0 91 47 60
+        E 960 80 3c 00
+        E 0 80 40 00
+        E 0 80 43 00
+        E 0 81 47 00
+        E 960 90 3d 60
+        E 0 90 41 60
+        E 0 90 44 60
+        E 0 91 48 60
+        E 960 80 3d 00
+        E 0 80 41 00
+        E 0 80 44 00
+        E 0 81 48 00
+        E 960 90 3e 60
+        E 0 90 42 60
+        E 0 90 45 60
+        E 0 91 49 60
+        E 960 80 3e 00
+        E 0 80 42 00
+        E 0 80 45 00
+        E 0 81 49 00
+        E 960 90 3f 60
+        E 0 90 43 60
+        E 0 90 46 60
+        E 0 91 4a 60
+        E 960 80 3f 00
+        E 0 80 43 00
+        E 0 80 46 00
+        E 0 81 4a 00
+        E 960 90 40 60
+        E 0 90 44 60
+        E 0 90 47 60
+        E 0 91 4b 60
+        E 960 80 40 00
+        E 0 80 44 00
+        E 0 80 47 00
+        E 0 81 4b 00
+        E 960 90 41 60
+        E 0 90 45 60
+        E 0 90 48 60
+        E 0 91 4c 60
+        E 960 80 41 00
+        E 0 80 45 00
+        E 0 80 48 00
+        E 0 81 4c 00
+        E 960 90 42 60
+        E 0 90 46 60
+        E 0 90 49 60
+        E 0 91 4d 60
+        E 960 80 42 00
+        E 0 80 46 00
+        E 0 80 49 00
+        E 0 81 4d 00
+        E 960 90 43 60
+        E 0 90 47 60
+        E 0 90 4a 60
+        E 0 91 4e 60
+        E 960 80 43 00
+        E 0 80 47 00
+        E 0 80 4a 00
+        E 0 81 4e 00
+        E 960 90 44 60
+        E 0 90 48 60
+        E 0 90 4b 60
+        E 0 91 4f 60
+        E 960 80 44 00
+        E 0 80 48 00
+        E 0 80 4b 00
+        E 0 81 4f 00
+        E 960 90 45 60
+        E 0 90 49 60
+        E 0 90 4c 60
+        E 0 91 50 60
+        E 960 80 45 00
+        E 0 80 49 00
+        E 0 80 4c 00
+        E 0 81 50 00
+        E 960 90 46 60
+        E 0 90 4a 60
+        E 0 90 4d 60
+        E 0 91 51 60
+        E 960 80 46 00
+        E 0 80 4a 00
+        E 0 80 4d 00
+        E 0 81 51 00
+        E 960 90 47 60
+        E 0 90 4b 60
+        E 0 90 4e 60
+        E 0 91 52 60
+        E 960 80 47 00
+        E 0 80 4b 00
+        E 0 80 4e 00
+        E 0 81 52 00
+        E 960 90 43 60
+        E 0 90 3c 60
+        E 0 90 3f 60
+        e 0 91 46 60
+        E 960 80 43 00
+        E 0 80 3c 00
+        E 0 80 3f 00
+        e 0 81 46 00
+        E 960 90 44 60
+        E 0 90 3d 60
+        E 0 90 40 60
+        e 0 91 47 60
+        E 960 80 44 00
+        E 0 80 3d 00
+        E 0 80 40 00
+        e 0 81 47 00
+        E 960 90 45 60
+        E 0 90 3e 60
+        E 0 90 41 60
+        e 0 91 48 60
+        E 960 80 45 00
+        E 0 80 3e 00
+        E 0 80 41 00
+        e 0 81 48 00
+        E 960 90 46 60
+        E 0 90 3f 60
+        E 0 90 42 60
+        e 0 91 49 60
+        E 960 80 46 00
+        E 0 80 3f 00
+        E 0 80 42 00
+        e 0 81 49 00
+        E 960 90 47 60
+        E 0 90 40 60
+        E 0 90 43 60
+        e 0 91 4a 60
+        E 960 80 47 00
+        E 0 80 40 00
+        E 0 80 43 00
+        e 0 81 4a 00
+        E 960 90 48 60
+        E 0 90 41 60
+        E 0 90 44 60
+        e 0 91 4b 60
+        E 960 80 48 00
+        E 0 80 41 00
+        E 0 80 44 00
+        e 0 81 4b 00
+        E 960 90 49 60
+        E 0 90 42 60
+        E 0 90 45 60
+        e 0 91 4c 60
+        E 960 80 49 00
+        E 0 80 42 00
+        E 0 80 45 00
+        e 0 81 4c 00
+        E 960 90 4a 60
+        E 0 90 43 60
+        E 0 90 46 60
+        e 0 91 4d 60
+        E 960 80 4a 00
+        E 0 80 43 00
+        E 0 80 46 00
+        e 0 81 4d 00
+        E 960 90 4b 60
+        E 0 90 44 60
+        E 0 90 47 60
+        e 0 91 4e 60
+        E 960 80 4b 00
+        E 0 80 44 00
+        E 0 80 47 00
+        e 0 81 4e 00
+        E 960 90 4c 60
+        E 0 90 45 60
+        E 0 90 48 60
+        e 0 91 4f 60
+        E 960 80 4c 00
+        E 0 80 45 00
+        E 0 80 48 00
+        e 0 81 4f 00
+        E 960 90 4d 60
+        E 0 90 46 60
+        E 0 90 49 60
+        e 0 91 50 60
+        E 960 80 4d 00
+        E 0 80 46 00
+        E 0 80 49 00
+        e 0 81 50 00
+        E 960 90 4e 60
+        E 0 90 47 60
+        E 0 90 4a 60
+        e 0 91 51 60
+        E 960 80 4e 00
+        E 0 80 47 00
+        E 0 80 4a 00
+        e 0 81 51 00
+        E 0 b0 7b 00
+        CCINTERP 32
+        CHASE_CC_TAKEOFFS 1
+        GUID {8471034C-2D58-7860-7C1F-52F5F8BEF857}
+        IGNTEMPO 0 120 4 4
+        SRCCOLOR 1
+        EVTFILTER 0 -1 -1 -1 -1 1 1 0 0 -1 -1 -1 -1 0 -1 0 -1 -1
+        VELLANE 128 146 0 0 1
+        CFGEDITVIEW -405.154725 0.039491 44 30 0 0 0 0 0 0.5
+        KEYSNAP 0
+        TRACKSEL 0
+        CFGEDIT 1 1 0 1 1 0 1 1 2 1 1 0.5 0 0 0 0 0 0 0 2 0 0 0 1 0 0.5 0 0 1 64
+      >
+    >
+  >
+  <TRACK {E52853A3-D48E-57B7-A409-BD2848C77138}
+    NAME Triads
+    PEAKCOL 16576
+    BEAT -1
+    AUTOMODE 0
+    PANLAWFLAGS 3
+    VOLPAN 1 0 -1 -1 1
+    MUTESOLO 0 0 0
+    IPHASE 0
+    PLAYOFFS 0 1
+    ISBUS 0 0
+    BUSCOMP 0 0 0 0 0
+    SHOWINMIX 1 0.6667 0.5 1 0.5 0 0 0 0
+    FIXEDLANES 9 0 0 0 0
+    SEL 0
+    REC 0 0 1 0 0 0 0 0
+    VU 64
+    TRACKHEIGHT 0 0 0 0 0 0 0
+    INQ 0 0 0 0.5 100 0 0 100
+    NCHAN 2
+    FX 1
+    TRACKID {E52853A3-D48E-57B7-A409-BD2848C77138}
+    PERF 0
+    AUXRECV 0 0 1 0 0 0 0 -1 0 -1:U 1 -1 ''
+    MIDIOUT -1
+    MAINSEND 1 0
+    <FXCHAIN
+      WNDRECT 2 49 684 538
+      SHOW 0
+      LASTSEL 0
+      DOCKED 0
+      BYPASS 0 0 0
+      <VST "VSTi: ReaSynth (Cockos)" reasynth.vst.so 0 "" 1919251321<5653547265737972656173796E746800> ""
+        eXNlcu9e7f4AAAAAAgAAAAEAAAAAAAAAAgAAAAAAAABEAAAAAAAAAAAAEAA=
+        776t3g3wrd6mm8Q7F7fROgAAAAAAAAAAAAAAALTUyz7pZ4g9AAAAAAAAAD8AAIA/AACAPwAAAD8AAAAAAAAAAAAAAAA=
+        AAAQAAAA
+      >
+      FLOATPOS 0 0 0 0
+      FXID {5AB82500-263A-F2DF-169F-D134C2BA97B6}
+      WAK 0 0
+    >
+  >
+  <TRACK {35CFABB3-D961-C04A-12A5-CE9CCD664A90}
+    NAME Seventh
+    PEAKCOL 16576
+    BEAT -1
+    AUTOMODE 0
+    PANLAWFLAGS 3
+    VOLPAN 1 0 -1 -1 1
+    MUTESOLO 0 0 0
+    IPHASE 0
+    PLAYOFFS 0 1
+    ISBUS 0 0
+    BUSCOMP 0 0 0 0 0
+    SHOWINMIX 1 0.6667 0.5 1 0.5 0 0 0 0
+    FIXEDLANES 9 0 0 0 0
+    SEL 0
+    REC 0 0 1 0 0 0 0 0
+    VU 64
+    TRACKHEIGHT 0 0 0 0 0 0 0
+    INQ 0 0 0 0.5 100 0 0 100
+    NCHAN 2
+    FX 1
+    TRACKID {35CFABB3-D961-C04A-12A5-CE9CCD664A90}
+    PERF 0
+    AUXRECV 0 0 1 0 0 0 0 -1 0 -1:U 2 -1 ''
+    MIDIOUT -1
+    MAINSEND 1 0
+    <FXCHAIN
+      WNDRECT 2 49 684 538
+      SHOW 0
+      LASTSEL 0
+      DOCKED 0
+      BYPASS 0 0 0
+      <VST "VSTi: ReaSynth (Cockos)" reasynth.vst.so 0 "" 1919251321<5653547265737972656173796E746800> ""
+        eXNlcu9e7f4AAAAAAgAAAAEAAAAAAAAAAgAAAAAAAABEAAAAAAAAAAAAEAA=
+        776t3g3wrd6mm8Q7F7fROgAAAAAAAAAAAAAAALTUyz7pZ4g9AAAAAAAAAD8AAIA/AACAPwAAAD8AAAAAAAAAAAAAAAA=
+        AAAQAAAA
+      >
+      FLOATPOS 0 0 0 0
+      FXID {B1CB8982-E7F3-E16E-289A-019AC4064BC3}
+      WAK 0 0
+    >
+  >
+>
