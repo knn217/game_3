@@ -1,0 +1,637 @@
+<REAPER_PROJECT 0.1 "7.73/linux-x86_64" 1780233938 0
+  <NOTES 0 2
+  >
+  RIPPLE 0 0
+  GROUPOVERRIDE 0 0 0 0
+  AUTOXFADE 129
+  ENVATTACH 3
+  POOLEDENVATTACH 0
+  TCPUIFLAGS 0
+  MIXERUIFLAGS 11 48
+  ENVFADESZ10 40
+  PEAKGAIN 1
+  FEEDBACK 0
+  PANLAW 1
+  PROJOFFS 0 0 0
+  MAXPROJLEN 0 0
+  GRID 3199 8 1 8 1 0 0 0
+  TIMEMODE 1 5 -1 30 0 0 -1 0
+  VIDEO_CONFIG 0 0 65792
+  PANMODE 3
+  PANLAWFLAGS 3
+  CURSOR 0
+  ZOOM 50.47430263272115 0 0
+  VZOOMEX 6 0
+  USE_REC_CFG 0
+  RECMODE 1
+  SMPTESYNC 0 30 100 40 1000 300 0 0 1 0 0
+  LOOP 0
+  LOOPGRAN 0 4
+  RECORD_PATH "Media" ""
+  <RECORD_CFG
+    ZXZhdxgAAQ==
+  >
+  <APPLYFX_CFG
+  >
+  RENDER_FILE ""
+  RENDER_PATTERN ""
+  RENDER_FMT 0 2 0
+  RENDER_1X 0
+  RENDER_RANGE 1 0 0 0 1000
+  RENDER_RESAMPLE 3 0 1
+  RENDER_ADDTOPROJ 0
+  RENDER_STEMS 0
+  RENDER_DITHER 0
+  RENDER_TRIM 0.000001 0.000001 0 0
+  TIMELOCKMODE 1
+  TEMPOENVLOCKMODE 1
+  ITEMMIX 1
+  DEFPITCHMODE 589824 0
+  TAKELANE 1
+  SAMPLERATE 44100 0 0
+  <RENDER_CFG
+    ZXZhdxgAAQ==
+  >
+  LOCK 1
+  <METRONOME 6 2
+    VOL 0.25 0.125
+    BEATLEN 4
+    FREQ 1760 880 1
+    SAMPLES "" "" "" ""
+    SPLIGNORE 0 0
+    SPLDEF 2 660 "" 0 ""
+    SPLDEF 3 440 "" 0 ""
+    PATTERN 0 169
+    PATTERNSTR ABBB
+    MULT 1
+  >
+  GLOBAL_AUTO -1
+  TEMPO 120 4 4 0
+  PLAYRATE 1 0 0.25 4
+  SELECTION 0 0
+  SELECTION2 0 0
+  MASTERAUTOMODE 0
+  MASTERTRACKHEIGHT 0 0
+  MASTERPEAKCOL 16576
+  MASTERMUTESOLO 0
+  MASTERTRACKVIEW 0 0.6667 0.5 0.5 0 0 0 0 0 0 0 0 0 0 1
+  MASTERHWOUT 0 0 1 0 0 0 0 -1
+  MASTER_NCH 2 2
+  MASTER_VOLUME 1 0 -1 -1 1
+  MASTER_PANMODE 3
+  MASTER_PANLAWFLAGS 3
+  MASTER_FX 1
+  MASTER_SEL 0
+  <MASTERPLAYSPEEDENV
+    EGUID {C7A1D3D1-9F7C-1D4B-690C-0838270992A8}
+    ACT 0 -1
+    VIS 0 1 1
+    LANEHEIGHT 0 0
+    ARM 0
+    DEFSHAPE 0 -1 -1
+  >
+  <TEMPOENVEX
+    EGUID {55D133A6-3B46-5ABC-B0F7-89D524737A29}
+    ACT 0 -1
+    VIS 1 0 1
+    LANEHEIGHT 0 0
+    ARM 0
+    DEFSHAPE 1 -1 -1
+  >
+  RULERHEIGHT 86 86
+  RULERLANE 1 4 "" 0 -1 0
+  RULERLANE 2 8 "" 0 -1 0
+  <PROJBAY
+  >
+  <TRACK {C21043D4-876F-79C9-6C16-314240850587}
+    NAME "Spring theme"
+    PEAKCOL 16576
+    BEAT -1
+    AUTOMODE 0
+    PANLAWFLAGS 3
+    VOLPAN 1 0 -1 -1 1
+    MUTESOLO 0 0 0
+    IPHASE 0
+    PLAYOFFS 0 1
+    ISBUS 0 0
+    BUSCOMP 0 0 0 0 0
+    SHOWINMIX 1 0.6667 0.5 1 0.5 0 0 0 0
+    FIXEDLANES 9 0 0 0 0
+    LANEREC -1 -1 -1 0
+    SEL 0
+    REC 0 0 1 0 0 0 0 0
+    VU 64
+    TRACKHEIGHT 0 0 0 0 0 0 0
+    INQ 0 0 0 0.5 100 0 0 100
+    NCHAN 2
+    FX 1
+    TRACKID {C21043D4-876F-79C9-6C16-314240850587}
+    PERF 0
+    MIDIOUT -1
+    MAINSEND 1 0
+    <FXCHAIN
+      WNDRECT 2 49 1916 129
+      SHOW 0
+      LASTSEL 0
+      DOCKED 0
+      BYPASS 0 0 0
+      <LV2 "LV2i: ACE Reasonable Synth (Ardour Community) (2 out)" https://community.ardour.org/node/7596 ""
+        CFG 0 0 0 ""
+        MIDI MidiIn 0 0 
+      >
+      FLOATPOS 0 0 0 0
+      FXID {770FDEA4-11DF-362C-7243-EFF66854AAEF}
+      WAK 0 0
+    >
+    <ITEM
+      POSITION 0
+      SNAPOFFS 0
+      LENGTH 24
+      LOOP 0
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 0
+      IGUID {6340AA76-03D6-AC33-D9C6-73AB80BB2374}
+      IID 4
+      NAME 01-MIDI
+      VOLPAN 1 0 1 -1
+      SOFFS 0 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {8858CD28-D6CE-7D5A-C840-14F67D577AC2}
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        CCINTERP 32
+        POOLEDEVTS {6F5CF564-3CF9-C889-31E9-3FEDDA4120B2}
+        E 480 90 54 60
+        E 720 80 54 00
+        E 720 90 54 60
+        E 480 80 54 00
+        E 0 90 51 60
+        E 720 80 51 00
+        E 240 90 54 60
+        E 720 80 54 00
+        E 240 90 4d 60
+        E 720 80 4d 00
+        E 720 90 41 60
+        E 480 80 41 00
+        E 0 90 45 60
+        E 960 80 45 00
+        E 0 90 48 60
+        E 960 80 48 00
+        E 0 90 4d 60
+        E 960 80 4d 00
+        E 0 90 51 60
+        E 960 80 51 00
+        E 0 90 54 60
+        E 960 80 54 00
+        E 0 90 4d 60
+        E 960 80 4d 00
+        E 0 90 56 60
+        E 960 80 56 00
+        E 0 90 57 60
+        E 480 80 57 00
+        E 0 90 56 60
+        E 480 80 56 00
+        E 0 90 54 60
+        E 1920 80 54 00
+        E 3360 90 54 60
+        E 720 80 54 00
+        E 720 90 54 60
+        E 480 80 54 00
+        E 0 90 51 60
+        E 720 80 51 00
+        E 240 90 54 60
+        E 720 80 54 00
+        E 240 90 59 60
+        E 1680 80 59 00
+        E 240 90 54 60
+        E 1200 80 54 00
+        E 720 90 54 60
+        E 720 80 54 00
+        E 720 90 59 60
+        E 480 80 59 00
+        E 0 90 54 60
+        E 720 80 54 00
+        E 240 90 54 60
+        E 720 80 54 00
+        E 240 90 51 60
+        E 960 80 51 00
+        E 0 90 59 60
+        E 960 80 59 00
+        E 0 90 54 60
+        E 960 80 54 00
+        E 0 90 51 60
+        E 960 80 51 00
+        E 0 90 4d 60
+        E 960 80 4d 00
+        E 0 90 59 60
+        E 480 80 59 00
+        E 0 90 54 60
+        E 480 80 54 00
+        E 0 90 51 60
+        E 960 80 51 00
+        E 0 90 59 60
+        E 960 80 59 00
+        E 0 90 54 60
+        E 960 80 54 00
+        E 0 90 51 60
+        E 960 80 51 00
+        E 0 90 4d 60
+        E 1440 80 4d 00
+        E 480 90 48 60
+        E 1440 80 48 00
+        e 480 90 4d 60
+        e 1920 80 4d 00
+        E 0 b0 7b 00
+        CCINTERP 32
+        CHASE_CC_TAKEOFFS 1
+        GUID {4691F807-8DF6-30C5-6699-EE6B2FDFBA62}
+        IGNTEMPO 0 120 4 4
+        SRCCOLOR 3
+        EVTFILTER 0 -1 -1 -1 -1 0 0 0 0 -1 -1 -1 -1 0 -1 0 -1 -1
+        VELLANE 128 146 0 0 1
+        CFGEDITVIEW 0 0.070959 23 12 0 0 0 0 0 0.5
+        KEYSNAP 0
+        TRACKSEL 0
+        CFGEDIT 1 1 0 1 1 0 1 1 1 1 1 0.25 0 0 0 0 0 0 0 2 0 0 0 1 0 0.5 0 0 1 64
+      >
+    >
+  >
+  <TRACK {064AAFEF-9F2D-C4F8-5C1F-E4CE1DAB7D61}
+    NAME "Spring 2"
+    PEAKCOL 16576
+    BEAT -1
+    AUTOMODE 0
+    PANLAWFLAGS 3
+    VOLPAN 1 0 -1 -1 1
+    MUTESOLO 0 0 0
+    IPHASE 0
+    PLAYOFFS 0 1
+    ISBUS 0 0
+    BUSCOMP 0 0 0 0 0
+    SHOWINMIX 1 0.6667 0.5 1 0.5 0 0 0 0
+    FIXEDLANES 9 0 0 0 0
+    LANEREC -1 -1 -1 0
+    SEL 0
+    REC 0 0 1 0 0 0 0 0
+    VU 64
+    TRACKHEIGHT 0 0 0 0 0 0 0
+    INQ 0 0 0 0.5 100 0 0 100
+    NCHAN 2
+    FX 1
+    TRACKID {064AAFEF-9F2D-C4F8-5C1F-E4CE1DAB7D61}
+    PERF 0
+    MIDIOUT -1
+    MAINSEND 1 0
+    <FXCHAIN
+      WNDRECT 2 49 1916 129
+      SHOW 0
+      LASTSEL 0
+      DOCKED 0
+      BYPASS 0 0 0
+      <LV2 "LV2i: ACE Reasonable Synth (Ardour Community) (2 out)" https://community.ardour.org/node/7596 ""
+        CFG 0 0 0 ""
+        MIDI MidiIn 0 0 
+      >
+      FLOATPOS 0 0 0 0
+      FXID {54F2011F-9EC2-3FDE-D712-6718026B09BE}
+      WAK 0 0
+    >
+    <ITEM
+      POSITION 0
+      SNAPOFFS 0
+      LENGTH 12
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 0
+      IGUID {3F388CD1-AC05-DCE8-F061-280CE80E7101}
+      IID 6
+      NAME "01-Spring 2-MIDI"
+      VOLPAN 1 0 1 -1
+      SOFFS 0 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {E402C9BE-7AED-AA35-E415-C6D633C28017}
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        CCINTERP 32
+        POOLEDEVTS {6A059481-3F6D-F658-ED19-BCC3A2AA4610}
+        E 0 90 48 60
+        E 240 80 48 00
+        E 240 90 48 60
+        E 240 80 48 00
+        E 240 90 4a 60
+        E 240 80 4a 00
+        E 240 90 48 60
+        E 240 80 48 00
+        E 240 90 48 60
+        E 0 90 3c 60
+        E 240 80 48 00
+        E 0 80 3c 00
+        E 720 90 4a 60
+        E 240 80 4a 00
+        E 240 90 48 60
+        E 240 80 48 00
+        E 240 90 46 60
+        E 0 90 3c 60
+        E 240 80 3c 00
+        E 240 80 46 00
+        E 480 90 48 60
+        E 240 80 48 00
+        E 240 90 48 60
+        E 240 80 48 00
+        E 0 90 46 60
+        E 240 80 46 00
+        E 0 90 44 60
+        E 0 90 48 60
+        E 240 80 44 00
+        E 0 80 48 00
+        E 240 90 49 60
+        E 240 80 49 00
+        E 240 90 4a 60
+        E 240 80 4a 00
+        E 720 90 48 60
+        E 240 80 48 00
+        E 240 90 46 60
+        E 240 80 46 00
+        E 240 90 4a 60
+        E 240 80 4a 00
+        E 240 90 48 60
+        E 240 80 48 00
+        E 240 90 48 60
+        E 0 90 3c 60
+        E 240 80 48 00
+        E 0 80 3c 00
+        E 720 90 4a 60
+        E 240 80 4a 00
+        E 240 90 48 60
+        E 240 80 48 00
+        E 240 90 46 60
+        E 0 90 3c 60
+        E 240 80 3c 00
+        E 240 80 46 00
+        E 480 90 4a 60
+        E 240 80 4a 00
+        E 240 90 48 60
+        E 240 80 48 00
+        E 240 90 46 60
+        E 0 90 3c 60
+        E 240 80 3c 00
+        E 720 80 46 00
+        E 8640 b0 7b 00
+        CCINTERP 32
+        CHASE_CC_TAKEOFFS 1
+        GUID {06049D9C-711F-5D83-AD7E-1B7E828D9206}
+        IGNTEMPO 0 120 4 4
+        SRCCOLOR 5
+        EVTFILTER 0 -1 -1 -1 -1 0 0 0 0 -1 -1 -1 -1 0 -1 0 -1 -1
+        VELLANE 128 146 0 0 1
+        CFGEDITVIEW 31257.208163 0.070959 23 12 0 0 0 0 0 0.5
+        KEYSNAP 0
+        TRACKSEL 0
+        CFGEDIT 1 1 0 1 1 0 1 1 1 1 1 0.25 0 0 0 0 0 0 0 2 0 0 0 1 0 0.5 0 0 1 64
+      >
+    >
+  >
+  <TRACK {76BE5951-3E85-629F-386C-73ABC176EF0E}
+    NAME "Spring 3"
+    PEAKCOL 16576
+    BEAT -1
+    AUTOMODE 0
+    PANLAWFLAGS 3
+    VOLPAN 1 0 -1 -1 1
+    MUTESOLO 0 2 0
+    IPHASE 0
+    PLAYOFFS 0 1
+    ISBUS 0 0
+    BUSCOMP 0 0 0 0 0
+    SHOWINMIX 1 0.6667 0.5 1 0.5 0 0 0 0
+    FIXEDLANES 9 0 0 0 0
+    LANEREC -1 -1 -1 0
+    SEL 1
+    REC 0 0 1 0 0 0 0 0
+    VU 64
+    TRACKHEIGHT 0 0 0 0 0 0 0
+    INQ 0 0 0 0.5 100 0 0 100
+    NCHAN 2
+    FX 1
+    TRACKID {76BE5951-3E85-629F-386C-73ABC176EF0E}
+    PERF 0
+    MIDIOUT -1
+    MAINSEND 1 0
+    <FXCHAIN
+      WNDRECT 2 49 868 129
+      SHOW 0
+      LASTSEL 0
+      DOCKED 0
+      BYPASS 0 0 0
+      <LV2 "LV2i: ACE Reasonable Synth (Ardour Community) (2 out)" https://community.ardour.org/node/7596 ""
+        CFG 0 0 0 ""
+        MIDI MidiIn 0 0 
+      >
+      FLOATPOS 0 0 0 0
+      FXID {39A2C9DD-4A7F-D679-ACB6-3D29FD2D84EC}
+      WAK 0 0
+    >
+    <ITEM
+      POSITION 0
+      SNAPOFFS 0
+      LENGTH 10
+      LOOP 0
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 1
+      IGUID {0EAFDD73-E3B4-B3DD-3478-5C498581F835}
+      IID 1
+      NAME 01-ReaSynth-MIDI
+      VOLPAN 1 0 1 -1
+      SOFFS 0 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {C76F2C3F-9A06-3898-A069-B6AA7CB54333}
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        CCINTERP 32
+        POOLEDEVTS {FA26B971-B13C-4F1B-F120-CB711E853ED9}
+        e 1440 90 52 60
+        e 480 80 52 00
+        e 0 90 4d 60
+        e 240 80 4d 00
+        e 240 90 4d 60
+        e 240 80 4d 00
+        e 240 90 4d 60
+        e 240 80 4d 00
+        e 250 90 4a 60
+        e 470 80 4a 00
+        e 960 90 52 60
+        e 240 80 52 00
+        e 0 90 4d 60
+        e 120 80 4d 00
+        e 120 90 4d 60
+        e 120 80 4d 00
+        e 360 90 52 60
+        e 240 80 52 00
+        e 0 90 4d 60
+        e 120 80 4d 00
+        e 120 90 4d 60
+        e 120 80 4d 00
+        e 360 90 4d 62
+        e 120 80 4d 00
+        e 120 90 4d 62
+        e 120 80 4d 00
+        e 120 90 4a 60
+        e 470 80 4a 00
+        E 970 90 52 60
+        E 480 80 52 00
+        E 0 90 4f 60
+        E 240 80 4f 00
+        E 240 90 56 60
+        E 240 80 56 00
+        E 240 90 57 60
+        E 240 80 57 00
+        E 250 90 54 60
+        E 470 80 54 00
+        E 960 90 52 60
+        E 240 80 52 00
+        E 0 90 56 60
+        E 120 80 56 00
+        E 120 90 57 60
+        E 120 80 57 00
+        E 360 90 52 60
+        E 240 80 52 00
+        E 0 90 56 60
+        E 120 80 56 00
+        E 120 90 57 60
+        E 120 80 57 00
+        E 360 90 57 62
+        E 120 80 57 00
+        E 120 90 52 62
+        E 120 80 52 00
+        E 120 90 54 60
+        E 470 80 54 00
+        E 4330 b0 7b 00
+        CCINTERP 32
+        CHASE_CC_TAKEOFFS 1
+        GUID {99767DF0-967B-EC53-A0CD-93E1852BCA53}
+        IGNTEMPO 0 120 4 4
+        SRCCOLOR 0
+        EVTFILTER 0 -1 -1 -1 -1 0 0 0 0 -1 -1 -1 -1 0 -1 0 -1 -1
+        VELLANE 128 146 0 0 1
+        CFGEDITVIEW -254.895395 0.153004 20 12 0 0 0 0 0 0.5
+        KEYSNAP 0
+        TRACKSEL 0
+        CFGEDIT 1 1 0 1 1 0 1 1 1 1 1 0.125 0 0 0 0 0 0 0 2 0 0 0 1 0 0.5 0 0 1 64
+      >
+    >
+  >
+  <TRACK {A502EB9D-3837-661D-D7E3-DCDCEA3309CF}
+    NAME "bird chirp"
+    PEAKCOL 16576
+    BEAT -1
+    AUTOMODE 0
+    PANLAWFLAGS 3
+    VOLPAN 1 0 -1 -1 1
+    MUTESOLO 0 0 0
+    IPHASE 0
+    PLAYOFFS 0 1
+    ISBUS 0 0
+    BUSCOMP 0 0 0 0 0
+    SHOWINMIX 1 0.6667 0.5 1 0.5 0 0 0 0
+    FIXEDLANES 9 0 0 0 0
+    LANEREC -1 -1 -1 0
+    SEL 0
+    REC 0 0 1 0 0 0 0 0
+    VU 64
+    TRACKHEIGHT 0 0 0 0 0 0 0
+    INQ 0 0 0 0.5 100 0 0 100
+    NCHAN 2
+    FX 1
+    TRACKID {A502EB9D-3837-661D-D7E3-DCDCEA3309CF}
+    PERF 0
+    MIDIOUT -1
+    MAINSEND 1 0
+    <FXCHAIN
+      WNDRECT 2 49 684 538
+      SHOW 0
+      LASTSEL 0
+      DOCKED 0
+      BYPASS 0 0 0
+      <VST "VSTi: ReaSynth (Cockos)" reasynth.vst.so 0 "" 1919251321<5653547265737972656173796E746800> ""
+        eXNlcu9e7f4AAAAAAgAAAAEAAAAAAAAAAgAAAAAAAABEAAAAAAAAAAAAEAA=
+        776t3g3wrd6mm8Q7F7fROgAAAAAAAAAAAAAAAM5NAD/pZ4g9AAAAAAAAAD8AAIA/AACAPwAAAD8AAAAAAAAAAAAAAAA=
+        AFByb2dyYW0gMQAQAAAA
+      >
+      FLOATPOS 0 0 0 0
+      FXID {DD4FF432-973B-33B5-2BE4-344842AA012F}
+      WAK 0 0
+    >
+    <ITEM
+      POSITION 0
+      SNAPOFFS 0
+      LENGTH 6
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 0
+      IGUID {F782E5BC-9008-48F4-92B5-45E3CB578408}
+      IID 3
+      NAME 01-MIDI
+      VOLPAN 1 0 1 -1
+      SOFFS 0 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {0CCBCAA6-CFEF-C0E5-9FB6-0F61CDB30AFF}
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        CCINTERP 32
+        POOLEDEVTS {65ADD401-D033-6410-2FBC-1B526453DF68}
+        e 0 e0 2c 06
+        ENV 3 0 0
+        e 0 90 60 60
+        e 720 e0 78 7e
+        ENV 4 0 0
+        e 240 e0 4a 41
+        ENV 3 0 0
+        e 0 80 60 00
+        e 960 e0 2c 06
+        ENV 3 0 0
+        e 0 90 60 60
+        e 720 e0 78 7e
+        ENV 4 0 0
+        e 240 e0 4a 41
+        ENV 3 0 0
+        e 0 80 60 00
+        e 960 e0 2c 06
+        ENV 3 0 0
+        e 0 90 60 60
+        e 720 e0 78 7e
+        ENV 4 0 0
+        e 240 e0 4a 41
+        ENV 3 0 0
+        e 0 80 60 00
+        E 6720 b0 7b 00
+        CCINTERP 32
+        CHASE_CC_TAKEOFFS 1
+        GUID {BC6A73AD-6E3C-CA89-9458-50A8743B005E}
+        IGNTEMPO 0 120 4 4
+        SRCCOLOR 2
+        EVTFILTER 0 -1 -1 -1 -1 0 0 0 0 -1 -1 -1 -1 0 -1 0 -1 -1
+        VELLANE 128 146 0 0 1
+        CFGEDITVIEW -274.804847 0.141919 9 12 0 0 0 0 0 0.5
+        KEYSNAP 0
+        TRACKSEL 0
+        CFGEDIT 1 1 0 1 1 0 1 1 1 1 1 0.25 0 0 0 0 0 0 0 2 0 0 0 1 0 0.5 0 0 1 64
+      >
+    >
+  >
+>
