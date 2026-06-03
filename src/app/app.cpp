@@ -75,8 +75,8 @@ bool App::_init(std::string _display_server, std::uint8_t const &_fps)
     if (!this->_gui._init(this->_window, this->_gpu_device)) { return false; }
     this->_gui._set_debug_text(std::format("Current display server: ({}).", _display_server.c_str()));
     InputManager::_get_singleton()._load_config(INPUT_PATH);
-    if (!AudioManager::_get_singleton()._create_custom_score()) { return false; }
-    // if (!AudioManager::_get_singleton()._load_wav(AUDIO_PATH)) { return false; }
+    // if (!AudioManager::_get_singleton()._create_custom_score()) { return false; }
+    if (!AudioManager::_get_singleton()._load_wav(AUDIO_PATH)) { return false; }
     // [7] Set FPS
 #if defined(_WIN32) || defined(_WIN64)
     _display_server = "windows";

@@ -27,5 +27,6 @@ private:
     const unsigned int _sample_rate = 44100;
     std::uint8_t *_wav_data = nullptr;
     std::uint32_t _wav_data_len = 0;
+    SDL_AudioStream *_aud_stream = nullptr;
 };
 

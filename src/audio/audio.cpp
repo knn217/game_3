@@ -14,12 +14,6 @@ module audio.manager;
 import utils;
 import sound.track;
 
-static SDL_AudioStream *stream = NULL;
-static int current_sine_sample = 0;
-static int note_sample_counter = 0;
-static int note_index = 0;
-static int in_silence = 0;
-
 /* C major scale: do re mi fa sol la si do */
 static const float notes[] = {
     PITCH_C(4), // do
@@ -34,36 +28,36 @@ static const float notes[] = {
 
 #define NUM_NOTES (sizeof(notes)/sizeof(notes[0]))
 
-static void SDLCALL feed_wav(void *userdata, SDL_AudioStream *astream, int additional_amount, int total_amount)
+static void SDLCALL feed_wav(void *_user_data, SDL_AudioStream *_audio_stream, int _additional_amount, int _total_amount)
 {
-    AudioManager::_get_singleton()._feed_wav(userdata, astream, additional_amount, total_amount);
+    AudioManager::_get_singleton()._feed_wav(_user_data, _audio_stream, _additional_amount, _total_amount);
 }
 
-static void SDLCALL feed_audio_stream(void *userdata, SDL_AudioStream *astream, int additional_amount, int total_amount)
+static void SDLCALL feed_audio_stream(void *_user_data, SDL_AudioStream *_audio_stream, int _additional_amount, int _total_amount)
 {
-    AudioManager::_get_singleton()._feed_audio_stream(userdata, astream, additional_amount, total_amount);
+    AudioManager::_get_singleton()._feed_audio_stream(_user_data, _audio_stream, _additional_amount, _total_amount);
 }
 
 // ==============================================================================
-void AudioManager::_feed_wav(void *userdata, SDL_AudioStream *astream, int additional_amount, int total_amount)
+void AudioManager::_feed_wav(void *_user_data, SDL_AudioStream *_audio_stream, int _additional_amount, int _total_amount)
 {
-    if (SDL_GetAudioStreamQueued(stream) < (int)this->_wav_data_len) {
-        /* feed more data to the stream. It will queue at the end, and trickle out as the hardware needs more data. */
-        SDL_PutAudioStreamData(stream, this->_wav_data, this->_wav_data_len);
-    }
+    // feed more data to the stream. It will queue at the end, and trickle out as the hardware needs more data.
+    // This function internally handles large data, up to 1GB
+    SDL_PutAudioStreamData(_audio_stream, this->_wav_data, this->_wav_data_len);
 }
 
-void AudioManager::_feed_audio_stream(void *userdata, SDL_AudioStream *astream, int additional_amount, int total_amount)
+void AudioManager::_feed_audio_stream(void *_user_data, SDL_AudioStream *_audio_stream, int _additional_amount, int _total_amount)
 {
-    int nBufferFrames = additional_amount / (sizeof(float) * this->_channels);
-    std::vector<float> buffer(nBufferFrames * this->_channels);
+    int buffer_frames = _additional_amount / (sizeof(float) * this->_channels);
+    std::vector<float> buffer(buffer_frames * this->_channels);
     this->_synth.fillBufferOfFloats(
         buffer.data(),
-        nBufferFrames,
+        buffer_frames,
         this->_channels
     );
+    // This function internally handles large data, up to 1GB
     SDL_PutAudioStreamData(
-        astream,
+        _audio_stream,
         buffer.data(),
         buffer.size() * sizeof(float)
     );
@@ -80,14 +74,14 @@ bool AudioManager::_create_custom_score()
     spec.channels = this->_channels;
     spec.format = SDL_AUDIO_F32;
     spec.freq = this->_sample_rate;
-    stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, feed_audio_stream, NULL);
-    if (!stream) {
+    this->_aud_stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, feed_audio_stream, NULL);
+    if (!this->_aud_stream) {
         Utils::debug_printf("Couldn't create audio stream: %s", SDL_GetError());
         return false;
     }
 
-    /* SDL_OpenAudioDeviceStream starts the device paused. You have to tell it to start! */
-    SDL_ResumeAudioStreamDevice(stream);
+    // SDL_OpenAudioDeviceStream starts the device paused. You have to tell it to start!
+    SDL_ResumeAudioStreamDevice(this->_aud_stream);
 
     return true;
 }
@@ -103,14 +97,14 @@ bool AudioManager::_load_wav(std::string const &_wav_path)
         return false;
     }
     // create stream
-    stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, feed_wav, NULL);
-    if (!stream) {
+    this->_aud_stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, feed_wav, NULL);
+    if (!this->_aud_stream) {
         Utils::debug_printf("Couldn't create audio stream: %s", SDL_GetError());
         return false;
     }
 
     /* SDL_OpenAudioDeviceStream starts the device paused. You have to tell it to start! */
-    SDL_ResumeAudioStreamDevice(stream);
+    SDL_ResumeAudioStreamDevice(this->_aud_stream);
 
     return true;
 }

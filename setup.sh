@@ -4,6 +4,7 @@ SCRIPTDIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 
 CMAKE_CONFIG=Debug
 BUILD=false
+LOG_LEVEL=STATUS
 UPDATE_PACKAGE=false
 RUN=false
 TEST=false
@@ -34,6 +35,7 @@ parse(){
     local SHORT_OPTS="
     c:
     b
+    v
     u
     r
     t
@@ -42,6 +44,7 @@ parse(){
     local LONG_OPTS="
     config:,
     build,
+    verbose,
     update,
     run,
     test,
@@ -59,13 +62,14 @@ parse(){
     echo "$@"
 
     while true; do
-        case "$1" in
-            -c | --config ) CMAKE_CONFIG="$2"; shift 2 ;;
-            -b | --build )  BUILD=true; shift ;;
-            -u | --update ) UPDATE_PACKAGE=true; shift ;;
-            -r | --run )    RUN=true; shift ;;
-            -t | --test )   TEST=true; shift ;;
-            -j | --jobs )   JOBS="$2"; shift 2 ;;
+        case "$1" in 
+            -c | --config )  CMAKE_CONFIG="$2"; shift 2 ;;
+            -b | --build )   BUILD=true; shift ;;
+            -v | --verbose ) LOG_LEVEL=VERBOSE; shift ;;
+            -u | --update )  UPDATE_PACKAGE=true; shift ;;
+            -r | --run )     RUN=true; shift ;;
+            -t | --test )    TEST=true; shift ;;
+            -j | --jobs )    JOBS="$2"; shift 2 ;;
             -- ) shift; break ;;
             * ) break ;;
         esac
@@ -83,6 +87,7 @@ choices(){
     echo "OS:               $OSTYPE"
     echo "CMAKE_CONFIG:     $CMAKE_CONFIG"
     echo "BUILD:            $BUILD"
+    echo "LOG_LEVEL:        $LOG_LEVEL"
     echo "UPDATE_PACKAGE:   $UPDATE_PACKAGE"
     echo "RUN:              $RUN"
     echo "TEST:             $TEST"
@@ -224,9 +229,13 @@ build(){
         # The extra flags beside libc++ is for linking clang libraries statically, these libs are not native on linux systems
         -DCMAKE_EXE_LINKER_FLAGS="-stdlib=libc++ -static-libstdc++ -static-libgcc"
         -G Ninja
-        # --log-level=VERBOSE
-        # --trace-expand
     )
+    if [ "$LOG_LEVEL" = "VERBOSE" ]; then
+        COMMON_SETTINGS+=(
+            --log-level=$LOG_LEVEL
+            --trace-expand
+        )
+    fi
     cmake "${COMMON_SETTINGS[@]}" || exit $?
     cmake --build ./ --parallel ${JOBS} || exit $?
 
