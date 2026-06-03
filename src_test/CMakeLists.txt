@@ -70,8 +70,6 @@ endif()
 # link libs
 target_link_libraries(${TEST_EXE} PRIVATE
     ${DEP_TARGETS}
-    SDL3::SDL3-static
-    GameNetworkingSockets::static
     GTest::gtest_main
     input_lite
     ${INPUT_LITE_PLATFORM_LIBS}

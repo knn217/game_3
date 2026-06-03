@@ -85,6 +85,10 @@ FetchContent_Declare(sdl
     GIT_TAG        e1371dcd6d1320a701bd2236f4592692a610e982
     # SOURCE_DIR     ${CMAKE_SOURCE_DIR}/../SDL
 )
+FetchContent_Declare(sdl_mixer
+    GIT_REPOSITORY https://github.com/libsdl-org/SDL_mixer.git
+    GIT_TAG        ca22a9892efe0aa965dbc44d81ec0d0f54722827
+)
 FetchContent_Declare(imgui
     GIT_REPOSITORY https://github.com/ocornut/imgui.git
     GIT_TAG        1bcc23ef123869240971427902b32109c8157e24
@@ -168,6 +172,7 @@ set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
 # Make dependencies avalable
 FetchContent_MakeAvailable(
     sdl
+    sdl_mixer
     imgui
     glm
     flatbuffers
@@ -279,6 +284,7 @@ file(GLOB_RECURSE DEP_SOURCES CONFIGURE_DEPENDS
 
 set(DEP_INCLUDE_DIRS 
     ${sdl_SOURCE_DIR}/include
+    ${sdl_mixer_SOURCE_DIR}/include
     ${imgui_SOURCE_DIR}
     ${glm_SOURCE_DIR}
     ${glaze_SOURCE_DIR}/include
@@ -298,6 +304,9 @@ set(DEP_INCLUDE_DIRS
 set(DEP_TARGETS 
     # cycfi::infra
     Tonic
+    SDL3::SDL3-static
+    SDL3_mixer-static
+    GameNetworkingSockets::static
     )
 
 # Add subdirectories at the end, so that they can detect the fetched contents
