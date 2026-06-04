@@ -40,6 +40,12 @@ void SDLCALL stop_callback_destroy(void *_user_data, MIX_Track *_track)
     MIX_DestroyTrack(_track);
 }
 
+void SDLCALL stop_callback_loop(void *_user_data, MIX_Track *_track)
+{
+    stop_callback_destroy(_user_data, _track);
+    AudioManager::_get_singleton()._loop_audio_file();
+}
+
 // ==============================================================================
 bool AudioManager::_init()
 {
@@ -100,6 +106,15 @@ bool AudioManager::_create_custom_score()
 bool AudioManager::_play_audio_file(std::string const &_file_path)
 {
     return this->_load_audio_file(_file_path, stop_callback_destroy);
+}
+
+bool AudioManager::_loop_audio_file(std::string const &_file_path)
+{
+    if (this->_looping) {
+        // Stop current loop 1st
+    }
+    this->_loop_file = _file_path;
+    return this->_load_audio_file(this->_loop_file, stop_callback_loop);
 }
 
 bool AudioManager::_load_audio_file(std::string const &_file_path, MIX_TrackStoppedCallback const &_callback)

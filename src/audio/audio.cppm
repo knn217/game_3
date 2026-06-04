@@ -19,6 +19,8 @@ public:
     bool _init();
     bool _create_custom_score();
     bool _play_audio_file(std::string const &_file_path);
+    bool _loop_audio_file(std::string const &_file_path);
+    bool _loop_audio_file() { return this->_loop_audio_file(this->_loop_file); }
     void _feed_audio_stream(void *userdata, SDL_AudioStream *astream, int additional_amount, int total_amount);
 private:
     bool _load_audio_file(std::string const &_file_path, MIX_TrackStoppedCallback const &_callback);
@@ -33,5 +35,7 @@ private:
     SDL_AudioStream *_aud_stream = nullptr;
 
     MIX_Mixer *_mixer = nullptr;
+    std::string _loop_file = "";
+    bool _looping = false;
 };
 
