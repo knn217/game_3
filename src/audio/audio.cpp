@@ -4,6 +4,7 @@ module;
 
 // Dependencies
 #include <SDL3/SDL.h>
+#include <SDL3_mixer/SDL_mixer.h>
 #include <Tonic.h>
 
 // C++standard
@@ -28,22 +29,32 @@ static const float notes[] = {
 
 #define NUM_NOTES (sizeof(notes)/sizeof(notes[0]))
 
-static void SDLCALL feed_wav(void *_user_data, SDL_AudioStream *_audio_stream, int _additional_amount, int _total_amount)
-{
-    AudioManager::_get_singleton()._feed_wav(_user_data, _audio_stream, _additional_amount, _total_amount);
-}
-
 static void SDLCALL feed_audio_stream(void *_user_data, SDL_AudioStream *_audio_stream, int _additional_amount, int _total_amount)
 {
     AudioManager::_get_singleton()._feed_audio_stream(_user_data, _audio_stream, _additional_amount, _total_amount);
 }
 
-// ==============================================================================
-void AudioManager::_feed_wav(void *_user_data, SDL_AudioStream *_audio_stream, int _additional_amount, int _total_amount)
+void SDLCALL stop_callback_destroy(void *_user_data, MIX_Track *_track)
 {
-    // feed more data to the stream. It will queue at the end, and trickle out as the hardware needs more data.
-    // This function internally handles large data, up to 1GB
-    SDL_PutAudioStreamData(_audio_stream, this->_wav_data, this->_wav_data_len);
+    MIX_DestroyAudio(MIX_GetTrackAudio(_track));
+    MIX_DestroyTrack(_track);
+}
+
+// ==============================================================================
+bool AudioManager::_init()
+{
+    Tonic::setSampleRate(this->_sample_rate);
+    if (!MIX_Init()) {
+        Utils::debug_printf("Couldn't init SDL_mixer library: %s", SDL_GetError());
+        return false;
+    }
+    // Create a mixer on the default audio device. Don't care about the specific audio format.
+    this->_mixer = MIX_CreateMixerDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, NULL);
+    if (!this->_mixer) {
+        Utils::debug_printf("Couldn't create mixer on default device: %s", SDL_GetError());
+        return false;
+    }
+    return true;
 }
 
 void AudioManager::_feed_audio_stream(void *_user_data, SDL_AudioStream *_audio_stream, int _additional_amount, int _total_amount)
@@ -86,25 +97,31 @@ bool AudioManager::_create_custom_score()
     return true;
 }
 
-bool AudioManager::_load_wav(std::string const &_wav_path)
+bool AudioManager::_play_audio_file(std::string const &_file_path)
 {
-    Utils::debug_printf("Loading wav file: %s", _wav_path.c_str());
-    /* Load the .wav file from wherever the app is being run from. */
-    SDL_AudioSpec spec;
-    // load WAV
-    if (!SDL_LoadWAV(_wav_path.c_str(), &spec, &this->_wav_data, &this->_wav_data_len)) {
-        Utils::debug_printf("Couldn't load .wav file: %s", SDL_GetError());
-        return false;
-    }
-    // create stream
-    this->_aud_stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, feed_wav, NULL);
-    if (!this->_aud_stream) {
-        Utils::debug_printf("Couldn't create audio stream: %s", SDL_GetError());
-        return false;
-    }
+    return this->_load_audio_file(_file_path, stop_callback_destroy);
+}
 
-    /* SDL_OpenAudioDeviceStream starts the device paused. You have to tell it to start! */
-    SDL_ResumeAudioStreamDevice(this->_aud_stream);
+bool AudioManager::_load_audio_file(std::string const &_file_path, MIX_TrackStoppedCallback const &_callback)
+{
+    Utils::debug_printf("Loading audio file: %s", _file_path.c_str());
+    // Load audio file into mixer by path
+    MIX_Audio *audio = MIX_LoadAudio(this->_mixer, _file_path.c_str(), false);
+    if (!audio) {
+        Utils::debug_printf("Couldn't load %s: %s", _file_path.c_str(), SDL_GetError());
+        return false;
+    }
+    // Create track
+    MIX_Track *track = MIX_CreateTrack(this->_mixer);
+    if (!track) {
+        Utils::debug_printf("Couldn't create a mixer track: %s", SDL_GetError());
+        return false;
+    }
+    MIX_SetTrackAudio(track, audio);
+    // Play track immediately
+    MIX_PlayTrack(track, 0);
+    MIX_SetTrackStoppedCallback(track, _callback, nullptr);
 
     return true;
 }
+
