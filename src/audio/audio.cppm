@@ -10,7 +10,10 @@ module;
 export module audio.manager;
 
 import singleton;
+import utils;
 
+using Tags   = std::vector<std::string>;
+using Tracks = std::vector<MIX_Track*>;
 export class AudioManager : public Singleton<AudioManager> {
 public:
     AudioManager(){}
@@ -20,13 +23,12 @@ public:
     bool _create_custom_score();
     bool _play_audio_file(std::string const &_file_path);
     bool _loop_audio_file(std::string const &_file_path);
-    bool _loop_audio_file() { return this->_loop_audio_file(this->_loop_file); }
     void _feed_audio_stream(void *userdata, SDL_AudioStream *astream, int additional_amount, int total_amount);
 private:
-    bool _load_audio_file(std::string const &_file_path, MIX_TrackStoppedCallback const &_callback);
+    bool _load_audio_file(std::string const &_file_path, MIX_TrackStoppedCallback const &_callback, SDL_PropertiesID const &_options, Tags const &_tags = {});
+    void _destroy_tag(std::string const &_tag);
+    Tracks _get_tagged_tracks(std::string const &_tag);
 private:
-    // TODO: Find a way to fix c++20 module .cppm compatibility with tonic if possible
-    // Temporary passing with void* for now, but dangerous
     Tonic::Synth _synth{};
     const int _channels = 1; // 2 for stereo, 1 for mono
     const unsigned int _sample_rate = 44100;
@@ -35,7 +37,5 @@ private:
     SDL_AudioStream *_aud_stream = nullptr;
 
     MIX_Mixer *_mixer = nullptr;
-    std::string _loop_file = "";
-    bool _looping = false;
 };
 

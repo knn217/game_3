@@ -29,21 +29,22 @@ static const float notes[] = {
 
 #define NUM_NOTES (sizeof(notes)/sizeof(notes[0]))
 
+#define TAG_LOOP        "loop"
+#define TAG_PLAY        "play"
+#define TAG_FILE        "file"
+#define TAG_BACKGROUND  "background"
+
 static void SDLCALL feed_audio_stream(void *_user_data, SDL_AudioStream *_audio_stream, int _additional_amount, int _total_amount)
 {
     AudioManager::_get_singleton()._feed_audio_stream(_user_data, _audio_stream, _additional_amount, _total_amount);
 }
 
+void SDLCALL stop_callback_empty(void *_user_data, MIX_Track *_track) {}
+
 void SDLCALL stop_callback_destroy(void *_user_data, MIX_Track *_track)
 {
-    MIX_DestroyAudio(MIX_GetTrackAudio(_track));
+    MIX_DestroyAudio(MIX_GetTrackAudio(_track)); // Destroy audio too, this count as leak if not cleaned
     MIX_DestroyTrack(_track);
-}
-
-void SDLCALL stop_callback_loop(void *_user_data, MIX_Track *_track)
-{
-    stop_callback_destroy(_user_data, _track);
-    AudioManager::_get_singleton()._loop_audio_file();
 }
 
 // ==============================================================================
@@ -105,19 +106,31 @@ bool AudioManager::_create_custom_score()
 
 bool AudioManager::_play_audio_file(std::string const &_file_path)
 {
-    return this->_load_audio_file(_file_path, stop_callback_destroy);
+    return this->_load_audio_file(_file_path, stop_callback_destroy, 0, {_file_path, TAG_FILE, TAG_PLAY});
 }
 
 bool AudioManager::_loop_audio_file(std::string const &_file_path)
 {
-    if (this->_looping) {
-        // Stop current loop 1st
+    // Destroy the previous loop tracks, and duplicated tracks that is tagged with this file
+    this->_destroy_tag(_file_path);
+    this->_destroy_tag(TAG_LOOP);
+    // Create option for looping
+    SDL_PropertiesID options = 0;
+    options = SDL_CreateProperties();
+    if (!options) {
+        Utils::debug_printf("Couldn't create play options: %s", SDL_GetError());
+        return false;
     }
-    this->_loop_file = _file_path;
-    return this->_load_audio_file(this->_loop_file, stop_callback_loop);
+    SDL_SetNumberProperty(options, MIX_PROP_PLAY_LOOPS_NUMBER, -1);
+    if (!this->_load_audio_file(_file_path, stop_callback_empty, options, {_file_path, TAG_FILE, TAG_LOOP})) {
+        Utils::debug_printf("Failed to load audio file");
+        return false;
+    }
+    SDL_DestroyProperties(options);
+    return true;
 }
 
-bool AudioManager::_load_audio_file(std::string const &_file_path, MIX_TrackStoppedCallback const &_callback)
+bool AudioManager::_load_audio_file(std::string const &_file_path, MIX_TrackStoppedCallback const &_callback, SDL_PropertiesID const &_options, Tags const &_tags)
 {
     Utils::debug_printf("Loading audio file: %s", _file_path.c_str());
     // Load audio file into mixer by path
@@ -133,10 +146,32 @@ bool AudioManager::_load_audio_file(std::string const &_file_path, MIX_TrackStop
         return false;
     }
     MIX_SetTrackAudio(track, audio);
+    // Set track tags
+    for (auto const &_tag : _tags) { MIX_TagTrack(track, _tag.c_str()); }
     // Play track immediately
-    MIX_PlayTrack(track, 0);
+    MIX_PlayTrack(track, _options);
+    SDL_DestroyProperties(_options);
     MIX_SetTrackStoppedCallback(track, _callback, nullptr);
 
     return true;
 }
 
+Tracks AudioManager::_get_tagged_tracks(std::string const &_tag)
+{
+    int count = 0;
+    MIX_Track** tracks = MIX_GetTaggedTracks(this->_mixer, _tag.c_str(), &count);
+    if (!tracks || count <= 0){
+        // Return empty list
+        return {};
+    }
+    return Tracks(tracks, tracks + count);
+}
+
+void AudioManager::_destroy_tag(std::string const &_tag)
+{
+    Tracks tracks = this->_get_tagged_tracks(TAG_LOOP);
+    for (auto const &_track : tracks) {
+        MIX_StopTrack(_track, 0); // Stop track for safety
+        stop_callback_destroy(nullptr, _track);
+    }
+}
