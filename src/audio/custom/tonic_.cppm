@@ -1,4 +1,7 @@
 module;
+// Local headers
+#include "../utils/pitch.h"
+
 // Dependencies
 #include <Tonic.h>
 
@@ -39,6 +42,10 @@ namespace Tonic_{
                 this->_is_running = true;
             }
             if (this->_stop_trigger.tick(context).triggered){
+                this->_is_running = false;
+            }
+            if (DUR_ENDING == this->_durs[this->_iter]){
+                // Utils::debug_printf("Metronome ends now");
                 this->_is_running = false;
             }
             if (this->_is_running)

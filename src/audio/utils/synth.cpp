@@ -1,4 +1,7 @@
 module;
+// Local headers
+#include "./pitch.h"
+
 // Dependencies
 #include <Tonic.h>
 

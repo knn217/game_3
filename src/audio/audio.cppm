@@ -20,7 +20,7 @@ public:
     ~AudioManager(){}
 
     bool _init();
-    bool _create_custom_score();
+    bool _play_custom_score();
     bool _play_audio_file(std::string const &_file_path);
     bool _loop_audio_file(std::string const &_file_path);
     void _feed_audio_stream(void *userdata, SDL_AudioStream *astream, int additional_amount, int total_amount);
@@ -32,9 +32,6 @@ private:
     Tonic::Synth _synth{};
     const int _channels = 1; // 2 for stereo, 1 for mono
     const unsigned int _sample_rate = 44100;
-    std::uint8_t *_wav_data = nullptr;
-    std::uint32_t _wav_data_len = 0;
-    SDL_AudioStream *_aud_stream = nullptr;
 
     MIX_Mixer *_mixer = nullptr;
 };

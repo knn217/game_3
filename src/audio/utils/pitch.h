@@ -12,3 +12,5 @@
 #define PITCH_A(octave)  ((27.50f) * (1 << (octave)))
 #define PITCH_AS(octave) ((29.14f) * (1 << (octave)))
 #define PITCH_B(octave)  ((30.87f) * (1 << (octave)))
+
+#define DUR_ENDING 0

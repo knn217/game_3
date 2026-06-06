@@ -34,11 +34,6 @@ static const float notes[] = {
 #define TAG_FILE        "file"
 #define TAG_BACKGROUND  "background"
 
-static void SDLCALL feed_audio_stream(void *_user_data, SDL_AudioStream *_audio_stream, int _additional_amount, int _total_amount)
-{
-    AudioManager::_get_singleton()._feed_audio_stream(_user_data, _audio_stream, _additional_amount, _total_amount);
-}
-
 void SDLCALL stop_callback_empty(void *_user_data, MIX_Track *_track) {}
 
 void SDLCALL stop_callback_destroy(void *_user_data, MIX_Track *_track)
@@ -64,27 +59,11 @@ bool AudioManager::_init()
     return true;
 }
 
-void AudioManager::_feed_audio_stream(void *_user_data, SDL_AudioStream *_audio_stream, int _additional_amount, int _total_amount)
-{
-    int buffer_frames = _additional_amount / (sizeof(float) * this->_channels);
-    std::vector<float> buffer(buffer_frames * this->_channels);
-    this->_synth.fillBufferOfFloats(
-        buffer.data(),
-        buffer_frames,
-        this->_channels
-    );
-    // This function internally handles large data, up to 1GB
-    SDL_PutAudioStreamData(
-        _audio_stream,
-        buffer.data(),
-        buffer.size() * sizeof(float)
-    );
-}
-
-bool AudioManager::_create_custom_score()
+bool AudioManager::_play_custom_score()
 {
     // --------- MAKE A TRACK HERE -----------
-    this->_synth.setOutputGen(Sound::track_1() * 0.5);
+    float dur_sum = 0;
+    this->_synth.setOutputGen(Sound::track_1(dur_sum) * 0.5);
     /* We're just playing a single thing here, so we'll use the simplified option.
        We are always going to feed audio in as mono, float32 data at 8000Hz.
        The stream will convert it to whatever the hardware wants on the other side. */
@@ -92,14 +71,27 @@ bool AudioManager::_create_custom_score()
     spec.channels = this->_channels;
     spec.format = SDL_AUDIO_F32;
     spec.freq = this->_sample_rate;
-    this->_aud_stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, feed_audio_stream, NULL);
-    if (!this->_aud_stream) {
+    SDL_AudioStream *audio_stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, nullptr, nullptr);
+    if (!audio_stream) {
         Utils::debug_printf("Couldn't create audio stream: %s", SDL_GetError());
         return false;
     }
-
+    // Calculate the exact audio buffer length from duration and sample rate
+    int buffer_frames = dur_sum * this->_sample_rate;
+    std::vector<float> buffer(buffer_frames * this->_channels);
+    this->_synth.fillBufferOfFloats(
+        buffer.data(),
+        buffer_frames,
+        this->_channels
+    );
+    // Put data into buffer, this function internally handles large data, up to 1GB
+    SDL_PutAudioStreamData(
+        audio_stream,
+        buffer.data(),
+        buffer.size() * sizeof(float)
+    );
     // SDL_OpenAudioDeviceStream starts the device paused. You have to tell it to start!
-    SDL_ResumeAudioStreamDevice(this->_aud_stream);
+    SDL_ResumeAudioStreamDevice(audio_stream);
 
     return true;
 }
