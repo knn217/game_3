@@ -90,8 +90,15 @@ bool AudioManager::_play_custom_score()
         buffer.data(),
         buffer.size() * sizeof(float)
     );
-    // SDL_OpenAudioDeviceStream starts the device paused. You have to tell it to start!
-    SDL_ResumeAudioStreamDevice(audio_stream);
+    // Play this audio stream through SDL mixer
+    MIX_Track *track = MIX_CreateTrack(this->_mixer);
+    if (!track) {
+        Utils::debug_printf("Couldn't create a mixer track: %s", SDL_GetError());
+        return false;
+    }
+    MIX_SetTrackAudioStream(track, audio_stream);
+    MIX_SetTrackStoppedCallback(track, stop_callback_destroy, nullptr);
+    MIX_PlayTrack(track, 0);
 
     return true;
 }
