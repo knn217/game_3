@@ -18,6 +18,8 @@ import language;
 import utils;
 import network;
 import interact;
+// For testing audio loop
+import audio.manager;
 
 #define FONT_PATH           "./resources/font/"
 #define FONT_DEFAULT        FONT_PATH "NotoSans-Regular.ttf"
@@ -165,6 +167,9 @@ void Gui::_scale()
 
 void Gui::_switch_menu(Event::Button const &_button_event)
 {
+    // Restart loop audio when switch menu
+    AudioManager::_get_singleton()._loop_audio_file("./resources/audio/example.wav");
+    // ----------------------------
     if (!_button_event._subscriber_ids.contains(Utils::get_type_id<Gui>())) {
         Utils::debug_printf("[Gui] Event's subscriber ID found in this event, ignoring");
         return;
