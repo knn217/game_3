@@ -60,9 +60,9 @@ bool AudioManager::_init()
     return true;
 }
 
-bool AudioManager::_play_custom_score()
+bool AudioManager::_play_custom_track()
 {
-    Utils::debug_printf("Playing custom score");
+    Utils::debug_printf("Playing custom track");
     // --------- MAKE A TRACK HERE -----------
     float dur_sum = 0;
     this->_synth.setOutputGen(Sound::track_1(dur_sum) * 0.5);

@@ -20,7 +20,7 @@ public:
     ~AudioManager(){}
 
     bool _init();
-    bool _play_custom_score();
+    bool _play_custom_track();
     bool _play_audio_file(std::string const &_file_path);
     bool _loop_audio_file(std::string const &_file_path);
 private:
