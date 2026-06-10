@@ -38,6 +38,7 @@ void SDLCALL stop_callback_empty(void *_user_data, MIX_Track *_track) {}
 
 void SDLCALL stop_callback_destroy(void *_user_data, MIX_Track *_track)
 {
+    Utils::debug_printf("Destroying track");
     MIX_DestroyAudio(MIX_GetTrackAudio(_track)); // Destroy audio too, this count as leak if not cleaned
     MIX_DestroyTrack(_track);
 }
@@ -61,6 +62,7 @@ bool AudioManager::_init()
 
 bool AudioManager::_play_custom_score()
 {
+    Utils::debug_printf("Playing custom score");
     // --------- MAKE A TRACK HERE -----------
     float dur_sum = 0;
     this->_synth.setOutputGen(Sound::track_1(dur_sum) * 0.5);
@@ -90,6 +92,7 @@ bool AudioManager::_play_custom_score()
         buffer.data(),
         buffer.size() * sizeof(float)
     );
+    Utils::debug_printf("Buffer size: %u", buffer.size());
     // Play this audio stream through SDL mixer
     MIX_Track *track = MIX_CreateTrack(this->_mixer);
     if (!track) {

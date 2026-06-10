@@ -23,15 +23,16 @@ public:
     bool _play_custom_score();
     bool _play_audio_file(std::string const &_file_path);
     bool _loop_audio_file(std::string const &_file_path);
-    void _feed_audio_stream(void *userdata, SDL_AudioStream *astream, int additional_amount, int total_amount);
 private:
     bool _load_audio_file(std::string const &_file_path, MIX_TrackStoppedCallback const &_callback, SDL_PropertiesID const &_options, Tags const &_tags = {});
     void _destroy_tag(std::string const &_tag);
     Tracks _get_tagged_tracks(std::string const &_tag);
 private:
     Tonic::Synth _synth{};
-    const int _channels = 1; // 2 for stereo, 1 for mono
-    const unsigned int _sample_rate = 44100;
+    // Recommended for SDL mixer: channels = 2; sample_rate = 48000
+    // SDL mixer actively overwrite the setting into this if load SDL_AudioStream directly into track
+    const int _channels = 2; // 2 for stereo, 1 for mono
+    const unsigned int _sample_rate = 48000;
 
     MIX_Mixer *_mixer = nullptr;
 };
