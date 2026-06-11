@@ -36,7 +36,7 @@ namespace Sound{
             {._pitch=PITCH_E(4), ._amp=1.00, ._dur=0.40, ._env=0},
             {._pitch=PITCH_A(4), ._amp=1.00, ._dur=0.60, ._env=0},
             {._pitch=PITCH_E(5), ._amp=1.00, ._dur=0.80, ._env=0},
-            {._dur=DUR_ENDING},
+            // {._dur=DUR_ENDING},
         };
         _dur_sum = get_dur_sum(notes);
         return Synths::delay_filter(Synths::synth_simple(notes));
