@@ -16,6 +16,9 @@ Meshing + raycast hybrid
 - Raytrace only at mesh pixels
 - Access world data in GPU buffer to decide color at frag stage -> this is why ignore texture sameness when meshing
 
+<!-- Fixes -->
+- The track 1 synth sounds off, like it goes into an envelope each loop (amp up, then down in later loops), need to investigate
+
 <!-- TODO -->
 - Learn chuck examples: https://github.com/vscomputer/chuck-examples.git
 - Add c++ synthesis lib for dynamically synthed speech into SDL3 audio stream

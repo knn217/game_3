@@ -57,6 +57,11 @@ static void SDLCALL feed_audio_stream(void *_user_data, SDL_AudioStream *_audio_
 
 void SDLCALL stop_callback_empty(void *_user_data, MIX_Track *_track) {}
 
+void SDLCALL stop_callback_clean_synth(void *_user_data, MIX_Track *_track) {
+    Tonic::Synth* synth_ptr = static_cast<Tonic::Synth*>(_user_data);
+    delete synth_ptr;
+}
+
 void SDLCALL stop_callback_destroy(void *_user_data, MIX_Track *_track)
 {
     Utils::debug_printf("Destroying track");
@@ -88,7 +93,8 @@ void AudioManager::_feed_audio_stream(void *_user_data, SDL_AudioStream *_audio_
     Utils::debug_printf("Feeding audio stream");
     int buffer_frames = _additional_amount / (sizeof(float) * this->_channels);
     std::vector<float> buffer(buffer_frames * this->_channels);
-    this->_synth.fillBufferOfFloats(
+    Tonic::Synth* synth_ptr = static_cast<Tonic::Synth*>(_user_data);
+    synth_ptr->fillBufferOfFloats(
         buffer.data(),
         buffer_frames,
         this->_channels
@@ -106,7 +112,8 @@ bool AudioManager::_play_custom_track()
     Utils::debug_printf("Playing custom track");
     // --------- MAKE A TRACK HERE -----------
     float dur_sum = 0;
-    this->_synth.setOutputGen(Sound::track_1(dur_sum) * 0.5);
+    Tonic::Synth synth{};
+    synth.setOutputGen(Sound::track_1(dur_sum) * 0.5);
     SDL_AudioSpec spec;
     spec.channels = this->_channels;
     spec.format = SDL_AUDIO_F32;
@@ -120,7 +127,7 @@ bool AudioManager::_play_custom_track()
     // Send the entire track once
     int buffer_frames = dur_sum * this->_sample_rate;
     std::vector<float> buffer(buffer_frames * this->_channels);
-    this->_synth.fillBufferOfFloats(
+    synth.fillBufferOfFloats(
         buffer.data(),
         buffer_frames,
         this->_channels
@@ -154,13 +161,14 @@ bool AudioManager::_loop_custom_track()
     this->_destroy_tag(TAG_LOOP);
     // --------- MAKE A TRACK HERE -----------
     float dur_sum = 0;
-    this->_synth.setOutputGen(Sound::track_1(dur_sum) * 0.5);
+    Tonic::Synth *synth_ptr = new Tonic::Synth();
+    synth_ptr->setOutputGen(Sound::track_1(dur_sum) * 0.5);
     SDL_AudioSpec spec;
     spec.channels = this->_channels;
     spec.format = SDL_AUDIO_F32;
     spec.freq = this->_sample_rate;
     // Looping the track infinitely by calling a callback
-    SDL_AudioStream *audio_stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, feed_audio_stream, nullptr);
+    SDL_AudioStream *audio_stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, feed_audio_stream, static_cast<void*>(synth_ptr));
     if (!audio_stream) {
         Utils::debug_printf("Couldn't create audio stream: %s", SDL_GetError());
         return false;
@@ -173,7 +181,7 @@ bool AudioManager::_loop_custom_track()
     }
     clean_track_audstream(track);
     MIX_SetTrackAudioStream(track, audio_stream);
-    MIX_SetTrackStoppedCallback(track, stop_callback_empty, nullptr);
+    MIX_SetTrackStoppedCallback(track, stop_callback_clean_synth, static_cast<void*>(synth_ptr));
     MIX_TagTrack(track, TAG_LOOP);
     MIX_PlayTrack(track, 0);
     return true;
