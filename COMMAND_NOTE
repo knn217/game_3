@@ -1,0 +1,2 @@
+// Check memory leak
+valgrind --leak-check=full --show-leak-kinds=all ./build/Debug/bin/game_alpha.Linux.Debug.x86_64 > log.txt 2>&1
