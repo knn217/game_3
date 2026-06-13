@@ -26,7 +26,7 @@ public:
     bool _loop_audio_file(std::string const &_file_path);
     void _feed_audio_stream(void *userdata, SDL_AudioStream *astream, int additional_amount, int total_amount);
 private:
-    bool _load_audio_file(std::string const &_file_path, MIX_TrackStoppedCallback const &_callback, SDL_PropertiesID const &_options = 0, Tags const &_tags = {});
+    bool _file_2_track(MIX_Track* &_track, std::string const &_file_path);
     void _destroy_tag(std::string const &_tag);
     Tracks _get_tagged_tracks(std::string const &_tag);
 private:
