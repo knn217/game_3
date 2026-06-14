@@ -185,10 +185,10 @@ void App::_render(){
     SDL_GPUCommandBuffer* command_buffer = SDL_AcquireGPUCommandBuffer(this->_gpu_device);
     SDL_GPUTexture* swapchain_texture = nullptr;
     SDL_WaitAndAcquireGPUSwapchainTexture(command_buffer, this->_window, &swapchain_texture, nullptr, nullptr);
-#ifdef SHOW_3D_RENDER
+// #ifdef SHOW_3D_RENDER
     // [2] Create a render pass for pipeline
     this->_renderer._render(command_buffer, swapchain_texture);
-#endif
+// #endif
     // [3] Draw ImGui, which overlays with another render pass
     this->_gui._construct_frame(command_buffer, swapchain_texture);
     SDL_SubmitGPUCommandBuffer(command_buffer);
