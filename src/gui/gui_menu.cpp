@@ -132,6 +132,7 @@ void Gui::_menu_inputs()
 {
     GuiUtils::MenuEventsTable table{
         {
+            Event::Text{""},
             Event::Text{LanguageManager::_get_singleton()._get_entry(e_ntry__control__up).data()},
             Event::Text{LanguageManager::_get_singleton()._get_entry(e_ntry__control__down).data()},
             Event::Text{LanguageManager::_get_singleton()._get_entry(e_ntry__control__m_up).data()},
@@ -150,6 +151,7 @@ void Gui::_menu_inputs()
             Event::TextDebug{"Bits"},
         },
         {
+            Event::Text{LanguageManager::_get_singleton()._get_entry(e_ntry__player_1).data()},
             Event::ConfigKb{Utils::get_type_ids<>(), e_ntry__control__up,      0, e_control__up},
             Event::ConfigKb{Utils::get_type_ids<>(), e_ntry__control__down,    0, e_control__down},
             Event::ConfigKb{Utils::get_type_ids<>(), e_ntry__control__m_up,    0, e_control__m_up},
@@ -168,6 +170,7 @@ void Gui::_menu_inputs()
             Event::TextDebug{InputManager::_get_singleton()._get_debug_str(0)},
         },
         {
+            Event::Text{LanguageManager::_get_singleton()._get_entry(e_ntry__player_2).data()},
             Event::ConfigKb{Utils::get_type_ids<>(), e_ntry__control__up,      1, e_control__up},
             Event::ConfigKb{Utils::get_type_ids<>(), e_ntry__control__down,    1, e_control__down},
             Event::ConfigKb{Utils::get_type_ids<>(), e_ntry__control__m_up,    1, e_control__m_up},

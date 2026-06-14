@@ -172,6 +172,8 @@ LanguageVec LanguageManager::_generate_key_vector()
     key_vector[e_ntry__gui_exit] = "gui_exit";
     key_vector[e_ntry__gui_back] = "gui_back";
     key_vector[e_ntry__player] = "player";                          // gui.player
+    key_vector[e_ntry__player_1] = "player_1";
+    key_vector[e_ntry__player_2] = "player_2";
     key_vector[e_ntry__control__up] = "control__up";                // gui.controls
     key_vector[e_ntry__control__down] = "control__down";
     key_vector[e_ntry__control__m_up] = "control__m_up";

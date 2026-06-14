@@ -66,6 +66,8 @@ export enum LanguageEntry : std::size_t {
     e_ntry__gui_exit,
     e_ntry__gui_back,
     e_ntry__player,             // gui.player
+    e_ntry__player_1,
+    e_ntry__player_2,
     e_ntry__control__up,        // gui.controls
     e_ntry__control__down,
     e_ntry__control__m_up,
