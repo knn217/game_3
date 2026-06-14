@@ -15,19 +15,10 @@ module audio.manager;
 import utils;
 import sound.track;
 
-/* C major scale: do re mi fa sol la si do */
-static const float notes[] = {
-    PITCH_C(4), // do
-    PITCH_D(4), // re
-    PITCH_E(4), // mi
-    PITCH_F(4), // fa
-    PITCH_G(4), // sol
-    PITCH_A(4), // la
-    PITCH_B(4), // si
-    PITCH_C(5)  // do (high)
-};
-
-#define NUM_NOTES (sizeof(notes)/sizeof(notes[0]))
+// Recommended for SDL mixer: channels = 2; sample_rate = 48000
+// SDL mixer actively overwrite the setting into this if load SDL_AudioStream directly into track
+#define AUDIO_CHANNELS    2      // 2 for stereo, 1 for mono
+#define AUDIO_SAMPLE_RATE 48000
 
 #define TAG_LOOP        "loop"
 #define TAG_PLAY        "play"
@@ -52,7 +43,21 @@ void clean_track_audstream(MIX_Track *_track) {
 
 static void SDLCALL feed_audio_stream(void *_user_data, SDL_AudioStream *_audio_stream, int _additional_amount, int _total_amount)
 {
-    AudioManager::_get_singleton()._feed_audio_stream(_user_data, _audio_stream, _additional_amount, _total_amount);
+    Utils::debug_printf("Feeding audio stream");
+    int buffer_frames = _additional_amount / (sizeof(float) * AUDIO_CHANNELS);
+    std::vector<float> buffer(buffer_frames * AUDIO_CHANNELS);
+    Tonic::Synth* synth_ptr = static_cast<Tonic::Synth*>(_user_data);
+    synth_ptr->fillBufferOfFloats(
+        buffer.data(),
+        buffer_frames,
+        AUDIO_CHANNELS
+    );
+    // This function internally handles large data, up to 1GB
+    SDL_PutAudioStreamData(
+        _audio_stream,
+        buffer.data(),
+        buffer.size() * sizeof(float)
+    );
 }
 
 void SDLCALL stop_callback_empty(void *_user_data, MIX_Track *_track) {}
@@ -74,7 +79,7 @@ void SDLCALL stop_callback_destroy(void *_user_data, MIX_Track *_track)
 // ==============================================================================
 bool AudioManager::_init()
 {
-    Tonic::setSampleRate(this->_sample_rate);
+    Tonic::setSampleRate(AUDIO_SAMPLE_RATE);
     if (!MIX_Init()) {
         Utils::debug_printf("Couldn't init SDL_mixer library: %s", SDL_GetError());
         return false;
@@ -88,25 +93,6 @@ bool AudioManager::_init()
     return true;
 }
 
-void AudioManager::_feed_audio_stream(void *_user_data, SDL_AudioStream *_audio_stream, int _additional_amount, int _total_amount)
-{
-    Utils::debug_printf("Feeding audio stream");
-    int buffer_frames = _additional_amount / (sizeof(float) * this->_channels);
-    std::vector<float> buffer(buffer_frames * this->_channels);
-    Tonic::Synth* synth_ptr = static_cast<Tonic::Synth*>(_user_data);
-    synth_ptr->fillBufferOfFloats(
-        buffer.data(),
-        buffer_frames,
-        this->_channels
-    );
-    // This function internally handles large data, up to 1GB
-    SDL_PutAudioStreamData(
-        _audio_stream,
-        buffer.data(),
-        buffer.size() * sizeof(float)
-    );
-}
-
 bool AudioManager::_play_custom_track()
 {
     Utils::debug_printf("Playing custom track");
@@ -115,9 +101,9 @@ bool AudioManager::_play_custom_track()
     Tonic::Synth synth{};
     synth.setOutputGen(Sound::track_1(dur_sum) * 0.5);
     SDL_AudioSpec spec;
-    spec.channels = this->_channels;
+    spec.channels = AUDIO_CHANNELS;
     spec.format = SDL_AUDIO_F32;
-    spec.freq = this->_sample_rate;
+    spec.freq = AUDIO_SAMPLE_RATE;
     SDL_AudioStream *audio_stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, nullptr, nullptr);
     if (!audio_stream) {
         Utils::debug_printf("Couldn't create audio stream: %s", SDL_GetError());
@@ -125,12 +111,12 @@ bool AudioManager::_play_custom_track()
     }
     // Calculate the exact audio buffer length from duration and sample rate
     // Send the entire track once
-    int buffer_frames = dur_sum * this->_sample_rate;
-    std::vector<float> buffer(buffer_frames * this->_channels);
+    int buffer_frames = dur_sum * AUDIO_SAMPLE_RATE;
+    std::vector<float> buffer(buffer_frames * AUDIO_CHANNELS);
     synth.fillBufferOfFloats(
         buffer.data(),
         buffer_frames,
-        this->_channels
+        AUDIO_CHANNELS
     );
     // Put data into buffer, this function internally handles large data, up to 1GB
     SDL_PutAudioStreamData(
@@ -164,9 +150,9 @@ bool AudioManager::_loop_custom_track()
     Tonic::Synth *synth_ptr = new Tonic::Synth();
     synth_ptr->setOutputGen(Sound::track_1(dur_sum) * 0.5);
     SDL_AudioSpec spec;
-    spec.channels = this->_channels;
+    spec.channels = AUDIO_CHANNELS;
     spec.format = SDL_AUDIO_F32;
-    spec.freq = this->_sample_rate;
+    spec.freq = AUDIO_SAMPLE_RATE;
     // Looping the track infinitely by calling a callback
     SDL_AudioStream *audio_stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, feed_audio_stream, static_cast<void*>(synth_ptr));
     if (!audio_stream) {

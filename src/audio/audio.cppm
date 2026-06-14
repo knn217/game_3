@@ -24,17 +24,11 @@ public:
     bool _loop_custom_track();
     bool _play_audio_file(std::string const &_file_path);
     bool _loop_audio_file(std::string const &_file_path);
-    void _feed_audio_stream(void *userdata, SDL_AudioStream *astream, int additional_amount, int total_amount);
 private:
     bool _file_2_track(MIX_Track* &_track, std::string const &_file_path);
     void _destroy_tag(std::string const &_tag);
     Tracks _get_tagged_tracks(std::string const &_tag);
 private:
-    // Recommended for SDL mixer: channels = 2; sample_rate = 48000
-    // SDL mixer actively overwrite the setting into this if load SDL_AudioStream directly into track
-    const int _channels = 2; // 2 for stereo, 1 for mono
-    const unsigned int _sample_rate = 48000;
-
     MIX_Mixer *_mixer = nullptr;
 };
 
