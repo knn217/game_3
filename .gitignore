@@ -9,6 +9,8 @@ resources/audio
 *.mid
 *.history
 *.rpp-bak
+vcpkg/
+vcpkg_installed/
 
 # Prerequisites
 *.d

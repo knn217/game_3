@@ -194,6 +194,8 @@ FetchContent_MakeAvailable(
     sdl_mixer
 )
 
+find_package(GameNetworkingSockets)
+
 # # Fetch librats
 # FetchContent_Declare(librats
 #     GIT_REPOSITORY https://github.com/DEgITx/librats.git

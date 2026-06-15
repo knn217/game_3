@@ -18,6 +18,7 @@ main(){
     choices
     setup_env_linux
     setup_env_windows
+    setup_vcpkg
     download_external_tools
     build_chuck
     build $CMAKE_CONFIG $SCRIPTDIR build
@@ -162,6 +163,18 @@ setup_env_windows(){
     export OPENSSL_ROOT_DIR="/c/Program Files/FireDaemon OpenSSL 4"
 }
 
+setup_vcpkg(){
+    cd $SCRIPTDIR
+    echo "Installing Vcpkg..."
+    git clone --depth 1 --branch "2026.06.01" https://github.com/microsoft/vcpkg
+    $SCRIPTDIR/vcpkg/bootstrap-vcpkg.sh
+    $SCRIPTDIR/vcpkg/vcpkg install \
+        --x-manifest-root=$SCRIPTDIR \
+        # --triplet=x64-windows-static \
+        --debug
+    cd $SCRIPTDIR
+}
+
 # External tools are for resource generation only, not included in building source code
 download_external_tools(){
     mkdir -p $SCRIPTDIR/build/external/
@@ -237,6 +250,7 @@ build(){
         -DCMAKE_CXX_FLAGS="-stdlib=libc++"
         # The extra flags beside libc++ is for linking clang libraries statically, these libs are not native on linux systems
         -DCMAKE_EXE_LINKER_FLAGS="-stdlib=libc++ -static-libstdc++ -static-libgcc"
+        -DCMAKE_TOOLCHAIN_FILE=$SCRIPTDIR/vcpkg/scripts/buildsystems/vcpkg.cmake
         -G Ninja
     )
     if [ "$LOG_LEVEL" = "VERBOSE" ]; then
