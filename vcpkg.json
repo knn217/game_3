@@ -1,5 +1,6 @@
 {
     "dependencies": [
-        "gamenetworkingsockets"
+        "gamenetworkingsockets",
+        "sdl3-shadercross"
     ]
 }

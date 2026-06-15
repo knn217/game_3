@@ -267,7 +267,7 @@ build(){
 
 compile_shaders(){
     echo "Compiling shaders ..."
-    local SDL_SHADER_CROSS_DIR="$SCRIPTDIR/build/external/sdl_shadercross/src/sdl_shadercross-build"
+    local SDL_SHADER_CROSS_DIR="$SCRIPTDIR/vcpkg_installed/x64-windows/tools/sdl3-shadercross"
     local SDL_SHADER_CROSS_EXE="$SDL_SHADER_CROSS_DIR/shadercross"
     local SPIRV_DLL="$SCRIPTDIR/build/external/spirv_cross/src/spirv_cross-build/spirv-cross-c-shared.dll"
     local SDL3_DLL="$SCRIPTDIR/build/external/sdl3/src/sdl3-build/SDL3.dll"
