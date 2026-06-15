@@ -156,7 +156,7 @@ FetchContent_Declare(atomic_queue
 
 # Set custom args for dependencies
 set(SDL_STATIC ON CACHE BOOL "" FORCE)
-set(SDL_SHARED OFF CACHE BOOL "" FORCE)
+set(SDL_SHARED ON CACHE BOOL "" FORCE) # need this so SDL is marked as found
 set(SDL_TESTS OFF CACHE BOOL "" FORCE)
 set(SDL_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(SDL_JACK OFF CACHE BOOL "" FORCE) # Super Collider enables JACK, need to turn off sor SDL build
@@ -172,7 +172,7 @@ set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
 # Make dependencies avalable
 FetchContent_MakeAvailable(
     sdl
-    sdl_mixer
+    # sdl_mixer
     imgui
     glm
     flatbuffers
@@ -187,6 +187,11 @@ FetchContent_MakeAvailable(
     subprocess
     input_lite
     googletest
+)
+
+set(SDL3_DIR ${sdl_BINARY_DIR} CACHE PATH "Path to installed SDL3" FORCE)
+FetchContent_MakeAvailable(
+    sdl_mixer
 )
 
 # # Fetch librats
@@ -308,6 +313,10 @@ set(DEP_TARGETS
     SDL3_mixer-static
     GameNetworkingSockets::static
     )
+
+add_dependencies(sdl_mixer sdl)
+add_dependencies(sdl_shadercross sdl3)
+add_dependencies(sdl_shadercross spirv_cross)
 
 # Add subdirectories at the end, so that they can detect the fetched contents
 add_subdirectory(${CMAKE_SOURCE_DIR}/src_exe)

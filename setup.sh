@@ -96,6 +96,9 @@ choices(){
 }
 
 setup_env_linux(){
+    if [ "$OSTYPE" != "linux-gnu" ]; then
+        return
+    fi
     local packages=(
         # Utilities
         tree
@@ -134,23 +137,29 @@ setup_env_linux(){
 }
 
 setup_env_windows(){
+    if [ "$OSTYPE" != "msys" ]; then
+        return
+    fi
     local packages=(
+        #clang
+        LLVM.LLVM
+        Ninja-build.Ninja
         # GameNetworkingSocket deps
         FireDaemon.OpenSSL
         # For audio creation
-        Csound.Csound # Need csoundqt too
-        supercollider # Try supercollider too
+        # Csound.Csound # Need csoundqt too
+        # supercollider # Try supercollider too
     )
     for pkg in "${packages[@]}"; do
-        if ! winget list --id "$pkg" --exact >/dev/null 2>&1; then
+        if ! winget list --id="$pkg" --exact >/dev/null 2>&1; then
             echo "Installing $pkg..."
-            winget install --id "$pkg" --exact --silent --accept-package-agreements --accept-source-agreements
+            winget install --id="$pkg" --exact --silent --accept-package-agreements --accept-source-agreements
         else
             echo "$pkg already installed"
         fi
     done
     # Winget doesn't automatically set the environment variables
-    export OPENSSL_ROOT_DIR="/c/Program Files/FireDaemon OpenSSL 3"
+    export OPENSSL_ROOT_DIR="/c/Program Files/FireDaemon OpenSSL 4"
 }
 
 # External tools are for resource generation only, not included in building source code
