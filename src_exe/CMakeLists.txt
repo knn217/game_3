@@ -26,7 +26,6 @@ target_compile_options(${GAME_EXE} PRIVATE
     # -Werror
     )
 
-add_dependencies(${GAME_EXE} sdl_shadercross)
 # Generate language flatbuf with flatc before building this target
 gen_language_flatbuf(${GAME_EXE})
 

@@ -33,7 +33,6 @@ target_compile_options(${TEST_EXE} PRIVATE
     # -Werror
     )
 
-add_dependencies(${TEST_EXE} sdl_shadercross)
 # Generate language flatbuf with flatc before building this target
 gen_language_flatbuf(${TEST_EXE})
 

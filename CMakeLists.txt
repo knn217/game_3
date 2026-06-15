@@ -1,10 +1,15 @@
 cmake_minimum_required(VERSION 3.13)
+# =================================================================================
+# Call project here, ${CMAKE_SOURCE_DIR} will point to this dir
+project(game_3)
 
 # Setup settings
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_CXX_SCAN_FOR_MODULES ON)
+# Include toolchain files to find packages
+include(${CMAKE_SOURCE_DIR}/vcpkg/scripts/buildsystems/vcpkg.cmake)
 # Ignore legacy syntax
 add_compile_definitions(register=)
 # set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fmodules")
@@ -13,69 +18,6 @@ set(CMAKE_SKIP_RPATH TRUE)  # Prevents CMake from setting any RPATH
 if(WIN32)
     #add_compile_options(-fsanitize=address)
 endif(WIN32)
-
-# =================================================================================
-# External projects are for building binaries to use as tools -> only build release
-include(ExternalProject)
-ExternalProject_Add(spirv_cross
-    GIT_REPOSITORY https://github.com/KhronosGroup/SPIRV-Cross.git
-    GIT_TAG        bf6bb5ce3c9fb141127a7d3289ebaaef86d3b065
-    INSTALL_COMMAND ""
-    PREFIX         ${CMAKE_SOURCE_DIR}/build/external/spirv_cross/
-    CMAKE_ARGS
-        -DCMAKE_BUILD_TYPE=Release
-        -DSPIRV_CROSS_ENABLE_C_API=ON
-        -DSPIRV_CROSS_SHARED=ON
-)
-ExternalProject_Add(sdl3
-    GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
-    GIT_TAG        a962f40bbba175e9716557a25d5d7965f134a3d3
-    INSTALL_COMMAND ""
-    PREFIX         ${CMAKE_SOURCE_DIR}/build/external/sdl3/
-    CMAKE_ARGS
-        -DCMAKE_BUILD_TYPE=Release
-        -DSDL_STATIC=OFF
-        -DSDL_SHARED=ON
-        -DSDL_TESTS=OFF
-        -DSDL_EXAMPLES=OFF
-)
-set(sdl_shadercross_args)
-if(WIN32)
-    list(APPEND sdl_shadercross_args
-        -DDirectXShaderCompiler_INCLUDE_PATH=${CMAKE_SOURCE_DIR}/build/external/dxc/inc/
-        -DDirectXShaderCompiler_dxcompiler_BINARY=${CMAKE_SOURCE_DIR}/build/external/dxc/bin/x64/dxcompiler.dll
-        -DDirectXShaderCompiler_dxil_BINARY=${CMAKE_SOURCE_DIR}/build/external/dxc/bin/x64/dxil.dll
-        -DDirectXShaderCompiler_dxcompiler_LIBRARY=${CMAKE_SOURCE_DIR}/build/external/dxc/lib/x64/dxcompiler.lib
-        -DDirectXShaderCompiler_dxil_LIBRARY=${CMAKE_SOURCE_DIR}/build/external/dxc/lib/x64/dxil.lib
-    )
-elseif(UNIX)
-    list(APPEND sdl_shadercross_args
-        -DDirectXShaderCompiler_INCLUDE_PATH=${CMAKE_SOURCE_DIR}/build/external/dxc/include/
-        -DDirectXShaderCompiler_dxcompiler_LIBRARY=${CMAKE_SOURCE_DIR}/build/external/dxc/lib/libdxcompiler.so
-        -DDirectXShaderCompiler_dxil_LIBRARY=${CMAKE_SOURCE_DIR}/build/external/dxc/lib/libdxil.so
-    )
-endif()
-ExternalProject_Add(sdl_shadercross
-    GIT_REPOSITORY https://github.com/libsdl-org/SDL_shadercross.git
-    GIT_TAG        7b7365a86611b2a7b6462e521cf1c43a037d0970
-    INSTALL_COMMAND ""
-    PREFIX         ${CMAKE_SOURCE_DIR}/build/external/sdl_shadercross/
-    CMAKE_ARGS
-        -DCMAKE_BUILD_TYPE=Release
-        -DSDL3_DIR=${CMAKE_SOURCE_DIR}/build/external/sdl3/src/sdl3-build/
-        -Dspirv_cross_c_shared_DIR=${CMAKE_SOURCE_DIR}/build/external/spirv_cross/src/spirv_cross-build/
-        -DBUILD_SHARED_LIBS=OFF
-        ${sdl_shadercross_args}
-)
-# ExternalProject_Add(protobuf
-#     GIT_REPOSITORY https://github.com/protocolbuffers/protobuf.git
-#     GIT_TAG        95200d61df624df66775b9e73d58a2a95c03b8fa
-#     # INSTALL_COMMAND ""
-#     PREFIX         ${CMAKE_SOURCE_DIR}/build/external/protobuf/
-#     CMAKE_ARGS
-#         -DCMAKE_BUILD_TYPE=Release
-#         -DCMAKE_INSTALL_PREFIX=${CMAKE_SOURCE_DIR}/build/external/protobuf/install/
-# )
 
 # =================================================================================
 # FetchContent is for adding dependencies the project build against -> same config as project
@@ -194,7 +136,7 @@ FetchContent_MakeAvailable(
     sdl_mixer
 )
 
-find_package(GameNetworkingSockets)
+find_package(GameNetworkingSockets REQUIRED)
 
 # # Fetch librats
 # FetchContent_Declare(librats
@@ -207,34 +149,6 @@ find_package(GameNetworkingSockets)
 # set(RATS_SHARED_LIBRARY OFF CACHE BOOL "" FORCE)
 # set(RATS_STATIC_LIBRARY ON CACHE BOOL "" FORCE)
 # FetchContent_MakeAvailable(librats)
-
-# Fetch protbuf
-FetchContent_Declare(protobuf
-    GIT_REPOSITORY https://github.com/protocolbuffers/protobuf.git
-    GIT_TAG        95200d61df624df66775b9e73d58a2a95c03b8fa
-)
-set(CMAKE_POSITION_INDEPENDENT_CODE ON CACHE BOOL "" FORCE)
-# set(protobuf_INSTALL OFF CACHE BOOL "" FORCE)
-set(protobuf_BUILD_TESTS OFF CACHE BOOL "" FORCE)
-set(protobuf_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
-set(protobuf_VERBOSE ON CACHE BOOL "" FORCE)
-
-set(ABSL_PROPAGATE_CXX_STD ON CACHE BOOL "" FORCE)
-set(ABSL_ENABLE_INSTALL OFF CACHE BOOL "" FORCE)
-set(ABSL_BUILD_TESTING OFF CACHE BOOL "" FORCE)
-FetchContent_MakeAvailable(protobuf)
-
-# Fetch gns
-FetchContent_Declare(gns
-    GIT_REPOSITORY https://github.com/ValveSoftware/GameNetworkingSockets.git
-    GIT_TAG        517fff0cf6866ba163f4f016b0ef28f365c06c05
-)
-set(Protobuf_FOUND TRUE)
-set(Protobuf_INCLUDE_DIR "${protobuf_SOURCE_DIR}/src")
-set(Protobuf_LIBRARIES protobuf::libprotobuf)
-set(BUILD_STATIC_LIB ON CACHE BOOL "" FORCE)
-set(BUILD_SHARED_LIB OFF CACHE BOOL "" FORCE)
-FetchContent_MakeAvailable(gns)
 
 # =================================================================================
 # Create common functions
@@ -263,11 +177,6 @@ function(gen_language_flatbuf TARGET)
     endif()
     add_dependencies(${TARGET} language_fbs)
 endfunction()
-
-# =================================================================================
-# Call project here, ${CMAKE_SOURCE_DIR} will point to this dir
-project(game_3)
-
 
 # Setup target source
 file(GLOB_RECURSE PROJECT_SOURCES CONFIGURE_DEPENDS 
@@ -315,10 +224,6 @@ set(DEP_TARGETS
     SDL3_mixer-static
     GameNetworkingSockets::static
     )
-
-add_dependencies(sdl_mixer sdl)
-add_dependencies(sdl_shadercross sdl3)
-add_dependencies(sdl_shadercross spirv_cross)
 
 # Add subdirectories at the end, so that they can detect the fetched contents
 add_subdirectory(${CMAKE_SOURCE_DIR}/src_exe)

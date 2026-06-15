@@ -116,8 +116,6 @@ setup_env_linux(){
         libxkbcommon-dev libdrm-dev libgbm-dev libgl1-mesa-dev libgles2-mesa-dev
         libegl1-mesa-dev libdbus-1-dev libibus-1.0-dev libudev-dev libthai-dev
         libpipewire-0.3-dev libwayland-dev libdecor-0-dev liburing-dev
-        # GameNetworkingSocket deps
-        libssl-dev
         # libprotobuf-dev protobuf-compiler # these 2 can have mismatched versions
         # For audio creation
         csound csoundqt
@@ -145,8 +143,6 @@ setup_env_windows(){
         #clang
         LLVM.LLVM
         Ninja-build.Ninja
-        # GameNetworkingSocket deps
-        FireDaemon.OpenSSL
         # For audio creation
         # Csound.Csound # Need csoundqt too
         # supercollider # Try supercollider too
@@ -159,8 +155,6 @@ setup_env_windows(){
             echo "$pkg already installed"
         fi
     done
-    # Winget doesn't automatically set the environment variables
-    export OPENSSL_ROOT_DIR="/c/Program Files/FireDaemon OpenSSL 4"
 }
 
 setup_vcpkg(){
@@ -170,8 +164,8 @@ setup_vcpkg(){
     $SCRIPTDIR/vcpkg/bootstrap-vcpkg.sh
     $SCRIPTDIR/vcpkg/vcpkg install \
         --x-manifest-root=$SCRIPTDIR \
-        # --triplet=x64-windows-static \
         --debug
+        # --triplet=x64-windows-static \
     cd $SCRIPTDIR
 }
 
