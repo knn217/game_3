@@ -1,6 +1,7 @@
 {
     "dependencies": [
         "gamenetworkingsockets",
-        "sdl3-shadercross"
+        "sdl3-shadercross",
+        "flatbuffers"
     ]
 }

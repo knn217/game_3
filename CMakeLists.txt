@@ -10,12 +10,17 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_CXX_SCAN_FOR_MODULES ON)
 # Include toolchain files to find packages
 include(${CMAKE_SOURCE_DIR}/vcpkg/scripts/buildsystems/vcpkg.cmake)
+find_package(GameNetworkingSockets CONFIG REQUIRED)
+find_package(FlatBuffers CONFIG REQUIRED)
+find_package(SDL3_shadercross CONFIG REQUIRED)
+
 # Ignore legacy syntax
-add_compile_definitions(register=)
 # set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fmodules")
 set(CMAKE_SKIP_RPATH TRUE)  # Prevents CMake from setting any RPATH
 
-if(WIN32)
+if(UNIX)
+    add_compile_definitions(register=)
+elseif(WIN32)
     #add_compile_options(-fsanitize=address)
 endif(WIN32)
 
@@ -38,10 +43,6 @@ FetchContent_Declare(imgui
 FetchContent_Declare(glm
     GIT_REPOSITORY https://github.com/g-truc/glm.git
     GIT_TAG        e7970a8b26732f1b0df9690f7180546f8c30e48e
-)
-FetchContent_Declare(flatbuffers
-    GIT_REPOSITORY https://github.com/google/flatbuffers.git
-    GIT_TAG        8914d06ab7123167424438cf293bb349833bcb7d
 )
 FetchContent_Declare(glaze
     GIT_REPOSITORY https://github.com/stephenberry/glaze.git
@@ -117,7 +118,6 @@ FetchContent_MakeAvailable(
     # sdl_mixer
     imgui
     glm
-    flatbuffers
     glaze
     mio
     thread-pool
@@ -135,8 +135,6 @@ set(SDL3_DIR ${sdl_BINARY_DIR} CACHE PATH "Path to installed SDL3" FORCE)
 FetchContent_MakeAvailable(
     sdl_mixer
 )
-
-find_package(GameNetworkingSockets REQUIRED)
 
 # # Fetch librats
 # FetchContent_Declare(librats
@@ -158,9 +156,9 @@ function(gen_language_flatbuf TARGET)
     set(GEN_HEADER ${GEN_DIR}/language_generated.h)
 
     if(UNIX)
-        set(FLATC_EXE ${flatbuffers_BINARY_DIR}/flatc)
+        set(FLATC_EXE ${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/tools/flatbuffers/flatc)
     elseif(WIN32)
-        set(FLATC_EXE ${flatbuffers_BINARY_DIR}/flatc.exe)
+        set(FLATC_EXE ${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/tools/flatbuffers/flatc.exe)
     endif()
     add_custom_command(
         OUTPUT ${GEN_HEADER}
@@ -175,6 +173,7 @@ function(gen_language_flatbuf TARGET)
     if(NOT TARGET language_fbs)
         add_custom_target(language_fbs DEPENDS ${GEN_HEADER})
     endif()
+    # add_dependencies(language_fbs flatbuffers)
     add_dependencies(${TARGET} language_fbs)
 endfunction()
 
