@@ -19,7 +19,7 @@ main(){
     setup_env_linux
     setup_env_windows
     setup_conan
-    setup_vcpkg
+    # setup_vcpkg
     # download_external_tools
     build_chuck
     build $CMAKE_CONFIG $SCRIPTDIR build
