@@ -6,6 +6,7 @@ module;
 
 // C++standard
 #include <string>
+#include <vector>
 
 export module audio.manager;
 

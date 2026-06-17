@@ -3,6 +3,7 @@ module;
 // C++ standard
 #include <cstdint>
 #include <vector>
+#include <array>
 
 export module voxel;
 
