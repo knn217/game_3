@@ -11,6 +11,7 @@ resources/audio
 *.rpp-bak
 vcpkg/
 vcpkg_installed/
+CMakeUserPresets.json
 
 # Prerequisites
 *.d

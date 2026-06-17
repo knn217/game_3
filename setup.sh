@@ -18,8 +18,9 @@ main(){
     choices
     setup_env_linux
     setup_env_windows
+    setup_conan
     setup_vcpkg
-    download_external_tools
+    # download_external_tools
     build_chuck
     build $CMAKE_CONFIG $SCRIPTDIR build
     compile_shaders
@@ -160,6 +161,19 @@ setup_env_windows(){
             echo "$pkg already installed"
         fi
     done
+    # Reload paths to use the new installs in the same session
+    # export PATH="$(cmd.exe /c echo %PATH% 2>/dev/null | tr -d '\r')"
+}
+
+setup_conan(){
+    # conan profile path default >/dev/null 2>&1 || conan profile detect
+    conan install $SCRIPTDIR \
+        -v \
+        -s compiler.cppstd=17 \
+        --profile=$SCRIPTDIR/conan_profile_windows.txt \
+        --output-folder=build/conan \
+        --build=never \
+        || exit $?
 }
 
 setup_vcpkg(){
