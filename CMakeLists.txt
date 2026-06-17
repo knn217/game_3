@@ -75,7 +75,7 @@ FetchContent_Declare(hlslpp
 # )
 FetchContent_Declare(tonic
     GIT_REPOSITORY https://github.com/knn217/Tonic.git
-    GIT_TAG        e65e905994de7fc5effe7e2ea6c52688e8079bfb
+    GIT_TAG        2445d735f4e9853dadb1b7ac84fdec48788eecbb
 )
 FetchContent_Declare(subprocess
     GIT_REPOSITORY https://github.com/sheredom/subprocess.h.git
