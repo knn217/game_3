@@ -170,7 +170,8 @@ setup_conan(){
     conan install $SCRIPTDIR \
         -v \
         -s compiler.cppstd=17 \
-        --profile=$SCRIPTDIR/conan_profile_windows.txt \
+        -pr:h=$SCRIPTDIR/conan_windows_host.txt \
+        -pr:b=$SCRIPTDIR/conan_windows_build.txt \
         --output-folder=build/conan \
         --build=never \
         || exit $?
@@ -263,7 +264,7 @@ build(){
         -DCMAKE_CXX_FLAGS="-stdlib=libc++"
         # The extra flags beside libc++ is for linking clang libraries statically, these libs are not native on linux systems
         -DCMAKE_EXE_LINKER_FLAGS="-stdlib=libc++ -static-libstdc++ -static-libgcc"
-        -DCMAKE_TOOLCHAIN_FILE=$SCRIPTDIR/vcpkg/scripts/buildsystems/vcpkg.cmake
+        -DCMAKE_TOOLCHAIN_FILE=$CMAKE_DIR/$BUILD_DIR/conan/conan_toolchain.cmake
         -G Ninja
     )
     if [ "$LOG_LEVEL" = "VERBOSE" ]; then
