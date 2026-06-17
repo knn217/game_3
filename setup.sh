@@ -18,8 +18,8 @@ main(){
     choices
     setup_env_linux
     setup_env_windows
-    setup_conan
-    # setup_vcpkg
+    # setup_conan
+    setup_vcpkg
     # download_external_tools
     build_chuck
     build $CMAKE_CONFIG $SCRIPTDIR build
@@ -264,7 +264,8 @@ build(){
         -DCMAKE_CXX_FLAGS="-stdlib=libc++"
         # The extra flags beside libc++ is for linking clang libraries statically, these libs are not native on linux systems
         -DCMAKE_EXE_LINKER_FLAGS="-stdlib=libc++ -static-libstdc++ -static-libgcc"
-        -DCMAKE_TOOLCHAIN_FILE=$CMAKE_DIR/$BUILD_DIR/conan/conan_toolchain.cmake
+        # -DCMAKE_TOOLCHAIN_FILE=$CMAKE_DIR/$BUILD_DIR/conan/conan_toolchain.cmake
+        -DCMAKE_TOOLCHAIN_FILE=$SCRIPTDIR/vcpkg/scripts/buildsystems/vcpkg.cmake
         -G Ninja
     )
     if [ "$LOG_LEVEL" = "VERBOSE" ]; then
