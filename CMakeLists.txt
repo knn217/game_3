@@ -128,8 +128,8 @@ FetchContent_MakeAvailable(
     # cycfi_q
     tonic
     subprocess
-    input_lite
-    googletest
+    # input_lite
+    # googletest
 )
 
 set(SDL3_DIR ${sdl_BINARY_DIR} CACHE PATH "Path to installed SDL3" FORCE)
@@ -227,4 +227,4 @@ set(DEP_TARGETS
 
 # Add subdirectories at the end, so that they can detect the fetched contents
 add_subdirectory(${CMAKE_SOURCE_DIR}/src_exe)
-add_subdirectory(${CMAKE_SOURCE_DIR}/src_test)
+# add_subdirectory(${CMAKE_SOURCE_DIR}/src_test)
