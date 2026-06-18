@@ -180,7 +180,7 @@ setup_conan(){
 setup_vcpkg(){
     cd $SCRIPTDIR
     echo "Installing Vcpkg..."
-    git clone --depth 1 --branch "2026.06.01" https://github.com/microsoft/vcpkg
+    git clone --branch "2026.06.01" https://github.com/microsoft/vcpkg
     $SCRIPTDIR/vcpkg/bootstrap-vcpkg.sh
     $SCRIPTDIR/vcpkg/vcpkg install \
         --x-manifest-root=$SCRIPTDIR \
