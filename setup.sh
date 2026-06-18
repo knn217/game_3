@@ -119,7 +119,7 @@ setup_env_linux(){
         libpipewire-0.3-dev libwayland-dev libdecor-0-dev liburing-dev
         # libprotobuf-dev protobuf-compiler # these 2 can have mismatched versions
         # For installing conan without venv
-        pipx
+        # pipx
         # For audio creation
         csound csoundqt
         supercollider # Try supercollider too
@@ -135,7 +135,7 @@ setup_env_linux(){
         fi
     done
     # Install conan in isolated env with pipx
-    pipx install conan
+    # pipx install conan
     # LLVM path is broken for clang-scan-deps, use the command below
     # export PATH=/usr/lib/llvm-18/bin:$PATH
 }
@@ -148,7 +148,7 @@ setup_env_windows(){
         #clang
         LLVM.LLVM
         Ninja-build.Ninja
-        JFrog.Conan
+        # JFrog.Conan
         # For audio creation
         # Csound.Csound # Need csoundqt too
         # supercollider # Try supercollider too
