@@ -100,10 +100,11 @@ FetchContent_Declare(atomic_queue
 
 # Set custom args for dependencies
 set(SDL_STATIC ON CACHE BOOL "" FORCE)
-set(SDL_SHARED ON CACHE BOOL "" FORCE) # need this so SDL is marked as found
+set(SDL_SHARED OFF CACHE BOOL "" FORCE)
 set(SDL_TESTS OFF CACHE BOOL "" FORCE)
 set(SDL_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(SDL_JACK OFF CACHE BOOL "" FORCE) # Super Collider enables JACK, need to turn off sor SDL build
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE) # SDL mixer use this option to build static
 set(FLATBUFFERS_INSTALL OFF CACHE BOOL "" FORCE)
 set(FLATBUFFERS_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(FLATBUFFERS_BUILD_GRPCTEST OFF CACHE BOOL "" FORCE)
@@ -116,7 +117,7 @@ set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
 # Make dependencies avalable
 FetchContent_MakeAvailable(
     sdl
-    # sdl_mixer
+    sdl_mixer
     imgui
     glm
     glaze
@@ -130,11 +131,6 @@ FetchContent_MakeAvailable(
     subprocess
     # input_lite
     # googletest
-)
-
-set(SDL3_DIR ${sdl_BINARY_DIR} CACHE PATH "Path to installed SDL3" FORCE)
-FetchContent_MakeAvailable(
-    sdl_mixer
 )
 
 # # Fetch librats
