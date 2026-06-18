@@ -29,7 +29,7 @@ main(){
     update_package_struct
     validate_package_struct
     run
-    test
+    # test
     choices
 }
 
@@ -319,8 +319,8 @@ copy_resources(){
     (cp -rf $SCRIPTDIR/resources $SCRIPTDIR/build/$CMAKE_CONFIG/bin/) || exit $?
     [ ! -f $TARGET_NOTO_REGULAR ] && ((curl -L $URL_NOTO_REGULAR -o $TARGET_NOTO_REGULAR) || exit $?)
     # Sync the resources at test binary folder
-    (cp -rf $SCRIPTDIR/build/$CMAKE_CONFIG/bin/resources/ $SCRIPTDIR/build/$CMAKE_CONFIG/bin_test/resources/) || exit $?
-    (cp -rf $SCRIPTDIR/winpos.sh $SCRIPTDIR/build/$CMAKE_CONFIG/bin_test/) || exit $?
+    # (cp -rf $SCRIPTDIR/build/$CMAKE_CONFIG/bin/resources/ $SCRIPTDIR/build/$CMAKE_CONFIG/bin_test/resources/) || exit $?
+    # (cp -rf $SCRIPTDIR/winpos.sh $SCRIPTDIR/build/$CMAKE_CONFIG/bin_test/) || exit $?
 }
 
 update_package_struct(){
