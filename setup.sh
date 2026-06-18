@@ -302,6 +302,9 @@ compile_shaders(){
 }
 
 compile_csound(){
+    if [ "$OSTYPE" != "linux-gnu" ]; then
+        return
+    fi
     echo "Compiling csound ..."
     local AUDIO_DIR="$SCRIPTDIR/resources/audio"
     mkdir -p $AUDIO_DIR
@@ -324,6 +327,9 @@ update_package_struct(){
     if [ "$UPDATE_PACKAGE" = "false" ]; then
         return
     fi
+        if [ "$OSTYPE" != "linux-gnu" ]; then
+        return
+    fi
     local PACKAGE_DIR="$SCRIPTDIR/build/$CMAKE_CONFIG/bin"
     local PACKAGE_STRUCTURE="$SCRIPTDIR/package_structure.$OSTYPE.$CMAKE_CONFIG.txt"
     echo "Updating package struct ..."
@@ -332,6 +338,9 @@ update_package_struct(){
 }
 
 validate_package_struct(){
+    if [ "$OSTYPE" != "linux-gnu" ]; then
+        return
+    fi
     local PACKAGE_DIR="$SCRIPTDIR/build/$CMAKE_CONFIG/bin"
     local PACKAGE_STRUCTURE="$SCRIPTDIR/package_structure.$OSTYPE.$CMAKE_CONFIG.txt"
     echo "Validating package struct ..."
