@@ -111,6 +111,8 @@ setup_env_linux(){
         build-essential git make
         pkg-config cmake ninja-build gnome-desktop-testing libasound2-dev libpulse-dev
         libaudio-dev libfribidi-dev
+        # For Vcpkg:SDL-shadercross:libxcrypt
+        autoconf autoconf-archive automake libtool
         # libjack-dev (required by SDL but conflict with jack2 by chuck)
         libsndio-dev libx11-dev libxext-dev
         libxrandr-dev libxcursor-dev libxfixes-dev libxi-dev libxss-dev libxtst-dev
