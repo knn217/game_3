@@ -98,7 +98,7 @@ choices(){
 }
 
 setup_env_linux(){
-    if ! dpkg -s "clang-22" >/dev/null 2>&1; then
+    if ! dpkg -s "clang-21" >/dev/null 2>&1; then
         echo "Removing all LLVM"
         # 1. Purge everything, explicitly including lld and the runtime libraries
         sudo apt purge "*clang*" "llvm*" "*lldb*" "*lld*" # "libllvm*"
@@ -110,14 +110,14 @@ setup_env_linux(){
         # 4. Remove the repository file so old versions don't conflict later
         sudo rm -f /etc/apt/sources.list.d/archive_uri-http_apt_llvm_org_*.list
         sudo rm -f /etc/apt/sources.list.d/llvm*.list
-        echo "Installing LLVM 22"
+        echo "Installing LLVM 21"
         wget https://apt.llvm.org/llvm.sh
         chmod +x llvm.sh
-        sudo ./llvm.sh 22 all
+        sudo ./llvm.sh 21 all
         # or  "sudo ./llvm.sh all" for latest
         rm -rf ./llvm.sh
     else
-        echo "LLVM 22 already installed"
+        echo "LLVM 21 already installed"
     fi
     if [ "$OSTYPE" != "linux-gnu" ]; then
         return
@@ -126,7 +126,7 @@ setup_env_linux(){
         # Utilities
         tree
         # Clang
-        ninja-build clang-22 clang-tools-22
+        ninja-build clang-21 clang-tools-21
         libc++-dev libc++abi-dev
         # SDL dependencies for ubuntu
         build-essential git make
@@ -161,7 +161,7 @@ setup_env_linux(){
     # pipx install conan
     # LLVM path is broken for clang-scan-deps, use the command below
     # export PATH=/usr/lib/llvm-18/bin:$PATH
-    export PATH=/usr/lib/llvm-22/bin:$PATH
+    export PATH=/usr/lib/llvm-21/bin:$PATH
 }
 
 setup_env_windows(){
@@ -170,7 +170,7 @@ setup_env_windows(){
     fi
     local packages=(
         #clang
-        "LLVM.LLVM  --version 22.1.8"
+        "LLVM.LLVM  --version 21.1.8"
         Ninja-build.Ninja
         # JFrog.Conan
         # For audio creation
@@ -285,9 +285,9 @@ build(){
         -S ../..
         -B .
         -DCMAKE_BUILD_TYPE=$CMAKE_CONFIG
-        -DCMAKE_C_COMPILER=clang-22
-        -DCMAKE_CXX_COMPILER=clang++-22
-        # -DCMAKE_CXX_COMPILER_CLANG_SCAN_DEPS=/usr/bin/clang-scan-deps-22
+        -DCMAKE_C_COMPILER=clang-21
+        -DCMAKE_CXX_COMPILER=clang++-21
+        # -DCMAKE_CXX_COMPILER_CLANG_SCAN_DEPS=/usr/bin/clang-scan-deps-21
         # -DCMAKE_CXX_FLAGS="-stdlib=libc++"
         # The extra flags beside libc++ is for linking clang libraries statically, these libs are not native on linux systems
         # -DCMAKE_EXE_LINKER_FLAGS="-stdlib=libc++ -static-libstdc++ -static-libgcc"
