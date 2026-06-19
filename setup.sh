@@ -98,6 +98,9 @@ choices(){
 }
 
 setup_env_linux(){
+    if [ "$OSTYPE" != "linux-gnu" ]; then
+        return
+    fi
     if ! dpkg -s "clang-21" >/dev/null 2>&1; then
         echo "Removing all LLVM"
         # 1. Purge everything, explicitly including lld and the runtime libraries
@@ -118,9 +121,6 @@ setup_env_linux(){
         rm -rf ./llvm.sh
     else
         echo "LLVM 21 already installed"
-    fi
-    if [ "$OSTYPE" != "linux-gnu" ]; then
-        return
     fi
     local packages=(
         # Utilities
@@ -172,7 +172,7 @@ setup_env_windows(){
     fi
     local packages=(
         #clang
-        "LLVM.LLVM  --version 21.1.8"
+        "LLVM.LLVM --version 21.1.8"
         Ninja-build.Ninja
         # JFrog.Conan
         # For audio creation
@@ -180,15 +180,17 @@ setup_env_windows(){
         # supercollider # Try supercollider too
     )
     for pkg in "${packages[@]}"; do
-        if ! winget list --id="$pkg" --exact >/dev/null 2>&1; then
+        pkg_name="${pkg%% *}"
+        if ! winget list --id=$pkg_name --exact >/dev/null 2>&1; then
             echo "Installing $pkg..."
-            winget install --id="$pkg" --exact --silent --accept-package-agreements --accept-source-agreements
+            winget install --id=$pkg --exact --silent --accept-package-agreements --accept-source-agreements
         else
             echo "$pkg already installed"
         fi
     done
     # Reload paths to use the new installs in the same session
     # export PATH="$(cmd.exe /c echo %PATH% 2>/dev/null | tr -d '\r')"
+    export PATH="$PATH:/c/Program Files/LLVM/bin"
 }
 
 setup_conan(){
@@ -279,6 +281,12 @@ build(){
     local CMAKE_CONFIG="$1"
     local CMAKE_DIR="$2"
     local BUILD_DIR="$3"
+    local C_COMPILER="clang-21"
+    local CXX_COMPILER="clang++-21"
+    if [ "$OSTYPE" = "msys" ]; then
+        C_COMPILER="clang"
+        CXX_COMPILER="clang++"
+    fi
     echo "Building $CMAKE_CONFIG at $CMAKE_DIR ..."
 
     mkdir -p $CMAKE_DIR/$BUILD_DIR/$CMAKE_CONFIG
@@ -286,9 +294,9 @@ build(){
     local COMMON_SETTINGS=(
         -S ../..
         -B .
-        -DCMAKE_BUILD_TYPE=$CMAKE_CONFIG
-        -DCMAKE_C_COMPILER=clang-21
-        -DCMAKE_CXX_COMPILER=clang++-21
+        -DCMAKE_BUILD_TYPE="$CMAKE_CONFIG"
+        -DCMAKE_C_COMPILER="$C_COMPILER"
+        -DCMAKE_CXX_COMPILER="$CXX_COMPILER"
         # -DCMAKE_CXX_COMPILER_CLANG_SCAN_DEPS=/usr/bin/clang-scan-deps-21
         # -DCMAKE_CXX_FLAGS="-stdlib=libc++"
         # The extra flags beside libc++ is for linking clang libraries statically, these libs are not native on linux systems
