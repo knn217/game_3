@@ -12,6 +12,7 @@ resources/audio
 vcpkg/
 vcpkg_installed/
 CMakeUserPresets.json
+llvm.sh
 
 # Prerequisites
 *.d

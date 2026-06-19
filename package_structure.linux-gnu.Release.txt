@@ -1,6 +1,5 @@
 /home/quan/repos/game_3/build/Release/bin/
 ├── game_alpha.Linux.Release.x86_64*
-├── imgui.ini
 └── resources/
     ├── audio/
     │   └── example.wav
@@ -16,18 +15,11 @@
     │       ├── back.xcf
     │       ├── gear.xcf
     │       └── keyboard.xcf
-    ├── input/
-    │   └── input.json
     ├── language/
     │   ├── EN_default.json
-    │   ├── memmap/
-    │   │   └── EN_default.json
     │   └── VIET.json
-    ├── shaders/
-    │   ├── RawTriangle.vert.hlsl
-    │   └── SolidColor.frag.hlsl
     └── shaders_compiled/
         ├── RawTriangle.vert.hlsl.spv
         └── SolidColor.frag.hlsl.spv
 
-13 directories, 18 files
+10 directories, 13 files

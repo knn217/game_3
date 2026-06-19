@@ -7,6 +7,7 @@ module;
 
 // C++standard
 #include <vector>
+#include <cstdint>
 
 export module custom.tonic_;
 

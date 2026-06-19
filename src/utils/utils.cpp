@@ -3,6 +3,7 @@ module;
 // C++ standard
 #include <filesystem>
 #include <charconv>
+#include <cstdarg>
 
 #if defined(_WIN32)
 #include <windows.h>

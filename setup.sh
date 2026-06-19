@@ -21,7 +21,7 @@ main(){
     # setup_conan
     setup_vcpkg
     # download_external_tools
-    build_chuck
+    # build_chuck
     build $CMAKE_CONFIG $SCRIPTDIR build
     compile_shaders
     compile_csound
@@ -98,6 +98,27 @@ choices(){
 }
 
 setup_env_linux(){
+    if ! dpkg -s "clang-22" >/dev/null 2>&1; then
+        echo "Removing all LLVM"
+        # 1. Purge everything, explicitly including lld and the runtime libraries
+        sudo apt purge "*clang*" "llvm*" "*lldb*" "*lld*" # "libllvm*"
+        # 2. Force apt to scrub any loose dependencies left behind 
+        sudo apt autoremove --purge -y
+        # 3. Clean up the alternative links so they don't break your future install
+        sudo update-alternatives --remove-all clang 2>/dev/null
+        sudo update-alternatives --remove-all llvm-config 2>/dev/null
+        # 4. Remove the repository file so old versions don't conflict later
+        sudo rm -f /etc/apt/sources.list.d/archive_uri-http_apt_llvm_org_*.list
+        sudo rm -f /etc/apt/sources.list.d/llvm*.list
+        echo "Installing LLVM 22"
+        wget https://apt.llvm.org/llvm.sh
+        chmod +x llvm.sh
+        sudo ./llvm.sh 22 all
+        # or  "sudo ./llvm.sh all" for latest
+        rm -rf ./llvm.sh
+    else
+        echo "LLVM 22 already installed"
+    fi
     if [ "$OSTYPE" != "linux-gnu" ]; then
         return
     fi
@@ -105,7 +126,7 @@ setup_env_linux(){
         # Utilities
         tree
         # Clang
-        ninja-build clang clang-tools
+        ninja-build clang-22 clang-tools-22
         libc++-dev libc++abi-dev
         # SDL dependencies for ubuntu
         build-essential git make
@@ -140,6 +161,7 @@ setup_env_linux(){
     # pipx install conan
     # LLVM path is broken for clang-scan-deps, use the command below
     # export PATH=/usr/lib/llvm-18/bin:$PATH
+    export PATH=/usr/lib/llvm-22/bin:$PATH
 }
 
 setup_env_windows(){
@@ -148,7 +170,7 @@ setup_env_windows(){
     fi
     local packages=(
         #clang
-        LLVM.LLVM
+        "LLVM.LLVM  --version 22.1.8"
         Ninja-build.Ninja
         # JFrog.Conan
         # For audio creation
@@ -180,14 +202,16 @@ setup_conan(){
 }
 
 setup_vcpkg(){
+    local COMMON_SETTINGS=(
+        --x-manifest-root=$SCRIPTDIR \
+        --debug
+    )
+
     cd $SCRIPTDIR
     echo "Installing Vcpkg..."
     git clone --branch "2026.06.01" https://github.com/microsoft/vcpkg
     $SCRIPTDIR/vcpkg/bootstrap-vcpkg.sh
-    $SCRIPTDIR/vcpkg/vcpkg install \
-        --x-manifest-root=$SCRIPTDIR \
-        --debug
-        # --triplet=x64-windows-static \
+    $SCRIPTDIR/vcpkg/vcpkg install "${COMMON_SETTINGS[@]}" || exit $?
     cd $SCRIPTDIR
 }
 
@@ -261,11 +285,12 @@ build(){
         -S ../..
         -B .
         -DCMAKE_BUILD_TYPE=$CMAKE_CONFIG
-        -DCMAKE_C_COMPILER=clang 
-        -DCMAKE_CXX_COMPILER=clang++
-        -DCMAKE_CXX_FLAGS="-stdlib=libc++"
+        -DCMAKE_C_COMPILER=clang-22
+        -DCMAKE_CXX_COMPILER=clang++-22
+        # -DCMAKE_CXX_COMPILER_CLANG_SCAN_DEPS=/usr/bin/clang-scan-deps-22
+        # -DCMAKE_CXX_FLAGS="-stdlib=libc++"
         # The extra flags beside libc++ is for linking clang libraries statically, these libs are not native on linux systems
-        -DCMAKE_EXE_LINKER_FLAGS="-stdlib=libc++ -static-libstdc++ -static-libgcc"
+        # -DCMAKE_EXE_LINKER_FLAGS="-stdlib=libc++ -static-libstdc++ -static-libgcc"
         # -DCMAKE_TOOLCHAIN_FILE=$CMAKE_DIR/$BUILD_DIR/conan/conan_toolchain.cmake
         -DCMAKE_TOOLCHAIN_FILE=$SCRIPTDIR/vcpkg/scripts/buildsystems/vcpkg.cmake
         -G Ninja
@@ -284,7 +309,11 @@ build(){
 
 compile_shaders(){
     echo "Compiling shaders ..."
-    local SDL_SHADER_CROSS_DIR="$SCRIPTDIR/vcpkg_installed/x64-windows/tools/sdl3-shadercross"
+    local VCPKG_OS="x64-windows"
+    if [ "$OSTYPE" = "linux-gnu" ]; then
+        VCPKG_OS="x64-linux"
+    fi
+    local SDL_SHADER_CROSS_DIR="$SCRIPTDIR/vcpkg_installed/$VCPKG_OS/tools/sdl3-shadercross"
     local SDL_SHADER_CROSS_EXE="$SDL_SHADER_CROSS_DIR/shadercross"
     local SPIRV_DLL="$SCRIPTDIR/build/external/spirv_cross/src/spirv_cross-build/spirv-cross-c-shared.dll"
     local SDL3_DLL="$SCRIPTDIR/build/external/sdl3/src/sdl3-build/SDL3.dll"
