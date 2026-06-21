@@ -1,6 +1,5 @@
 /home/quan/repos/game_3/build/Debug/bin/
 ├── game_alpha.Linux.Debug.x86_64*
-├── imgui.ini
 └── resources/
     ├── audio/
     │   └── example.wav
@@ -27,4 +26,4 @@
         ├── RawTriangle.vert.hlsl.spv
         └── SolidColor.frag.hlsl.spv
 
-12 directories, 16 files
+12 directories, 15 files

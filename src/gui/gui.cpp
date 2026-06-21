@@ -59,6 +59,8 @@ bool Gui::_init(SDL_Window* _window, SDL_GPUDevice* _gpu_device)
     ImGuiIO& io = ImGui::GetIO(); (void)io;
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;     // Enable Keyboard Controls
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;      // Enable Gamepad Controls
+    io.IniFilename = NULL;
+    io.LogFilename = NULL;
 
     // Setup Dear ImGui style
     ImGui::StyleColorsDark();
