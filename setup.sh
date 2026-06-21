@@ -301,6 +301,11 @@ build(){
         # -DCMAKE_CXX_FLAGS="-stdlib=libc++"
         # The extra flags beside libc++ is for linking clang libraries statically, these libs are not native on linux systems
         # -DCMAKE_EXE_LINKER_FLAGS="-stdlib=libc++ -static-libstdc++ -static-libgcc"
+        # -----------------------
+        # Link statically against even standard libs
+        # -DCMAKE_EXE_LINKER_FLAGS="-static-libstdc++ -static-libgcc"
+        # -DCMAKE_EXE_LINKER_FLAGS="-static -static-libstdc++ -static-libgcc"
+        # -----------------------
         # -DCMAKE_TOOLCHAIN_FILE=$CMAKE_DIR/$BUILD_DIR/conan/conan_toolchain.cmake
         -DCMAKE_TOOLCHAIN_FILE=$SCRIPTDIR/vcpkg/scripts/buildsystems/vcpkg.cmake
         -G Ninja
