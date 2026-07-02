@@ -41,7 +41,7 @@ VertOutput main(VertInput input)
 
     // move it forward so it's in front of camera
     pos.z += 10.0f;
-    pos.y += 4.0f;
+    pos.y -= 6.0f;
     pos.x += 4.0f;
 
     // simple perspective projection
