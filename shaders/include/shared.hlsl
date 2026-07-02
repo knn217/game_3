@@ -2,8 +2,7 @@
 #define SHARED_HLSL
 
 #ifdef __cplusplus
-    #include "hlsl++/vector_float_type.h"
-    #include "hlsl++/quaternion_type.h"
+    #include "hlsl++.h"
     #define SHADER_SYNTAX(...)
     #define cbuffer struct
     using namespace hlslpp::interop;
