@@ -39,8 +39,6 @@ bool getVoxel(int3 c)
 
 // --------------------------------------------------
 // Utility
-// --------------------------------------------------
-// GLSL lessThanEqual replacement
 bool3 lessThanEqual3(float3 a, float3 b)
 {
     return bool3(a.x <= b.x, a.y <= b.y, a.z <= b.z);
@@ -48,7 +46,6 @@ bool3 lessThanEqual3(float3 a, float3 b)
 
 // --------------------------------------------------
 // Pixel Shader
-// --------------------------------------------------
 float4 main(float4 position : SV_Position) : SV_Target
 {
     float2 fragCoord = position.xy;
