@@ -198,21 +198,7 @@ void Renderer::_render(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture* _s
     if (!this->_ready) { return; }
     // Create a render pass for pipeline
     if (_swapchain_texture != nullptr) {
-        this->_transfer(_command_buffer);
-        SDL_GPUColorTargetInfo target_info = { 0 };
-        target_info.texture = _swapchain_texture;
-        target_info.clear_color = (SDL_FColor){ 0.0f, 0.0f, 0.0f, 1.0f };
-        target_info.load_op = SDL_GPU_LOADOP_CLEAR;
-        target_info.store_op = SDL_GPU_STOREOP_STORE;
-        SDL_GPURenderPass* render_pass = SDL_BeginGPURenderPass(_command_buffer, &target_info, 1, nullptr);
-        SDL_BindGPUGraphicsPipeline(render_pass, this->_pipeline);
-
-        // bind storage buffer for vert shader
-        SDL_GPUBuffer* storage_buffers[] = { this->_color_data_buffer };
-        SDL_BindGPUVertexStorageBuffers(render_pass, 0, storage_buffers, 1);
-        // SDL_BindGPUFragmentStorageBuffers(render_pass, 0, storage_buffers, 1);
-
-        // push uniform buffer to frag shader
+        // 1st, push uniform buffer to frag shader, since uniform buffer can be accessed by both shaders
         {
             HLSLPP_UniformBuffer_b0 uniform_data{};
             uniform_data._resolution = hlslpp::float2{1920, 1080};
@@ -247,6 +233,20 @@ void Renderer::_render(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture* _s
             // (no XZ rotation needed since it's pure Y axis)
             SDL_PushGPUFragmentUniformData(_command_buffer, 0, &uniform_data, sizeof(uniform_data));
         }
+
+        this->_transfer(_command_buffer);
+        SDL_GPUColorTargetInfo target_info = { 0 };
+        target_info.texture = _swapchain_texture;
+        target_info.clear_color = (SDL_FColor){ 0.0f, 0.0f, 0.0f, 1.0f };
+        target_info.load_op = SDL_GPU_LOADOP_CLEAR;
+        target_info.store_op = SDL_GPU_STOREOP_STORE;
+        SDL_GPURenderPass* render_pass = SDL_BeginGPURenderPass(_command_buffer, &target_info, 1, nullptr);
+        SDL_BindGPUGraphicsPipeline(render_pass, this->_pipeline);
+
+        // bind storage buffer for vert shader
+        SDL_GPUBuffer* storage_buffers[] = { this->_color_data_buffer };
+        SDL_BindGPUVertexStorageBuffers(render_pass, 0, storage_buffers, 1);
+        // SDL_BindGPUFragmentStorageBuffers(render_pass, 0, storage_buffers, 1);
 
         // Bind the vertex buffer for this pass
         SDL_GPUBufferBinding buffer_binding{};
