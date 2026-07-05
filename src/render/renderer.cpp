@@ -240,7 +240,7 @@ void Renderer::_render(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture* _s
             uniform_data._camera_up = hlslpp::float3(0.0f, 1.0f * aspect, 0.0f);
             // (no XZ rotation needed since it's pure Y axis)
             SDL_PushGPUVertexUniformData(_command_buffer, 0, &uniform_data, sizeof(uniform_data));
-            SDL_PushGPUFragmentUniformData(_command_buffer, 0, &uniform_data, sizeof(uniform_data));
+            // SDL_PushGPUFragmentUniformData(_command_buffer, 0, &uniform_data, sizeof(uniform_data));
         }
 
         this->_transfer(_command_buffer);

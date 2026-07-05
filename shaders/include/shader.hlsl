@@ -13,7 +13,7 @@ struct HLSLPP_Color {
     float4 _color_rgba;
 };
 
-cbuffer HLSLPP_UniformBuffer_b0 SHADER_SYNTAX(: register(b0, space3))
+cbuffer HLSLPP_UniformBuffer_b0 SHADER_SYNTAX(: register(b0, space1))
 {
     float2 _resolution;
     float2 _pad0;
