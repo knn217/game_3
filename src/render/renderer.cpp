@@ -69,18 +69,18 @@ void Renderer::_release()
     this->_ready = false;
     SDL_WaitForGPUIdle(this->_gpu_device); // Make sure it's safe to release
     SDL_ReleaseGPUGraphicsPipeline(this->_gpu_device, this->_pipeline);
-    SDL_ReleaseGPUBuffer(this->_gpu_device, this->_shader_buffer);
+    SDL_ReleaseGPUBuffer(this->_gpu_device, this->_vertex_buffer);
     SDL_ReleaseGPUBuffer(this->_gpu_device, this->_color_data_buffer);
     SDL_ReleaseGPUTransferBuffer(this->_gpu_device, this->_transfer_buffer);
 }
 
 void Renderer::_create_buffers()
 {
-    // Create a GPU buffer for vertices (GPU friendly)
+    // Create a GPU vertex buffer for vertices (GPU friendly)
     SDL_GPUBufferCreateInfo buf_info{};
     buf_info.size = buff_size;
     buf_info.usage = SDL_GPU_BUFFERUSAGE_VERTEX; // any readable usage is fine
-    this->_shader_buffer = SDL_CreateGPUBuffer(this->_gpu_device, &buf_info);
+    this->_vertex_buffer = SDL_CreateGPUBuffer(this->_gpu_device, &buf_info);
 
     // Create transfer buffer for transport (for transport between CPU and GPU)
     SDL_GPUTransferBufferCreateInfo transfer_info{};
@@ -200,54 +200,8 @@ void Renderer::_render(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture* _s
     // Create a render pass for pipeline
     if (_swapchain_texture != nullptr) {
         // 1st, push uniform buffer to vert and frag shader, SDL gpu separate them into different space
-        {
-            static float t = 0;
-            t += 0.01;
-            // Camera rotation
-            float s = sin(t);
-            float c = cos(t);
-            // ==============================================================================================
-            HLSLPP_UniformBuffer_b0_vert uniform_data_b0_vert{};
-            uniform_data_b0_vert._view_offset = hlslpp::float3(10.0f, -6.0f, 4.0f * s);
-            // Camera view projection
-            uniform_data_b0_vert._view_projection = hlslpp::float4x4{
-                1, 0, 0, 3.5f,
-                0, 1, 0, -6.5f,
-                0, 0, 1, 9.5f,
-                0, 0, 1, 9.5f
-            };
-            SDL_PushGPUVertexUniformData(_command_buffer, 0, &uniform_data_b0_vert, sizeof(uniform_data_b0_vert));
-            // ==============================================================================================
-            HLSLPP_UniformBuffer_b0_frag uniform_data_b0_frag{};
-            uniform_data_b0_frag._resolution = hlslpp::float2{1920, 1080};
-            // Camera Position
-            uniform_data_b0_frag._camera_pos = hlslpp::float3(0.0f, 2.0f * sin(t * 2.7f), -12.0f);
-            // Camera rotate XZ
-            uniform_data_b0_frag._camera_pos = hlslpp::float3(
-                uniform_data_b0_frag._camera_pos.x * c - uniform_data_b0_frag._camera_pos.z * s,
-                uniform_data_b0_frag._camera_pos.y,
-                uniform_data_b0_frag._camera_pos.x * s + uniform_data_b0_frag._camera_pos.z * c
-            );
-            // Camera dir
-            uniform_data_b0_frag._camera_dir = hlslpp::float3(
-                0.0f * c - 0.8f * s,
-                0.0f,
-                0.0f * s + 0.8f * c
-            );
-            // Camera Plane U
-            uniform_data_b0_frag._camera_right = hlslpp::float3(
-                1.0f * c - 0.0f * s,
-                0.0f,
-                1.0f * s + 0.0f * c
-            );
-            // Camera Plane V
-            float aspect = 1080.0f / 1920.0f;
-            uniform_data_b0_frag._camera_up = hlslpp::float3(0.0f, 1.0f * aspect, 0.0f);
-            // (no XZ rotation needed since it's pure Y axis)
-            SDL_PushGPUFragmentUniformData(_command_buffer, 0, &uniform_data_b0_frag, sizeof(uniform_data_b0_frag));
-        }
-
-        this->_transfer(_command_buffer);
+        this->_upload_camera(_command_buffer);
+        this->_upload_verts(_command_buffer);
         SDL_GPUColorTargetInfo target_info = { 0 };
         target_info.texture = _swapchain_texture;
         target_info.clear_color = (SDL_FColor){ 0.0f, 0.0f, 0.0f, 1.0f };
@@ -263,7 +217,7 @@ void Renderer::_render(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture* _s
 
         // Bind the vertex buffer for this pass
         SDL_GPUBufferBinding buffer_binding{};
-        buffer_binding.buffer = this->_shader_buffer;
+        buffer_binding.buffer = this->_vertex_buffer;
         buffer_binding.offset = 0;
         SDL_BindGPUVertexBuffers(render_pass, 0, &buffer_binding, 1);
 
@@ -273,7 +227,7 @@ void Renderer::_render(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture* _s
     }
 }
 
-void Renderer::_transfer(SDL_GPUCommandBuffer* _command_buffer)
+void Renderer::_upload_verts(SDL_GPUCommandBuffer* _command_buffer)
 {
     // Upload CPU vert data (pos + color)
     static float time = 0.0f;
@@ -293,7 +247,7 @@ void Renderer::_transfer(SDL_GPUCommandBuffer* _command_buffer)
     src.offset = 0;
 
     SDL_GPUBufferRegion dst{};
-    dst.buffer = this->_shader_buffer;
+    dst.buffer = this->_vertex_buffer;
     dst.offset = 0;
     dst.size = buff_size;
 
@@ -301,3 +255,52 @@ void Renderer::_transfer(SDL_GPUCommandBuffer* _command_buffer)
 
     SDL_EndGPUCopyPass(copy_pass);
 }
+
+void Renderer::_upload_camera(SDL_GPUCommandBuffer* _command_buffer)
+{
+    static float t = 0;
+    t += 0.01;
+    // Camera rotation
+    float s = sin(t);
+    float c = cos(t);
+    // ==============================================================================================
+    HLSLPP_UniformBuffer_b0_vert uniform_data_b0_vert{};
+    uniform_data_b0_vert._view_offset = hlslpp::float3(10.0f, -6.0f, 4.0f * s);
+    // Camera view projection
+    uniform_data_b0_vert._view_projection = hlslpp::float4x4{
+        1, 0, 0, 3.5f,
+        0, 1, 0, -6.5f,
+        0, 0, 1, 9.5f,
+        0, 0, 1, 9.5f
+    };
+    SDL_PushGPUVertexUniformData(_command_buffer, 0, &uniform_data_b0_vert, sizeof(uniform_data_b0_vert));
+    // ==============================================================================================
+    HLSLPP_UniformBuffer_b0_frag uniform_data_b0_frag{};
+    uniform_data_b0_frag._resolution = hlslpp::float2{1920, 1080};
+    // Camera Position
+    uniform_data_b0_frag._camera_pos = hlslpp::float3(0.0f, 2.0f * sin(t * 2.7f), -12.0f);
+    // Camera rotate XZ
+    uniform_data_b0_frag._camera_pos = hlslpp::float3(
+        uniform_data_b0_frag._camera_pos.x * c - uniform_data_b0_frag._camera_pos.z * s,
+        uniform_data_b0_frag._camera_pos.y,
+        uniform_data_b0_frag._camera_pos.x * s + uniform_data_b0_frag._camera_pos.z * c
+    );
+    // Camera dir
+    uniform_data_b0_frag._camera_dir = hlslpp::float3(
+        0.0f * c - 0.8f * s,
+        0.0f,
+        0.0f * s + 0.8f * c
+    );
+    // Camera Plane U
+    uniform_data_b0_frag._camera_right = hlslpp::float3(
+        1.0f * c - 0.0f * s,
+        0.0f,
+        1.0f * s + 0.0f * c
+    );
+    // Camera Plane V
+    float aspect = 1080.0f / 1920.0f;
+    uniform_data_b0_frag._camera_up = hlslpp::float3(0.0f, 1.0f * aspect, 0.0f);
+    // (no XZ rotation needed since it's pure Y axis)
+    SDL_PushGPUFragmentUniformData(_command_buffer, 0, &uniform_data_b0_frag, sizeof(uniform_data_b0_frag));
+}
+
