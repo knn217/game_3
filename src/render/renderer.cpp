@@ -131,7 +131,7 @@ bool Renderer::_create_pipeline()
 {
     // Load shaders (Need to specify the number of storage, uniform buffers,...)
     SDL_GPUShader* vert_shader = RenderUtils::LoadShader(SDL_GPU_SHADERSTAGE_VERTEX,
-        this->_gpu_device, VERT_PATH, 0, 0, 1, 0);
+        this->_gpu_device, VERT_PATH, 0, 1, 1, 0);
     if (vert_shader == nullptr) { return false; }
     SDL_GPUShader* frag_shader = RenderUtils::LoadShader(SDL_GPU_SHADERSTAGE_FRAGMENT,
         this->_gpu_device, FRAG_PATH, 0, 1, 0, 0);
@@ -227,10 +227,19 @@ void Renderer::_render(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture* _s
                 0.0f,
                 1.0f * s + 0.0f * c
             );
+            uniform_data._view_offset = hlslpp::float3(10.0f, -6.0f, 4.0f * s);
+            // Camera view projection
+            uniform_data._view_projection = hlslpp::float4x4{
+                1, 0, 0, 3.5f,
+                0, 1, 0, -6.5f,
+                0, 0, 1, 9.5f,
+                0, 0, 1, 9.5f
+            };
             // Camera Plane V
             float aspect = 1080.0f / 1920.0f;
             uniform_data._camera_up = hlslpp::float3(0.0f, 1.0f * aspect, 0.0f);
             // (no XZ rotation needed since it's pure Y axis)
+            SDL_PushGPUVertexUniformData(_command_buffer, 0, &uniform_data, sizeof(uniform_data));
             SDL_PushGPUFragmentUniformData(_command_buffer, 0, &uniform_data, sizeof(uniform_data));
         }
 

@@ -29,6 +29,11 @@ cbuffer HLSLPP_UniformBuffer_b0 SHADER_SYNTAX(: register(b0, space3))
 
     float3 _camera_up;
     float  _pad4;
+
+    float3 _view_offset;
+    float  _pad5;
+
+    float4x4 _view_projection;
 };
 
 
