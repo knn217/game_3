@@ -2,7 +2,8 @@ module;
 // Local headers
 
 // Shaders
-#include <shader.hlsl>
+#include <bind_vert.hlsl>
+#include <bind_frag.hlsl>
 
 // Dependencies
 #include <SDL3/SDL.h>
@@ -198,49 +199,52 @@ void Renderer::_render(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture* _s
     if (!this->_ready) { return; }
     // Create a render pass for pipeline
     if (_swapchain_texture != nullptr) {
-        // 1st, push uniform buffer to frag shader, since uniform buffer can be accessed by both shaders
+        // 1st, push uniform buffer to vert and frag shader, SDL gpu separate them into different space
         {
-            HLSLPP_UniformBuffer_b0 uniform_data{};
-            uniform_data._resolution = hlslpp::float2{1920, 1080};
             static float t = 0;
             t += 0.01;
             // Camera rotation
             float s = sin(t);
             float c = cos(t);
-            // Camera Position
-            uniform_data._camera_pos = hlslpp::float3(0.0f, 2.0f * sin(t * 2.7f), -12.0f);
-            // Camera rotate XZ
-            uniform_data._camera_pos = hlslpp::float3(
-                uniform_data._camera_pos.x * c - uniform_data._camera_pos.z * s,
-                uniform_data._camera_pos.y,
-                uniform_data._camera_pos.x * s + uniform_data._camera_pos.z * c
-            );
-            // Camera dir
-            uniform_data._camera_dir = hlslpp::float3(
-                0.0f * c - 0.8f * s,
-                0.0f,
-                0.0f * s + 0.8f * c
-            );
-            // Camera Plane U
-            uniform_data._camera_right = hlslpp::float3(
-                1.0f * c - 0.0f * s,
-                0.0f,
-                1.0f * s + 0.0f * c
-            );
-            uniform_data._view_offset = hlslpp::float3(10.0f, -6.0f, 4.0f * s);
+            // ==============================================================================================
+            HLSLPP_UniformBuffer_b0_vert uniform_data_b0_vert{};
+            uniform_data_b0_vert._view_offset = hlslpp::float3(10.0f, -6.0f, 4.0f * s);
             // Camera view projection
-            uniform_data._view_projection = hlslpp::float4x4{
+            uniform_data_b0_vert._view_projection = hlslpp::float4x4{
                 1, 0, 0, 3.5f,
                 0, 1, 0, -6.5f,
                 0, 0, 1, 9.5f,
                 0, 0, 1, 9.5f
             };
+            SDL_PushGPUVertexUniformData(_command_buffer, 0, &uniform_data_b0_vert, sizeof(uniform_data_b0_vert));
+            // ==============================================================================================
+            HLSLPP_UniformBuffer_b0_frag uniform_data_b0_frag{};
+            uniform_data_b0_frag._resolution = hlslpp::float2{1920, 1080};
+            // Camera Position
+            uniform_data_b0_frag._camera_pos = hlslpp::float3(0.0f, 2.0f * sin(t * 2.7f), -12.0f);
+            // Camera rotate XZ
+            uniform_data_b0_frag._camera_pos = hlslpp::float3(
+                uniform_data_b0_frag._camera_pos.x * c - uniform_data_b0_frag._camera_pos.z * s,
+                uniform_data_b0_frag._camera_pos.y,
+                uniform_data_b0_frag._camera_pos.x * s + uniform_data_b0_frag._camera_pos.z * c
+            );
+            // Camera dir
+            uniform_data_b0_frag._camera_dir = hlslpp::float3(
+                0.0f * c - 0.8f * s,
+                0.0f,
+                0.0f * s + 0.8f * c
+            );
+            // Camera Plane U
+            uniform_data_b0_frag._camera_right = hlslpp::float3(
+                1.0f * c - 0.0f * s,
+                0.0f,
+                1.0f * s + 0.0f * c
+            );
             // Camera Plane V
             float aspect = 1080.0f / 1920.0f;
-            uniform_data._camera_up = hlslpp::float3(0.0f, 1.0f * aspect, 0.0f);
+            uniform_data_b0_frag._camera_up = hlslpp::float3(0.0f, 1.0f * aspect, 0.0f);
             // (no XZ rotation needed since it's pure Y axis)
-            SDL_PushGPUVertexUniformData(_command_buffer, 0, &uniform_data, sizeof(uniform_data));
-            // SDL_PushGPUFragmentUniformData(_command_buffer, 0, &uniform_data, sizeof(uniform_data));
+            SDL_PushGPUFragmentUniformData(_command_buffer, 0, &uniform_data_b0_frag, sizeof(uniform_data_b0_frag));
         }
 
         this->_transfer(_command_buffer);

@@ -1,4 +1,4 @@
-#include "shader.hlsl"
+#include "bind_vert.hlsl"
 
 StructuredBuffer<HLSLPP_Color> Colors : register(t0, space0);
 

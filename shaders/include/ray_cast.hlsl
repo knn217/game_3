@@ -1,4 +1,4 @@
-#include "shader.hlsl"
+#include "bind_frag.hlsl"
 
 // --------------------------------------------------
 // Constants
