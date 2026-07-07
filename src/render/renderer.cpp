@@ -263,15 +263,14 @@ void Renderer::_upload_camera(SDL_GPUCommandBuffer* _command_buffer)
     // Camera rotation
     float s = sin(t);
     float c = cos(t);
+    // Setup the actual camera pos
+    this->_camera._px = -10;
+    this->_camera._py = s;
+    this->_camera._pz = c;
     // ==============================================================================================
     HLSLPP_UniformBuffer_b0_vert uniform_data_b0_vert{};
     // Camera view projection
-    uniform_data_b0_vert._view_projection = hlslpp::float4x4{
-        1, 0, 0, 3.5f,
-        0, 1, 0, -6.5f,
-        0, 0, 1, 9.5f,
-        0, 0, 1, 9.5f
-    };
+    uniform_data_b0_vert._view_projection = this->_camera._view_projection();
     SDL_PushGPUVertexUniformData(_command_buffer, 0, &uniform_data_b0_vert, sizeof(uniform_data_b0_vert));
     // ==============================================================================================
     HLSLPP_UniformBuffer_b0_frag uniform_data_b0_frag{};

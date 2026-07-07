@@ -4,6 +4,8 @@ module;
 
 export module renderer;
 
+import camera;
+
 export class Renderer{
 public:
     Renderer();
@@ -29,4 +31,6 @@ private:
     SDL_GPUBuffer* _color_data_buffer = nullptr;
     SDL_GPUTransferBuffer* _transfer_buffer = nullptr; // CPU visible staging buffer
     bool _ready = false;
+
+    Camera _camera{};
 };
