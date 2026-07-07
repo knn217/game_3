@@ -76,7 +76,7 @@ struct Chunk
             // if (_node_data[i] == 0)
             //     continue;
             auto c = get_coords(i);
-            Utils::debug_printf("Voxel %d", i);
+            // Utils::debug_printf("Voxel %d", i);
             for (int v = 0; v < 36; ++v)
             {
                 Vertex vert{};
@@ -90,7 +90,7 @@ struct Chunk
                     vert._pos[d] = static_cast<float>(c[d]);
                 }
                 verts.push_back(vert);
-                Utils::debug_printf("Vertex %d: (%f|%f|%f)", v, vert._pos[0], vert._pos[1], vert._pos[2]);
+                // Utils::debug_printf("Vertex %d: (%f|%f|%f)", v, vert._pos[0], vert._pos[1], vert._pos[2]);
             }
         }
 
