@@ -1,39 +1,32 @@
 
 module;
 
+// Shaders
+#include <shared.hlsl>
+
 // C++ standard
 #include <array>
-#include <cmath>
 
 export module camera;
 
-struct Camera
+export class Camera
 {
+public:
+    std::array<float, 3> _forward() const;
+    hlslpp::float4x4 _projection() const;
+    hlslpp::float4x4 _view() const;
+    hlslpp::float4x4 _view_projection() const;
+private:
     // position
-    float px{}, py{}, pz{};
+    float _px{}, _py{}, _pz{};
 
     // orientation (yaw/pitch is enough for now)
-    float yaw{};   // left/right
-    float pitch{}; // up/down
+    float _yaw{};   // left/right
+    float _pitch{}; // up/down
 
     // projection
-    float fov = 70.0f;
-    float aspect = 16.0f / 9.0f;
-    float near_plane = 0.1f;
-    float far_plane  = 1000.0f;
-
-    // ---- direction vector ----
-    std::array<float, 3> forward() const
-    {
-        float cy = std::cos(yaw);
-        float sy = std::sin(yaw);
-        float cp = std::cos(pitch);
-        float sp = std::sin(pitch);
-
-        return {
-            cy * cp,
-            sp,
-            sy * cp
-        };
-    }
+    float _fov = 70.0f;
+    float _aspect = 16.0f / 9.0f;
+    float _near_plane = 0.1f;
+    float _far_plane  = 1000.0f;
 };
