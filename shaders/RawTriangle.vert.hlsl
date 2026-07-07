@@ -40,23 +40,8 @@ VertOutput main(VertInput input)
     pos -= float3(0.5f, 0.5f, 0.5f);
 
     {
-        // move it forward so it's in front of camera
-        pos.z += _view_offset.x;
-        pos.y += _view_offset.y;
-        pos.x += _view_offset.z;
-        // simple perspective projection
-        float f = 1.0f; // tweak this (bigger = more zoom)
-        output._pos = float4(
-            pos.x * f,
-            pos.y * f,
-            pos.z,
-            pos.z
-        );
-    }
-
-    {
         // Transform directly to clip space
-        // output._pos = mul(float4(pos,1), _view_projection);
+        output._pos = mul(float4(pos,1), _view_projection);
     }
     return output;
 }

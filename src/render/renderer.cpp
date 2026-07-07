@@ -265,7 +265,6 @@ void Renderer::_upload_camera(SDL_GPUCommandBuffer* _command_buffer)
     float c = cos(t);
     // ==============================================================================================
     HLSLPP_UniformBuffer_b0_vert uniform_data_b0_vert{};
-    uniform_data_b0_vert._view_offset = hlslpp::float3(10.0f, -6.0f, 4.0f * s);
     // Camera view projection
     uniform_data_b0_vert._view_projection = hlslpp::float4x4{
         1, 0, 0, 3.5f,

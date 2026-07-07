@@ -7,9 +7,6 @@
 // Refer to SDL doc for info about bindings: https://wiki.libsdl.org/SDL3/SDL_CreateGPUShader#remarks
 cbuffer HLSLPP_UniformBuffer_b0_vert SHADER_SYNTAX(: register(b0, space1))
 {
-    float3 _view_offset;
-    float  _pad5;
-
     float4x4 _view_projection;
 };
 
