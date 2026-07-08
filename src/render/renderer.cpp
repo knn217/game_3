@@ -145,8 +145,8 @@ bool Renderer::_create_pipeline()
     SDL_GPUGraphicsPipelineCreateInfo pipeline_info = {};
     pipeline_info.target_info.num_color_targets = 1;
     pipeline_info.target_info.color_target_descriptions = &color_desc;
-    // pipeline_info.rasterizer_state.fill_mode = SDL_GPU_FILLMODE_FILL;
-    pipeline_info.rasterizer_state.fill_mode = SDL_GPU_FILLMODE_LINE;
+    pipeline_info.rasterizer_state.fill_mode = SDL_GPU_FILLMODE_FILL;
+    // pipeline_info.rasterizer_state.fill_mode = SDL_GPU_FILLMODE_LINE;
     pipeline_info.rasterizer_state.cull_mode = SDL_GPU_CULLMODE_FRONT;
     pipeline_info.rasterizer_state.front_face = SDL_GPU_FRONTFACE_COUNTER_CLOCKWISE;
     pipeline_info.primitive_type = SDL_GPU_PRIMITIVETYPE_TRIANGLELIST;
