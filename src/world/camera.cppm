@@ -12,12 +12,14 @@ export module camera;
 export struct Camera
 {
 public:
-    std::array<float, 3> _forward() const;
+    hlslpp::float3 _dir() const;
+    hlslpp::float3 _up() const;
+    hlslpp::float3 _right() const;
     hlslpp::float4x4 _projection() const;
     hlslpp::float4x4 _view() const;
     hlslpp::float4x4 _view_projection() const;
     // position
-    float _px{}, _py{}, _pz{};
+    hlslpp::float3 _pos{};
     // orientation (yaw/pitch is enough for now)
     float _yaw{};   // left/right
     float _pitch{}; // up/down

@@ -7,7 +7,7 @@ module;
 
 module camera;
 
-std::array<float, 3> Camera::_forward() const
+hlslpp::float3 Camera::_dir() const
 {
     float cy = std::cos(this->_yaw);
     float sy = std::sin(this->_yaw);
@@ -18,6 +18,17 @@ std::array<float, 3> Camera::_forward() const
         sp,
         sy * cp
     };
+}
+
+hlslpp::float3 Camera::_right() const
+{
+    hlslpp::float3 world_up(0.0f, 1.0f, 0.0f);
+    return hlslpp::normalize(hlslpp::cross(world_up, this->_dir()));
+}
+
+hlslpp::float3 Camera::_up() const
+{
+    return hlslpp::cross(this->_dir(), this->_right());
 }
 
 hlslpp::float4x4 Camera::_projection() const
@@ -34,29 +45,15 @@ hlslpp::float4x4 Camera::_projection() const
 
 hlslpp::float4x4 Camera::_view() const
 {
-    auto f = this->_forward();
-    float fx = f[0];
-    float fy = f[1];
-    float fz = f[2];
-    // world up
-    float ux = 0.0f;
-    float uy = 1.0f;
-    float uz = 0.0f;
-    // right = up × forward
-    float rx = uy * fz - uz * fy;
-    float ry = uz * fx - ux * fz;
-    float rz = ux * fy - uy * fx;
-    float rl = std::sqrt(rx*rx + ry*ry + rz*rz);
-    rx /= rl; ry /= rl; rz /= rl;
-    // recompute up = forward × right
-    ux = fy * rz - fz * ry;
-    uy = fz * rx - fx * rz;
-    uz = fx * ry - fy * rx;
+    hlslpp::float3 forward = _dir();
+    hlslpp::float3 world_up(0.0f, 1.0f, 0.0f);
+    hlslpp::float3 right = hlslpp::normalize(hlslpp::cross(world_up, forward));
+    hlslpp::float3 up    = hlslpp::cross(forward, right);
     return hlslpp::float4x4(
-         rx,  ry,  rz, -(rx*this->_px + ry*this->_py + rz*this->_pz),
-         ux,  uy,  uz, -(ux*this->_px + uy*this->_py + uz*this->_pz),
-         fx,  fy,  fz, -(fx*this->_px + fy*this->_py + fz*this->_pz),
-         0,   0,   0,  1
+        right.x,   right.y,   right.z,   -dot(right,    this->_pos),
+        up.x,      up.y,      up.z,      -dot(up,       this->_pos),
+        forward.x, forward.y, forward.z, -dot(forward,  this->_pos),
+        0.0f,      0.0f,      0.0f,       1.0f
     );
 }
 
