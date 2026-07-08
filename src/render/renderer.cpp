@@ -264,9 +264,7 @@ void Renderer::_upload_camera(SDL_GPUCommandBuffer* _command_buffer)
     float s = sin(t);
     float c = cos(t);
     // Setup the actual camera pos
-    this->_camera._px = -10;
-    this->_camera._py = s;
-    this->_camera._pz = c;
+    this->_camera._pos = hlslpp::float3(-10, s, c);
     // ==============================================================================================
     HLSLPP_UniformBuffer_b0_vert uniform_data_b0_vert{};
     // Camera view projection
@@ -275,30 +273,10 @@ void Renderer::_upload_camera(SDL_GPUCommandBuffer* _command_buffer)
     // ==============================================================================================
     HLSLPP_UniformBuffer_b0_frag uniform_data_b0_frag{};
     uniform_data_b0_frag._resolution = hlslpp::float2{1920, 1080};
-    // Camera Position
-    uniform_data_b0_frag._camera_pos = hlslpp::float3(0.0f, 2.0f * sin(t * 2.7f), -12.0f);
-    // Camera rotate XZ
-    uniform_data_b0_frag._camera_pos = hlslpp::float3(
-        uniform_data_b0_frag._camera_pos.x * c - uniform_data_b0_frag._camera_pos.z * s,
-        uniform_data_b0_frag._camera_pos.y,
-        uniform_data_b0_frag._camera_pos.x * s + uniform_data_b0_frag._camera_pos.z * c
-    );
-    // Camera dir
-    uniform_data_b0_frag._camera_dir = hlslpp::float3(
-        0.0f * c - 0.8f * s,
-        0.0f,
-        0.0f * s + 0.8f * c
-    );
-    // Camera Plane U
-    uniform_data_b0_frag._camera_right = hlslpp::float3(
-        1.0f * c - 0.0f * s,
-        0.0f,
-        1.0f * s + 0.0f * c
-    );
-    // Camera Plane V
-    float aspect = 1080.0f / 1920.0f;
-    uniform_data_b0_frag._camera_up = hlslpp::float3(0.0f, 1.0f * aspect, 0.0f);
-    // (no XZ rotation needed since it's pure Y axis)
+    uniform_data_b0_frag._camera_pos = this->_camera._pos;
+    uniform_data_b0_frag._camera_dir = this->_camera._dir();
+    uniform_data_b0_frag._camera_right = this->_camera._right();
+    uniform_data_b0_frag._camera_up = this->_camera._up();
     SDL_PushGPUFragmentUniformData(_command_buffer, 0, &uniform_data_b0_frag, sizeof(uniform_data_b0_frag));
 }
 
