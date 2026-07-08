@@ -60,6 +60,7 @@ void Renderer::_setup()
         Utils::debug_printf("_init(): Failed to create pipeline");
         return;
     }
+    this->_move_camera(-10);
     this->_ready = true;
 }
 
@@ -256,15 +257,17 @@ void Renderer::_upload_verts(SDL_GPUCommandBuffer* _command_buffer)
     SDL_EndGPUCopyPass(copy_pass);
 }
 
+void Renderer::_move_camera(float const &_x,float const &_y, float const &_z, float const &_yaw, float const &_pitch)
+{
+    this->_camera._pos += hlslpp::float3(_x, _y, _z);
+    this->_camera._yaw += _yaw;
+    this->_camera._pitch += _pitch;
+    this->_camera_changed = true;
+}
+
 void Renderer::_upload_camera(SDL_GPUCommandBuffer* _command_buffer)
 {
-    static float t = 0;
-    t += 0.01;
-    // Camera rotation
-    float s = sin(t);
-    float c = cos(t);
-    // Setup the actual camera pos
-    this->_camera._pos = hlslpp::float3(-10, s, c);
+    if (!this->_camera_changed) { return; }
     // ==============================================================================================
     HLSLPP_UniformBuffer_b0_vert uniform_data_b0_vert{};
     // Camera view projection

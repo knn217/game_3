@@ -215,6 +215,23 @@ void App::_event_sdl(SDL_Event &event){
         InputManager::_get_singleton()._config_input(kb_index, event.key.scancode);
         InputManager::_get_singleton()._input_on(kb_index, event.key.scancode);
         this->_gui._set_debug_text(std::format("Pressed ({}|{}).", SDL_GetKeyName(SDL_GetKeyFromScancode(event.key.scancode, SDL_KMOD_NONE, false)), kb_index));
+        switch (event.key.scancode)
+        {
+        case SDL_SCANCODE_A: {
+            this->_renderer._move_camera(0, 0, -0.05);
+        } break;
+        case SDL_SCANCODE_D: {
+            this->_renderer._move_camera(0, 0, 0.05);
+        } break;
+        case SDL_SCANCODE_W: {
+            this->_renderer._move_camera(0, -0.05);
+        } break;
+        case SDL_SCANCODE_S: {
+            this->_renderer._move_camera(0, 0.05);
+        } break;
+        default: {
+        } break;
+        }
     } break;
     case SDL_EVENT_KEY_UP: {
         std::size_t kb_index = this->_get_kb_index(event.key.which);

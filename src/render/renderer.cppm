@@ -15,6 +15,7 @@ public:
     void _setup();
     void _release();
     void _render(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture* _swapchain_texture);
+    void _move_camera(float const &_x = 0, float const &_y = 0, float const &_z = 0, float const &_yaw = 0, float const &_pitch = 0);
 protected:
     void _connect_events(){}
     void _disconnect_events(){}
@@ -33,4 +34,5 @@ private:
     bool _ready = false;
 
     Camera _camera{};
+    bool _camera_changed = false;
 };
