@@ -71,7 +71,7 @@ bool App::_init(std::string _display_server, std::uint8_t const &_fps)
             SDL_GPU_SWAPCHAINCOMPOSITION_SDR, SDL_GPU_PRESENTMODE_VSYNC);
     }
     // [6] Init renderer, gui, input manager, audio
-    if (!this->_renderer._init(this->_window, this->_gpu_device)) { return false; }
+    // if (!this->_renderer._init(this->_window, this->_gpu_device)) { return false; }
     if (!this->_gui._init(this->_window, this->_gpu_device)) { return false; }
     this->_gui._set_debug_text(std::format("Current display server: ({}).", _display_server.c_str()));
     InputManager::_get_singleton()._load_config(INPUT_PATH);
@@ -108,7 +108,7 @@ void App::_deinit(){
     // [If using SDL_MAIN_USE_CALLBACKS: all code below would likely be your SDL_AppQuit() function]
     SDL_WaitForGPUIdle(this->_gpu_device);
     this->_gui._deinit();
-    this->_renderer._deinit();
+    // this->_renderer._deinit();
     SDL_ReleaseWindowFromGPUDevice(this->_gpu_device, this->_window);
     SDL_DestroyGPUDevice(this->_gpu_device);
     SDL_DestroyWindow(this->_window);
@@ -187,7 +187,7 @@ void App::_render(){
     SDL_WaitAndAcquireGPUSwapchainTexture(command_buffer, this->_window, &swapchain_texture, nullptr, nullptr);
 // #ifdef SHOW_3D_RENDER
     // [2] Create a render pass for pipeline
-    this->_renderer._render(command_buffer, swapchain_texture);
+    // this->_renderer._render(command_buffer, swapchain_texture);
 // #endif
     // [3] Draw ImGui, which overlays with another render pass
     this->_gui._construct_frame(command_buffer, swapchain_texture);
@@ -218,16 +218,16 @@ void App::_event_sdl(SDL_Event &event){
         switch (event.key.scancode)
         {
         case SDL_SCANCODE_A: {
-            this->_renderer._move_camera(0, 0, -0.05);
+            // this->_renderer._move_camera(0, 0, -0.05);
         } break;
         case SDL_SCANCODE_D: {
-            this->_renderer._move_camera(0, 0, 0.05);
+            // this->_renderer._move_camera(0, 0, 0.05);
         } break;
         case SDL_SCANCODE_W: {
-            this->_renderer._move_camera(0, -0.05);
+            // this->_renderer._move_camera(0, -0.05);
         } break;
         case SDL_SCANCODE_S: {
-            this->_renderer._move_camera(0, 0.05);
+            // this->_renderer._move_camera(0, 0.05);
         } break;
         default: {
         } break;
