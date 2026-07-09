@@ -34,5 +34,5 @@ private:
     bool _ready = false;
 
     Camera _camera{};
-    bool _camera_changed = false;
+    // bool _camera_changed = false; // Turns out uniform buffer does not persist in SDL GPU design
 };

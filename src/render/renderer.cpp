@@ -262,12 +262,12 @@ void Renderer::_move_camera(float const &_x,float const &_y, float const &_z, fl
     this->_camera._pos += hlslpp::float3(_x, _y, _z);
     this->_camera._yaw += _yaw;
     this->_camera._pitch += _pitch;
-    this->_camera_changed = true;
+    // this->_camera_changed = true;
 }
 
 void Renderer::_upload_camera(SDL_GPUCommandBuffer* _command_buffer)
 {
-    if (!this->_camera_changed) { return; }
+    // if (!this->_camera_changed) { return; }
     // ==============================================================================================
     HLSLPP_UniformBuffer_b0_vert uniform_data_b0_vert{};
     // Camera view projection
