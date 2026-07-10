@@ -14,6 +14,7 @@ set(CMAKE_CXX_SCAN_FOR_MODULES ON)
 find_package(GameNetworkingSockets CONFIG REQUIRED)
 find_package(FlatBuffers CONFIG REQUIRED)
 find_package(SDL3_shadercross CONFIG REQUIRED)
+find_package(Vulkan REQUIRED)
 
 # Ignore legacy syntax
 # set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fmodules")
@@ -191,6 +192,7 @@ file(GLOB_RECURSE DEP_SOURCES CONFIGURE_DEPENDS
     ${imgui_SOURCE_DIR}/imgui_widgets.cpp
     ${imgui_SOURCE_DIR}/backends/imgui_impl_sdl3.cpp
     ${imgui_SOURCE_DIR}/backends/imgui_impl_sdlgpu3.cpp
+    ${imgui_SOURCE_DIR}/backends/imgui_impl_vulkan.cpp
     ${imgui_SOURCE_DIR}/misc/cpp/imgui_stdlib.cpp
     )
 
@@ -219,6 +221,7 @@ set(DEP_TARGETS
     SDL3::SDL3-static
     SDL3_mixer-static
     GameNetworkingSockets::static
+    Vulkan::Vulkan
     )
 
 # Add subdirectories at the end, so that they can detect the fetched contents

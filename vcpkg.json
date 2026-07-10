@@ -5,7 +5,9 @@
     "dependencies": [
         "gamenetworkingsockets",
         "sdl3-shadercross",
-        "flatbuffers"
+        "flatbuffers",
+        "vulkan",
+        "vulkan-sdk-components"
     ],
     "overrides": [
         {
@@ -23,6 +25,14 @@
         {
             "name": "flatbuffers",
             "version": "25.12.19#0"
+        },
+        {
+            "name": "vulkan",
+            "version": "2023-12-17#0"
+        },
+        {
+            "name": "vulkan-sdk-components",
+            "version": "1.4.350.0#0"
         }
     ]
 }
