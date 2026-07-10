@@ -1,6 +1,7 @@
 module;
 // Dependencies
 #include <SDL3/SDL.h>
+#include <SDL3/SDL_vulkan.h>
 
 // C++ standard
 #include <stdio.h>
@@ -35,6 +36,7 @@ bool App::_init(std::string _display_server, std::uint8_t const &_fps)
     // [3] Create SDL window graphics context
     float main_scale = SDL_GetDisplayContentScale(SDL_GetPrimaryDisplay());
     this->_window_flags = SDL_WINDOW_RESIZABLE
+        // | SDL_WINDOW_VULKAN
         | SDL_WINDOW_HIDDEN
         | SDL_WINDOW_HIGH_PIXEL_DENSITY
         ;
@@ -72,8 +74,34 @@ bool App::_init(std::string _display_server, std::uint8_t const &_fps)
     }
     // [6] Init renderer, gui, input manager, audio
     // if (!this->_renderer._init(this->_window, this->_gpu_device)) { return false; }
+
+    std::vector<const char*> extensions;
+    {
+        uint32_t sdl_extensions_count = 0;
+        const char* const* sdl_extensions = SDL_Vulkan_GetInstanceExtensions(&sdl_extensions_count);
+        for (uint32_t n = 0; n < sdl_extensions_count; n++)
+            extensions.push_back(sdl_extensions[n]);
+    }
+
     if (!this->_gui._init(this->_window, this->_gpu_device)) { return false; }
     this->_gui._set_debug_text(std::format("Current display server: ({}).", _display_server.c_str()));
+
+    // SetupVulkan(extensions);
+
+    // // Create Window Surface
+    // VkResult err;
+    // if (SDL_Vulkan_CreateSurface(window, g_Instance, g_Allocator, &surface) == 0)
+    // {
+    //     printf("Failed to create Vulkan surface.\n");
+    //     return 1;
+    // }
+
+    // // Create Framebuffers
+    // int w, h;
+    // SDL_GetWindowSize(window, &w, &h);
+    // ImGui_ImplVulkanH_Window* wd = &g_MainWindowData;
+    // SetupVulkanWindow(wd, surface, w, h);
+
     InputManager::_get_singleton()._load_config(INPUT_PATH);
     if (!AudioManager::_get_singleton()._init()) { return false; }
     if (!AudioManager::_get_singleton()._play_custom_track()) { return false; }

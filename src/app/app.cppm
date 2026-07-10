@@ -42,4 +42,30 @@ private:
     bool _done{false}, _fullscreen{false}, _wait_mode{false};
     std::uint8_t _fps = 60; // if fps = 0 -> uncap
     tsl_set _keyboards{};
+// =============================================================
+// constexpr uint32_t maxFramesInFlight{ 2 };
+// uint32_t imageIndex{ 0 };
+// uint32_t frameIndex{ 0 };
+// VkInstance instance{ VK_NULL_HANDLE };
+// VkDevice device{ VK_NULL_HANDLE };
+// VkQueue queue{ VK_NULL_HANDLE };
+// VkSurfaceKHR surface{ VK_NULL_HANDLE };
+// bool updateSwapchain{ false };
+// VkSwapchainKHR swapchain{ VK_NULL_HANDLE };
+// VkCommandPool commandPool{ VK_NULL_HANDLE };
+// VkPipeline pipeline{ VK_NULL_HANDLE };
+// VkPipelineLayout pipelineLayout{ VK_NULL_HANDLE };
+// VkImage depthImage;
+// VmaAllocator allocator{ VK_NULL_HANDLE };
+// VmaAllocation depthImageAllocation;
+// VkImageView depthImageView;
+// std::vector<VkImage> swapchainImages;
+// std::vector<VkImageView> swapchainImageViews;
+// std::array<VkCommandBuffer, maxFramesInFlight> commandBuffers;
+// std::array<VkFence, maxFramesInFlight> fences;
+// std::array<VkSemaphore, maxFramesInFlight> imageAcquiredSemaphores;
+// std::vector<VkSemaphore> renderCompleteSemaphores;
+// VmaAllocation vBufferAllocation{ VK_NULL_HANDLE };
+// VkBuffer vBuffer{ VK_NULL_HANDLE };
+// =============================================================
 };
