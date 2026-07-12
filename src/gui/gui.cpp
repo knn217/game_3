@@ -1,11 +1,9 @@
 module;
 // Dependencies
-#define IMGUI_DEFINE_MATH_OPERATORS
-#include <imgui_internal.h>
 #include <imgui.h>
 #include <backends/imgui_impl_sdl3.h>
-#include <backends/imgui_impl_sdlgpu3.h>
 #include <backends/imgui_impl_vulkan.h>
+#include <SDL3/SDL.h>
 #include <vulkan/vulkan.h>
 // #include <volk/volk.h>
 
@@ -176,17 +174,19 @@ void Gui::_set_timer(std::string const &_text)
 #endif
 }
 
-bool Gui::_init(SDL_Window* _window, SDL_GPUDevice* _gpu_device)
+bool Gui::_init(SDL_Window* _window)
 {
     if (!_window) {
         Utils::debug_printf("_init(): Invalid SDL window");
         return false;
     }
-    if (!_gpu_device) {
-        Utils::debug_printf("_init(): Invalid SDL GPU device");
-        return false;
-    }
     LanguageManager::_get_singleton()._lang_try_load();
+
+    // Create Framebuffers
+    int w, h;
+    SDL_GetWindowSize(_window, &w, &h);
+    ImGui_ImplVulkanH_Window* wd = &VkContext::g_MainWindowData;
+    this->SetupVulkanWindow(wd, VkContext::g_Surface, w, h);
 
     // Setup Dear ImGui context
     IMGUI_CHECKVERSION();
@@ -209,13 +209,23 @@ bool Gui::_init(SDL_Window* _window, SDL_GPUDevice* _gpu_device)
 
     // Setup Platform/Renderer backends
     ImGui_ImplSDL3_InitForSDLGPU(_window);
-    ImGui_ImplSDLGPU3_InitInfo init_info = {};
-    init_info.Device = _gpu_device;
-    init_info.ColorTargetFormat = SDL_GetGPUSwapchainTextureFormat(_gpu_device, _window);
-    init_info.MSAASamples = SDL_GPU_SAMPLECOUNT_1;                      // Only used in multi-viewports mode.
-    init_info.SwapchainComposition = SDL_GPU_SWAPCHAINCOMPOSITION_SDR;  // Only used in multi-viewports mode.
-    init_info.PresentMode = SDL_GPU_PRESENTMODE_VSYNC;
-    ImGui_ImplSDLGPU3_Init(&init_info);
+    ImGui_ImplVulkan_InitInfo init_info = {};
+    //init_info.ApiVersion = VK_API_VERSION_1_3;              // Pass in your value of VkApplicationInfo::apiVersion, otherwise will default to header version.
+    init_info.Instance = VkContext::g_Instance;
+    init_info.PhysicalDevice = VkContext::g_PhysicalDevice;
+    init_info.Device = VkContext::g_Device;
+    init_info.QueueFamily = VkContext::g_QueueFamily;
+    init_info.Queue = VkContext::g_Queue;
+    init_info.PipelineCache = VkContext::g_PipelineCache;
+    init_info.DescriptorPool = VkContext::g_DescriptorPool;
+    init_info.MinImageCount = VkContext::g_MinImageCount;
+    init_info.ImageCount = wd->ImageCount;
+    init_info.Allocator = VkContext::g_Allocator;
+    init_info.PipelineInfoMain.RenderPass = wd->RenderPass;
+    init_info.PipelineInfoMain.Subpass = 0;
+    init_info.PipelineInfoMain.MSAASamples = VK_SAMPLE_COUNT_1_BIT;
+    init_info.CheckVkResultFn = VkUtils::check_vk_result;
+    ImGui_ImplVulkan_Init(&init_info);
 
     // Load Fonts at size 30.0f
     ImFont* font = io.Fonts->AddFontFromFileTTF(FONT_DEFAULT, 30.0f);
@@ -231,8 +241,10 @@ void Gui::_deinit()
     // Unsubscribe from event manager
     this->_disconnect_events();
 
+    VkResult err = vkDeviceWaitIdle(VkContext::g_Device);
+    VkUtils::check_vk_result(err);
+    ImGui_ImplVulkan_Shutdown();
     ImGui_ImplSDL3_Shutdown();
-    ImGui_ImplSDLGPU3_Shutdown();
     ImGui::DestroyContext();
 }
 
@@ -251,10 +263,29 @@ void Gui::_event_sdl(SDL_Event const &_event)
     ImGui_ImplSDL3_ProcessEvent(&_event);
 }
 
-void Gui::_construct_frame(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture* _swapchain_texture)
+void Gui::_construct_frame(SDL_Window* _window)
 {
+    // [If using SDL_MAIN_USE_CALLBACKS: all code below would likely be your SDL_AppIterate() function]
+    if (SDL_GetWindowFlags(_window) & SDL_WINDOW_MINIMIZED)
+    {
+        SDL_Delay(10);
+        return;
+    }
+
+    // Resize swap chain?
+    int fb_width, fb_height;
+    SDL_GetWindowSize(_window, &fb_width, &fb_height);
+    ImGui_ImplVulkanH_Window* wd = &VkContext::g_MainWindowData;
+    if (fb_width > 0 && fb_height > 0 && (VkContext::g_SwapChainRebuild || VkContext::g_MainWindowData.Width != fb_width || VkContext::g_MainWindowData.Height != fb_height))
+    {
+        ImGui_ImplVulkan_SetMinImageCount(VkContext::g_MinImageCount);
+        ImGui_ImplVulkanH_CreateOrResizeWindow(VkContext::g_Instance, VkContext::g_PhysicalDevice, VkContext::g_Device, wd, VkContext::g_QueueFamily, VkContext::g_Allocator, fb_width, fb_height, VkContext::g_MinImageCount, 0);
+        VkContext::g_MainWindowData.FrameIndex = 0;
+        VkContext::g_SwapChainRebuild = false;
+    }
+
     // Start the Dear ImGui frame
-    ImGui_ImplSDLGPU3_NewFrame();
+    ImGui_ImplVulkan_NewFrame();
     ImGui_ImplSDL3_NewFrame();
     ImGui::NewFrame();
 
@@ -265,23 +296,14 @@ void Gui::_construct_frame(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture
 
     ImDrawData* draw_data = ImGui::GetDrawData();
     const bool is_minimized = (draw_data->DisplaySize.x <= 0.0f || draw_data->DisplaySize.y <= 0.0f);
-    if (_swapchain_texture != nullptr && !is_minimized) {
-        // GUI will have it's own render pass
-        SDL_GPUColorTargetInfo target_info = {};
-        target_info.texture = _swapchain_texture;
-        target_info.clear_color = SDL_FColor{0.0f, 0.0f, 0.0f, 1.00f};
-        target_info.load_op = SDL_GPU_LOADOP_LOAD; // Load previous pass instead of clearing, GUI must not clear background
-        target_info.store_op = SDL_GPU_STOREOP_STORE;
-        target_info.mip_level = 0;
-        target_info.layer_or_depth_plane = 0;
-        target_info.cycle = false;
-
-        // This is mandatory: call ImGui_ImplSDLGPU3_PrepareDrawData() to upload the vertex/index buffer!
-        ImGui_ImplSDLGPU3_PrepareDrawData(draw_data, _command_buffer);
-        SDL_GPURenderPass* render_pass = SDL_BeginGPURenderPass(_command_buffer, &target_info, 1, nullptr);
-        // Render ImGui
-        ImGui_ImplSDLGPU3_RenderDrawData(draw_data, _command_buffer, render_pass);
-        SDL_EndGPURenderPass(render_pass);
+    if (!is_minimized) {
+        static const ImVec4 clear_color = ImVec4(0, 0, 0, 1);
+        wd->ClearValue.color.float32[0] = clear_color.x * clear_color.w;
+        wd->ClearValue.color.float32[1] = clear_color.y * clear_color.w;
+        wd->ClearValue.color.float32[2] = clear_color.z * clear_color.w;
+        wd->ClearValue.color.float32[3] = clear_color.w;
+        this->FrameRender(wd, draw_data);
+        this->FramePresent(wd);
     }
 }
 

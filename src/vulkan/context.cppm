@@ -19,10 +19,10 @@ public:
     inline static VkQueue                  g_Queue = VK_NULL_HANDLE;
     inline static VkPipelineCache          g_PipelineCache = VK_NULL_HANDLE;
     inline static VkDescriptorPool         g_DescriptorPool = VK_NULL_HANDLE;
+    inline static VkSurfaceKHR             g_Surface = VK_NULL_HANDLE;
     inline static ImGui_ImplVulkanH_Window g_MainWindowData;
     inline static uint32_t                 g_MinImageCount = 2;
     inline static bool                     g_SwapChainRebuild = false;
-
     // Default constructor zero-initializes members nicely
     VkContext() = default;
     ~VkContext() = default;

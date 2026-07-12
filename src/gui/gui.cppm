@@ -1,7 +1,6 @@
 module;
 // Dependencies
 #include <SDL3/SDL.h>
-#include <imgui_internal.h>
 #include <backends/imgui_impl_vulkan.h>
 #include <vulkan/vulkan.h>
 // #include <volk/volk.h>
@@ -21,10 +20,10 @@ export class Gui
 public:
     Gui();
     ~Gui();
-    bool _init(SDL_Window* _window, SDL_GPUDevice* _gpu_device);
+    bool _init(SDL_Window* _window);
     void _deinit();
     void _event_sdl(SDL_Event const &_event);
-    void _construct_frame(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture* _swapchain_texture);
+    void _construct_frame(SDL_Window* _window);
     void _set_debug_text(std::string const &_text);
     void _set_timer(std::string const &_text);
     std::uint8_t _get_current_menu() { return this->_history.back(); }

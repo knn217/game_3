@@ -2,6 +2,7 @@ module;
 // Dependencies
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_vulkan.h>
+#include <vulkan/vulkan.h>
 
 // C++ standard
 #include <stdio.h>
@@ -16,6 +17,8 @@ import input.manager;
 import event.manager;
 import event.app;
 import audio.manager;
+import vk.context;
+import vk.utils;
 
 #define INPUT_PATH              "./resources/input/input.json"
 #define AUDIO_PATH              "./resources/audio/example.wav"
@@ -47,33 +50,8 @@ bool App::_init(std::string _display_server, std::uint8_t const &_fps)
     }
     SDL_SetWindowPosition(this->_window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
     SDL_ShowWindow(this->_window);
-    // [4] Create GPU Device
-    const char * gpu_driver = "vulkan"; // Pick vulkan gpu driver
-    // const char *gpu_driver = nullptr; // Let SDL pick the optimal driver
-    this->_gpu_device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_SPIRV
-        | SDL_GPU_SHADERFORMAT_DXBC
-        | SDL_GPU_SHADERFORMAT_DXIL
-        | SDL_GPU_SHADERFORMAT_MSL
-        | SDL_GPU_SHADERFORMAT_METALLIB
-        , true, gpu_driver);
-    if (this->_gpu_device == nullptr) {
-        Utils::debug_printf("Error: SDL_CreateGPUDevice(): %s", SDL_GetError());
-        return false;
-    }
-    // [5] Claim window for GPU Device
-    if (!SDL_ClaimWindowForGPUDevice(this->_gpu_device, this->_window)) {
-        Utils::debug_printf("Error: SDL_ClaimWindowForGPUDevice(): %s", SDL_GetError());
-        return false;
-    }
-    if (SDL_WindowSupportsGPUPresentMode(this->_gpu_device, this->_window, SDL_GPU_PRESENTMODE_MAILBOX)) {
-        SDL_SetGPUSwapchainParameters(this->_gpu_device, this->_window,
-            SDL_GPU_SWAPCHAINCOMPOSITION_SDR, SDL_GPU_PRESENTMODE_MAILBOX);
-    } else {
-        SDL_SetGPUSwapchainParameters(this->_gpu_device, this->_window,
-            SDL_GPU_SWAPCHAINCOMPOSITION_SDR, SDL_GPU_PRESENTMODE_VSYNC);
-    }
     // [6] Init renderer, gui, input manager, audio
-    // if (!this->_renderer._init(this->_window, this->_gpu_device)) { return false; }
+    // if (!this->_renderer._init(this->_window)) { return false; }
 
     std::vector<const char*> extensions;
     {
@@ -83,17 +61,17 @@ bool App::_init(std::string _display_server, std::uint8_t const &_fps)
             extensions.push_back(sdl_extensions[n]);
     }
 
-    // this->_gui.SetupVulkan(extensions);
-    if (!this->_gui._init(this->_window, this->_gpu_device)) { return false; }
+    VkUtils::SetupVulkan(extensions);
+    // Create Window Surface
+    VkResult err;
+    if (!SDL_Vulkan_CreateSurface(this->_window, VkContext::g_Instance, VkContext::g_Allocator, &VkContext::g_Surface)) {
+        Utils::debug_printf("Failed to create Vulkan surface.\n");
+        return false;
+    }
+
+    if (!this->_gui._init(this->_window)) { return false; }
     this->_gui._set_debug_text(std::format("Current display server: ({}).", _display_server.c_str()));
 
-    // // Create Window Surface
-    // VkResult err;
-    // if (SDL_Vulkan_CreateSurface(window, g_Instance, g_Allocator, &surface) == 0)
-    // {
-    //     printf("Failed to create Vulkan surface.\n");
-    //     return 1;
-    // }
 
     // // Create Framebuffers
     // int w, h;
@@ -133,11 +111,8 @@ void App::_deinit(){
     InputManager::_get_singleton()._save_config(INPUT_PATH);
     // Cleanup
     // [If using SDL_MAIN_USE_CALLBACKS: all code below would likely be your SDL_AppQuit() function]
-    SDL_WaitForGPUIdle(this->_gpu_device);
     this->_gui._deinit();
     // this->_renderer._deinit();
-    SDL_ReleaseWindowFromGPUDevice(this->_gpu_device, this->_window);
-    SDL_DestroyGPUDevice(this->_gpu_device);
     SDL_DestroyWindow(this->_window);
     SDL_Quit();
 }
@@ -209,16 +184,12 @@ void App::_poll_events(){
 
 void App::_render(){
     // [1] Acquire GPU command buffer and swapchain texture
-    SDL_GPUCommandBuffer* command_buffer = SDL_AcquireGPUCommandBuffer(this->_gpu_device);
-    SDL_GPUTexture* swapchain_texture = nullptr;
-    SDL_WaitAndAcquireGPUSwapchainTexture(command_buffer, this->_window, &swapchain_texture, nullptr, nullptr);
 // #ifdef SHOW_3D_RENDER
     // [2] Create a render pass for pipeline
     // this->_renderer._render(command_buffer, swapchain_texture);
 // #endif
     // [3] Draw ImGui, which overlays with another render pass
-    this->_gui._construct_frame(command_buffer, swapchain_texture);
-    SDL_SubmitGPUCommandBuffer(command_buffer);
+    this->_gui._construct_frame(this->_window);
 }
 
 void App::_event_sdl(SDL_Event &event){
