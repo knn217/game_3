@@ -1,0 +1,33 @@
+module;
+// Dependencies
+#include <backends/imgui_impl_vulkan.h>
+#include <vulkan/vulkan.h>
+
+export module vk.context;
+
+export class VkContext {
+public:
+#ifdef _DEBUG
+#define APP_USE_VULKAN_DEBUG_REPORT
+    VkDebugReportCallbackEXT g_DebugReport = VK_NULL_HANDLE;
+#endif
+    inline static VkAllocationCallbacks*   g_Allocator = nullptr;
+    inline static VkInstance               g_Instance = VK_NULL_HANDLE;
+    inline static VkPhysicalDevice         g_PhysicalDevice = VK_NULL_HANDLE;
+    inline static VkDevice                 g_Device = VK_NULL_HANDLE;
+    inline static uint32_t                 g_QueueFamily = (uint32_t)-1;
+    inline static VkQueue                  g_Queue = VK_NULL_HANDLE;
+    inline static VkPipelineCache          g_PipelineCache = VK_NULL_HANDLE;
+    inline static VkDescriptorPool         g_DescriptorPool = VK_NULL_HANDLE;
+    inline static ImGui_ImplVulkanH_Window g_MainWindowData;
+    inline static uint32_t                 g_MinImageCount = 2;
+    inline static bool                     g_SwapChainRebuild = false;
+
+    // Default constructor zero-initializes members nicely
+    VkContext() = default;
+    ~VkContext() = default;
+
+    // Optional: Delete copy constructor/assignment to avoid accidental copies
+    VkContext(const VkContext&) = delete;
+    VkContext& operator=(const VkContext&) = delete;
+};
