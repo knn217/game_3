@@ -36,7 +36,7 @@ bool App::_init(std::string _display_server, std::uint8_t const &_fps)
     // [3] Create SDL window graphics context
     float main_scale = SDL_GetDisplayContentScale(SDL_GetPrimaryDisplay());
     this->_window_flags = SDL_WINDOW_RESIZABLE
-        // | SDL_WINDOW_VULKAN
+        | SDL_WINDOW_VULKAN
         | SDL_WINDOW_HIDDEN
         | SDL_WINDOW_HIGH_PIXEL_DENSITY
         ;
@@ -83,10 +83,9 @@ bool App::_init(std::string _display_server, std::uint8_t const &_fps)
             extensions.push_back(sdl_extensions[n]);
     }
 
+    // this->_gui.SetupVulkan(extensions);
     if (!this->_gui._init(this->_window, this->_gpu_device)) { return false; }
     this->_gui._set_debug_text(std::format("Current display server: ({}).", _display_server.c_str()));
-
-    // SetupVulkan(extensions);
 
     // // Create Window Surface
     // VkResult err;
