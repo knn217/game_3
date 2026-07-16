@@ -228,7 +228,7 @@ set(DEP_TARGETS
 
 set(DEP_DEFINITIONS 
     IMGUI_DISABLE_DEFAULT_FONT
-    # VK_NO_PROTOTYPES
+    VK_NO_PROTOTYPES
     )
 
     # Add subdirectories at the end, so that they can detect the fetched contents

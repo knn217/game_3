@@ -1,6 +1,6 @@
 module;
 // Dependencies
-#include <vulkan/vulkan.h>
+#include <volk.h>
 
 // C++ standard
 #include <vector>

@@ -4,8 +4,7 @@ module;
 #include <backends/imgui_impl_sdl3.h>
 #include <backends/imgui_impl_vulkan.h>
 #include <SDL3/SDL.h>
-#include <vulkan/vulkan.h>
-// #include <volk/volk.h>
+#include <volk.h>
 
 // C++ standard
 #include <string>
@@ -33,6 +32,7 @@ import vk.utils;
 // Your real engine/app may not use them.
 void Gui::SetupVulkanWindow(ImGui_ImplVulkanH_Window* wd, VkSurfaceKHR surface, int width, int height)
 {
+    ImGui_ImplVulkan_LoadFunctions(VK_API_VERSION_1_3, [](const char* function_name, void*) { return vkGetInstanceProcAddr(VkContext::g_Instance, function_name); });
     // Check for WSI support
     VkBool32 res;
     vkGetPhysicalDeviceSurfaceSupportKHR(VkContext::g_PhysicalDevice, VkContext::g_QueueFamily, surface, &res);

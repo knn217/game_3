@@ -2,8 +2,7 @@ module;
 // Dependencies
 #include <SDL3/SDL.h>
 #include <backends/imgui_impl_vulkan.h>
-#include <vulkan/vulkan.h>
-// #include <volk/volk.h>
+#include <volk.h>
 
 // C++ standard
 #include <cstdint>

@@ -1,6 +1,6 @@
 module;
 // Dependencies
-#include <vulkan/vulkan.h>
+#include <volk.h>
 
 // C++ standard
 #include <vector>
@@ -90,9 +90,7 @@ namespace VkUtils{
     void SetupVulkan(std::vector<const char*> instance_extensions)
     {
         VkResult err;
-    #ifdef IMGUI_IMPL_VULKAN_USE_VOLK
         volkInitialize();
-    #endif
 
         // Create Vulkan Instance
         {
@@ -131,9 +129,7 @@ namespace VkUtils{
             create_info.ppEnabledExtensionNames = instance_extensions.data();
             err = vkCreateInstance(&create_info, VkContext::g_Allocator, &VkContext::g_Instance);
             check_vk_result(err);
-    #ifdef IMGUI_IMPL_VULKAN_USE_VOLK
             volkLoadInstance(VkContext::g_Instance);
-    #endif
 
             // Setup the debug report callback
     #ifdef APP_USE_VULKAN_DEBUG_REPORT
