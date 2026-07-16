@@ -15,6 +15,7 @@ find_package(GameNetworkingSockets CONFIG REQUIRED)
 find_package(FlatBuffers CONFIG REQUIRED)
 find_package(SDL3_shadercross CONFIG REQUIRED)
 find_package(Vulkan REQUIRED)
+find_package(volk REQUIRED)
 
 # Ignore legacy syntax
 # set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fmodules")
@@ -222,8 +223,14 @@ set(DEP_TARGETS
     SDL3_mixer-static
     GameNetworkingSockets::static
     Vulkan::Vulkan
+    volk::volk
     )
 
-# Add subdirectories at the end, so that they can detect the fetched contents
+set(DEP_DEFINITIONS 
+    IMGUI_DISABLE_DEFAULT_FONT
+    # VK_NO_PROTOTYPES
+    )
+
+    # Add subdirectories at the end, so that they can detect the fetched contents
 add_subdirectory(${CMAKE_SOURCE_DIR}/src_exe)
 # add_subdirectory(${CMAKE_SOURCE_DIR}/src_test)

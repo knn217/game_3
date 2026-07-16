@@ -27,7 +27,7 @@ target_sources(${TEST_EXE} PRIVATE
     ${TEST_SOURCES}
     )
 target_compile_definitions(${TEST_EXE} PRIVATE
-    IMGUI_DISABLE_DEFAULT_FONT
+    ${DEP_DEFINITIONS}
     )
 target_compile_options(${TEST_EXE} PRIVATE
     # -Werror
