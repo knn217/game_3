@@ -73,13 +73,17 @@ namespace VkUtils{
         return VK_NULL_HANDLE;
     }
 
-    uint32_t ImGui_ImplVulkanH_SelectQueueFamilyIndex(VkPhysicalDevice physical_device)
+    void globalize_device_queue_families_props(VkPhysicalDevice physical_device)
     {
         uint32_t count;
         vkGetPhysicalDeviceQueueFamilyProperties(physical_device, &count, nullptr);
         VkContext::g_QueuesProperties.resize((int)count);
         vkGetPhysicalDeviceQueueFamilyProperties(physical_device, &count, VkContext::g_QueuesProperties.data());
-        for (uint32_t i = 0; i < count; i++)
+    }
+
+    uint32_t get_1st_graphics_queue_family_idx()
+    {
+        for (uint32_t i = 0; i < VkContext::g_QueuesProperties.size(); i++)
             if (VkContext::g_QueuesProperties[i].queueFlags & VK_QUEUE_GRAPHICS_BIT)
                 return i;
         return (uint32_t)-1;
@@ -147,9 +151,10 @@ namespace VkUtils{
         // Select Physical Device (GPU)
         VkContext::g_PhysicalDevice = VkUtils::ImGui_ImplVulkanH_SelectPhysicalDevice(VkContext::g_Instance);
         assert(VkContext::g_PhysicalDevice != VK_NULL_HANDLE);
+        VkUtils::globalize_device_queue_families_props(VkContext::g_PhysicalDevice);
 
-        // Select graphics queue family
-        VkContext::g_QueueFamily = VkUtils::ImGui_ImplVulkanH_SelectQueueFamilyIndex(VkContext::g_PhysicalDevice);
+        // Select the 1st graphics queue family
+        VkContext::g_QueueFamily = VkUtils::get_1st_graphics_queue_family_idx();
         assert(VkContext::g_QueueFamily != (uint32_t)-1);
 
         // Create Logical Device (with 1 queue)

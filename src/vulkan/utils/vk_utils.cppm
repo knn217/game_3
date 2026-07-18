@@ -13,7 +13,6 @@ export namespace VkUtils{
         uint64_t object, size_t location, int32_t messageCode, const char* pLayerPrefix, const char* pMessage, void* pUserData);
     bool IsExtensionAvailable(const std::vector<VkExtensionProperties>& properties, const char* extension);
     VkPhysicalDevice ImGui_ImplVulkanH_SelectPhysicalDevice(VkInstance instance);
-    uint32_t ImGui_ImplVulkanH_SelectQueueFamilyIndex(VkPhysicalDevice physical_device);
     void SetupVulkan(std::vector<const char*> instance_extensions);
     void CleanupVulkan();
 }
