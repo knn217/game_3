@@ -62,7 +62,7 @@ bool App::_init(std::string _display_server, std::uint8_t const &_fps)
     }
 
     VkUtils::SetupVulkan(extensions);
-    // Create Window Surface
+    // Create Window Surface, this surface will be copied into imgui's window data later
     VkResult err;
     if (!SDL_Vulkan_CreateSurface(this->_window, VkContext::g_Instance, VkContext::g_Allocator, &VkContext::g_Surface)) {
         Utils::debug_printf("Failed to create Vulkan surface.\n");
@@ -71,13 +71,6 @@ bool App::_init(std::string _display_server, std::uint8_t const &_fps)
 
     if (!this->_gui._init(this->_window)) { return false; }
     this->_gui._set_debug_text(std::format("Current display server: ({}).", _display_server.c_str()));
-
-
-    // // Create Framebuffers
-    // int w, h;
-    // SDL_GetWindowSize(window, &w, &h);
-    // ImGui_ImplVulkanH_Window* wd = &g_MainWindowData;
-    // SetupVulkanWindow(wd, surface, w, h);
 
     InputManager::_get_singleton()._load_config(INPUT_PATH);
     if (!AudioManager::_get_singleton()._init()) { return false; }
