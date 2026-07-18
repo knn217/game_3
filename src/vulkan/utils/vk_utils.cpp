@@ -77,11 +77,10 @@ namespace VkUtils{
     {
         uint32_t count;
         vkGetPhysicalDeviceQueueFamilyProperties(physical_device, &count, nullptr);
-        std::vector<VkQueueFamilyProperties> queues_properties;
-        queues_properties.resize((int)count);
-        vkGetPhysicalDeviceQueueFamilyProperties(physical_device, &count, queues_properties.data());
+        VkContext::g_QueuesProperties.resize((int)count);
+        vkGetPhysicalDeviceQueueFamilyProperties(physical_device, &count, VkContext::g_QueuesProperties.data());
         for (uint32_t i = 0; i < count; i++)
-            if (queues_properties[i].queueFlags & VK_QUEUE_GRAPHICS_BIT)
+            if (VkContext::g_QueuesProperties[i].queueFlags & VK_QUEUE_GRAPHICS_BIT)
                 return i;
         return (uint32_t)-1;
     }
