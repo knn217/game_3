@@ -28,6 +28,7 @@ public:
     inline static uint32_t                      g_MinImageCount = 2;
     inline static bool                          g_SwapChainRebuild = false;
     inline static VkQueueFamiliesProps          g_QueuesProperties{};
+    inline static VkPipeline                    g_PipeLine = VK_NULL_HANDLE;
     // Default constructor zero-initializes members nicely
     VkContext() = default;
     ~VkContext() = default;
