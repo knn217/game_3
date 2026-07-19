@@ -8,15 +8,30 @@ module;
 #include <stdlib.h>
 #include <string.h>
 #include <cassert>
+#include <stdexcept>
+#include <filesystem>
+#include <fstream>
 
 module vk.utils;
 
+import utils;
 import vk.context;
 
 #define IMGUI_IMPL_VULKAN_MINIMUM_IMAGE_SAMPLER_POOL_SIZE   (8)     // Minimum per atlas
 #define IM_COUNTOF(_ARR)            ((int)(sizeof(_ARR) / sizeof(*(_ARR))))     // Size of a static C-style array. Don't use on pointers!
 
 namespace VkUtils{
+
+    #define VK_CHECK(x)                                                                \
+    do                                                                                 \
+    {                                                                                  \
+        VkResult err = x;                                                              \
+        if (err)                                                                       \
+        {                                                                              \
+            throw std::runtime_error("Detected Vulkan error: " + std::to_string(err)); \
+        }                                                                              \
+    } while (0)
+
     void check_vk_result(VkResult err)
     {
         if (err == VK_SUCCESS)
@@ -24,6 +39,169 @@ namespace VkUtils{
         fprintf(stderr, "[vulkan] Error: VkResult = %d\n", err);
         if (err < 0)
             abort();
+    }
+
+    VkShaderModule load_shader_module(const std::filesystem::path& path)
+    {
+        std::ifstream stream(path, std::ios::binary);
+        if (!stream)
+        {
+            Utils::debug_printf("Could not open file! %s", path.string().c_str());
+            return nullptr;
+        }
+
+        stream.seekg(0, std::ios_base::end);
+        std::streampos size = stream.tellg();
+        stream.seekg(0, std::ios_base::beg);
+
+        std::vector<char> buffer(size);
+        if (!stream.read(buffer.data(), size))
+        {
+            Utils::debug_printf("Could not read file! %s", path.string().c_str());
+            return nullptr;
+        }
+
+        stream.close();
+
+        VkShaderModuleCreateInfo shaderModuleCI{ VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO };
+        shaderModuleCI.pCode = (uint32_t*)buffer.data();
+        shaderModuleCI.codeSize = buffer.size();
+
+        VkDevice device = VkContext::g_Device;
+        VkShaderModule result = nullptr;
+        VK_CHECK(vkCreateShaderModule(device, &shaderModuleCI, nullptr, &result));
+        return result;
+    }
+
+
+    void init_pipeline()
+    {
+        // Create a blank pipeline layout.
+        // We are not binding any resources to the pipeline in this first sample.
+        VkPipelineLayoutCreateInfo layout_info{
+            .sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO};
+        VK_CHECK(vkCreatePipelineLayout(VkContext::context.device, &layout_info, nullptr, &VkContext::context.pipeline_layout));
+
+        // The Vertex input properties define the interface between the vertex buffer and the vertex shader.
+
+        // Specify we will use triangle lists to draw geometry.
+        VkPipelineInputAssemblyStateCreateInfo input_assembly{
+            .sType    = VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO,
+            .topology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST};
+
+        // Define the vertex input binding.
+        VkVertexInputBindingDescription binding_description{
+            .binding   = 0,
+            .stride    = sizeof(Vertex),
+            .inputRate = VK_VERTEX_INPUT_RATE_VERTEX};
+
+        // Define the vertex input attribute.
+        std::array<VkVertexInputAttributeDescription, 2> attribute_descriptions{
+            {{.location = 0, .binding = 0, .format = VK_FORMAT_R32G32_SFLOAT, .offset = offsetof(Vertex, position)},
+             {.location = 1, .binding = 0, .format = VK_FORMAT_R32G32B32_SFLOAT, .offset = offsetof(Vertex, color)}}};
+
+        // Define the pipeline vertex input.
+        VkPipelineVertexInputStateCreateInfo vertex_input{
+            .sType                           = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO,
+            .vertexBindingDescriptionCount   = 1,
+            .pVertexBindingDescriptions      = &binding_description,
+            .vertexAttributeDescriptionCount = static_cast<uint32_t>(attribute_descriptions.size()),
+            .pVertexAttributeDescriptions    = attribute_descriptions.data()};
+
+        // Specify rasterization state.
+        VkPipelineRasterizationStateCreateInfo raster{
+            .sType     = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO,
+            .cullMode  = VK_CULL_MODE_BACK_BIT,
+            .frontFace = VK_FRONT_FACE_CLOCKWISE,
+            .lineWidth = 1.0f};
+
+        // Our attachment will write to all color channels, but no blending is enabled.
+        VkPipelineColorBlendAttachmentState blend_attachment{
+            .colorWriteMask = VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT | VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT};
+
+        VkPipelineColorBlendStateCreateInfo blend{
+            .sType           = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO,
+            .attachmentCount = 1,
+            .pAttachments    = &blend_attachment};
+
+        // We will have one viewport and scissor box.
+        VkPipelineViewportStateCreateInfo viewport{
+            .sType         = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO,
+            .viewportCount = 1,
+            .scissorCount  = 1};
+
+        // Disable all depth testing.
+        VkPipelineDepthStencilStateCreateInfo depth_stencil{
+            .sType = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO};
+
+        // No multisampling.
+        VkPipelineMultisampleStateCreateInfo multisample{
+            .sType                = VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO,
+            .rasterizationSamples = VK_SAMPLE_COUNT_1_BIT};
+
+        // Specify that these states will be dynamic, i.e. not part of pipeline state object.
+        std::array<VkDynamicState, 2> dynamics{VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR};
+
+        VkPipelineDynamicStateCreateInfo dynamic{
+            .sType             = VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO,
+            .dynamicStateCount = static_cast<uint32_t>(dynamics.size()),
+            .pDynamicStates    = dynamics.data()};
+
+        // Load our SPIR-V shaders.
+
+        // Samples support different shading languages, all of which are offline compiled to SPIR-V, the shader format that Vulkan uses.
+        // The shading language to load for can be selected via command line
+        std::string shader_folder{""};
+        // switch (get_shading_language())
+        // {
+        //     case vkb::ShadingLanguage::HLSL:
+        //         shader_folder = "hlsl";
+        //         break;
+        //     case vkb::ShadingLanguage::SLANG:
+        //         shader_folder = "slang";
+        //         break;
+        //     default:
+        //         shader_folder = "glsl";
+        // }
+        shader_folder = "hlsl";
+
+        std::array<VkPipelineShaderStageCreateInfo, 2> shader_stages{};
+
+        // Vertex stage of the pipeline
+        shader_stages[0] = {
+            .sType  = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
+            .stage  = VK_SHADER_STAGE_VERTEX_BIT,
+            .module = load_shader_module("hello_triangle/" + shader_folder + "/triangle.vert.spv"),
+            .pName  = "main"};
+
+        // Fragment stage of the pipeline
+        shader_stages[1] = {
+            .sType  = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
+            .stage  = VK_SHADER_STAGE_FRAGMENT_BIT,
+            .module = load_shader_module("hello_triangle/" + shader_folder + "/triangle.frag.spv"),
+            .pName  = "main"};
+
+        VkGraphicsPipelineCreateInfo pipe{
+            .sType               = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO,
+            .stageCount          = static_cast<uint32_t>(shader_stages.size()),
+            .pStages             = shader_stages.data(),
+            .pVertexInputState   = &vertex_input,
+            .pInputAssemblyState = &input_assembly,
+            .pViewportState      = &viewport,
+            .pRasterizationState = &raster,
+            .pMultisampleState   = &multisample,
+            .pDepthStencilState  = &depth_stencil,
+            .pColorBlendState    = &blend,
+            .pDynamicState       = &dynamic,
+            .layout              = VkContext::context.pipeline_layout,        // We need to specify the pipeline layout up front
+            .renderPass          = VkContext::context.render_pass             // We need to specify the render pass up front
+        };
+
+        VK_CHECK(vkCreateGraphicsPipelines(VkContext::context.device, VK_NULL_HANDLE, 1, &pipe, nullptr, &VkContext::context.pipeline));
+
+        // Pipeline is baked, we can delete the shader modules now.
+        vkDestroyShaderModule(VkContext::context.device, shader_stages[0].module, nullptr);
+        vkDestroyShaderModule(VkContext::context.device, shader_stages[1].module, nullptr);
     }
 
     VKAPI_ATTR VkBool32 VKAPI_CALL debug_report(VkDebugReportFlagsEXT flags, VkDebugReportObjectTypeEXT objectType,
