@@ -83,7 +83,7 @@ namespace VkUtils{
         // We are not binding any resources to the pipeline in this first sample.
         VkPipelineLayoutCreateInfo layout_info{
             .sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO};
-        VK_CHECK(vkCreatePipelineLayout(VkContext::context.device, &layout_info, nullptr, &VkContext::context.pipeline_layout));
+        VK_CHECK(vkCreatePipelineLayout(VkContext::g_Device, &layout_info, nullptr, &VkContext::g_PipelineLayout));
 
         // The Vertex input properties define the interface between the vertex buffer and the vertex shader.
 
@@ -166,7 +166,6 @@ namespace VkUtils{
         //     default:
         //         shader_folder = "glsl";
         // }
-        shader_folder = "hlsl";
 
         std::array<VkPipelineShaderStageCreateInfo, 2> shader_stages{};
 
@@ -196,15 +195,15 @@ namespace VkUtils{
             .pDepthStencilState  = &depth_stencil,
             .pColorBlendState    = &blend,
             .pDynamicState       = &dynamic,
-            .layout              = VkContext::context.pipeline_layout,        // We need to specify the pipeline layout up front
-            .renderPass          = VkContext::context.render_pass             // We need to specify the render pass up front
+            .layout              = VkContext::g_PipelineLayout,        // We need to specify the pipeline layout up front
+            .renderPass          = VkContext::g_RenderPass             // We need to specify the render pass up front
         };
 
-        VK_CHECK(vkCreateGraphicsPipelines(VkContext::context.device, VK_NULL_HANDLE, 1, &pipe, nullptr, &VkContext::context.pipeline));
+        VK_CHECK(vkCreateGraphicsPipelines(VkContext::g_Device, VK_NULL_HANDLE, 1, &pipe, nullptr, &VkContext::g_PipeLine));
 
         // Pipeline is baked, we can delete the shader modules now.
-        vkDestroyShaderModule(VkContext::context.device, shader_stages[0].module, nullptr);
-        vkDestroyShaderModule(VkContext::context.device, shader_stages[1].module, nullptr);
+        vkDestroyShaderModule(VkContext::g_Device, shader_stages[0].module, nullptr);
+        vkDestroyShaderModule(VkContext::g_Device, shader_stages[1].module, nullptr);
     }
 
     VKAPI_ATTR VkBool32 VKAPI_CALL debug_report(VkDebugReportFlagsEXT flags, VkDebugReportObjectTypeEXT objectType,
