@@ -19,6 +19,9 @@ import vk.context;
 
 #define IMGUI_IMPL_VULKAN_MINIMUM_IMAGE_SAMPLER_POOL_SIZE   (8)     // Minimum per atlas
 #define IM_COUNTOF(_ARR)            ((int)(sizeof(_ARR) / sizeof(*(_ARR))))     // Size of a static C-style array. Don't use on pointers!
+#define SHADER_PATH             "./resources/shaders_compiled/"
+#define VERT_PATH               SHADER_PATH "RawTriangle.vert.hlsl.spv"
+#define FRAG_PATH               SHADER_PATH "SolidColor.frag.hlsl.spv"
 
 namespace VkUtils{
 
@@ -171,14 +174,14 @@ namespace VkUtils{
         shader_stages[0] = {
             .sType  = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
             .stage  = VK_SHADER_STAGE_VERTEX_BIT,
-            .module = load_shader_module("hello_triangle/" + shader_folder + "/triangle.vert.spv"),
+            .module = load_shader_module(VERT_PATH),
             .pName  = "main"};
 
         // Fragment stage of the pipeline
         shader_stages[1] = {
             .sType  = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
             .stage  = VK_SHADER_STAGE_FRAGMENT_BIT,
-            .module = load_shader_module("hello_triangle/" + shader_folder + "/triangle.frag.spv"),
+            .module = load_shader_module(FRAG_PATH),
             .pName  = "main"};
 
         VkGraphicsPipelineCreateInfo pipe{

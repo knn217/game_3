@@ -15,4 +15,5 @@ export namespace VkUtils{
     VkPhysicalDevice ImGui_ImplVulkanH_SelectPhysicalDevice(VkInstance instance);
     void SetupVulkan(std::vector<const char*> instance_extensions);
     void CleanupVulkan();
+    void init_pipeline();
 }
