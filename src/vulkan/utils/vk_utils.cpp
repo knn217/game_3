@@ -1,5 +1,6 @@
 module;
 // Dependencies
+#include <vk_mem_alloc.h>
 #include <volk.h>
 
 // C++ standard
@@ -251,6 +252,42 @@ namespace VkUtils{
         if (gpu_count > 0)
             return gpus[0];
         return VK_NULL_HANDLE;
+    }
+
+    void init_vertex_buffer()
+    {
+        // Vertex data for a single colored triangle
+        const std::vector<Vertex> vertices = {
+            {{0.5f, -0.5f, 0.5f}, {1.0f, 0.0f, 0.0f}},
+            {{0.5f, 0.5f, 0.5f}, {0.0f, 1.0f, 0.0f}},
+            {{-0.5f, 0.5f, 0.5f}, {0.0f, 0.0f, 1.0f}}};
+
+        const VkDeviceSize buffer_size = sizeof(vertices[0]) * vertices.size();
+
+        // Copy Vertex data to a buffer accessible by the device
+
+        VkBufferCreateInfo buffer_info{
+            .sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO,
+            .size  = buffer_size,
+            .usage = VK_BUFFER_USAGE_VERTEX_BUFFER_BIT};
+
+        // We use the Vulkan Memory Allocator to find a memory type that can be written and mapped from the host
+        // On most setups this will return a memory type that resides in VRAM and is accessible from the host
+        VmaAllocationCreateInfo buffer_alloc_ci{
+            .flags         = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT | VMA_ALLOCATION_CREATE_MAPPED_BIT,
+            .usage         = VMA_MEMORY_USAGE_AUTO,
+            .requiredFlags = VK_MEMORY_PROPERTY_HOST_COHERENT_BIT};
+
+        VmaAllocationInfo buffer_alloc_info{};
+        vmaCreateBuffer(VkContext::g_VmaAllocator, &buffer_info, &buffer_alloc_ci, &VkContext::g_VertexBuffer, &VkContext::g_VertexBufferAllocation, &buffer_alloc_info);
+        if (buffer_alloc_info.pMappedData)
+        {
+            memcpy(buffer_alloc_info.pMappedData, vertices.data(), buffer_size);
+        }
+        else
+        {
+            throw std::runtime_error("Could not map vertex buffer.");
+        }
     }
 
     void globalize_device_queue_families_props(VkPhysicalDevice physical_device)

@@ -1,5 +1,7 @@
 module;
 // Dependencies
+#define VMA_IMPLEMENTATION
+// This can only be defined onece in the entire code base (maybe some VMA impl fuctions are defined as static)
 #include <vk_mem_alloc.h>
 #include <volk.h>
 #include <glm/glm.hpp>
@@ -67,6 +69,8 @@ public:
     inline static std::vector<VkSemaphore>      g_RecycledSemaphores; // A set of semaphores that can be reused.
     inline static std::vector<PerFrame>         g_PerFrame; // A set of per-frame data.
     inline static VmaAllocator                  g_VmaAllocator = VK_NULL_HANDLE;
+    inline static VkBuffer                      g_VertexBuffer = VK_NULL_HANDLE;
+    inline static VmaAllocation                 g_VertexBufferAllocation = VK_NULL_HANDLE;
 
     // Default constructor zero-initializes members nicely
     VkContext() = default;

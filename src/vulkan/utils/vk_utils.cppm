@@ -16,4 +16,5 @@ export namespace VkUtils{
     void SetupVulkan(std::vector<const char*> instance_extensions);
     void CleanupVulkan();
     void init_pipeline();
+    void init_vertex_buffer();
 }
