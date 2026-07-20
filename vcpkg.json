@@ -33,6 +33,10 @@
         {
             "name": "vulkan-sdk-components",
             "version": "1.4.350.0#0"
+        },
+        {
+            "name": "vulkan-memory-allocator",
+            "version": "3.4.0#0"
         }
     ]
 }

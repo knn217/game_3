@@ -213,7 +213,11 @@ setup_vcpkg(){
 
     cd $SCRIPTDIR
     echo "Installing Vcpkg..."
-    git clone --branch "2026.06.01" https://github.com/microsoft/vcpkg
+    mkdir ./vcpkg
+    cd ./vcpkg
+    git clone "https://github.com/microsoft/vcpkg" .
+    git fetch
+    git checkout "2026.06.24"
     $SCRIPTDIR/vcpkg/bootstrap-vcpkg.sh
     $SCRIPTDIR/vcpkg/vcpkg install "${COMMON_SETTINGS[@]}" || exit $?
     $SCRIPTDIR/vcpkg/vcpkg list
