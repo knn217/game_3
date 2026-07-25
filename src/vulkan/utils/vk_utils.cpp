@@ -25,6 +25,48 @@ import vk.context;
 #define FRAG_PATH               SHADER_PATH "SolidColor.frag.hlsl.spv"
 
 namespace VkUtils{
+    const std::string vk_to_string(VkResult result)
+    {
+        switch (result)
+        {
+#define STR(r)   \
+    case VK_##r: \
+        return #r
+            STR(NOT_READY);
+            STR(TIMEOUT);
+            STR(EVENT_SET);
+            STR(EVENT_RESET);
+            STR(INCOMPLETE);
+            STR(ERROR_OUT_OF_HOST_MEMORY);
+            STR(ERROR_OUT_OF_DEVICE_MEMORY);
+            STR(ERROR_INITIALIZATION_FAILED);
+            STR(ERROR_DEVICE_LOST);
+            STR(ERROR_MEMORY_MAP_FAILED);
+            STR(ERROR_LAYER_NOT_PRESENT);
+            STR(ERROR_EXTENSION_NOT_PRESENT);
+            STR(ERROR_FEATURE_NOT_PRESENT);
+            STR(ERROR_INCOMPATIBLE_DRIVER);
+            STR(ERROR_TOO_MANY_OBJECTS);
+            STR(ERROR_FORMAT_NOT_SUPPORTED);
+            STR(ERROR_FRAGMENTED_POOL);
+            STR(ERROR_UNKNOWN);
+            STR(ERROR_OUT_OF_POOL_MEMORY);
+            STR(ERROR_INVALID_EXTERNAL_HANDLE);
+            STR(ERROR_FRAGMENTATION);
+            STR(ERROR_INVALID_OPAQUE_CAPTURE_ADDRESS);
+            STR(PIPELINE_COMPILE_REQUIRED);
+            STR(ERROR_SURFACE_LOST_KHR);
+            STR(ERROR_NATIVE_WINDOW_IN_USE_KHR);
+            STR(SUBOPTIMAL_KHR);
+            STR(ERROR_OUT_OF_DATE_KHR);
+            STR(ERROR_INCOMPATIBLE_DISPLAY_KHR);
+            STR(ERROR_VALIDATION_FAILED_EXT);
+            STR(ERROR_INVALID_SHADER_NV);
+#undef STR
+        default:
+            return "UNKNOWN_ERROR";
+        }
+    }
 
     #define VK_CHECK(x)                                                                \
     do                                                                                 \
@@ -32,7 +74,7 @@ namespace VkUtils{
         VkResult err = x;                                                              \
         if (err)                                                                       \
         {                                                                              \
-            throw std::runtime_error("Detected Vulkan error: " + std::to_string(err)); \
+            throw std::runtime_error("Detected Vulkan error: " + vk_to_string(err)); \
         }                                                                              \
     } while (0)
 
@@ -40,7 +82,7 @@ namespace VkUtils{
     {
         if (err == VK_SUCCESS)
             return;
-        fprintf(stderr, "[vulkan] Error: VkResult = %d\n", err);
+        fprintf(stderr, "[vulkan] Error: VkResult = %s\n", vk_to_string(err).c_str());
         if (err < 0)
             abort();
     }
@@ -115,7 +157,8 @@ namespace VkUtils{
         // Specify rasterization state.
         VkPipelineRasterizationStateCreateInfo raster{
             .sType     = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO,
-            .cullMode  = VK_CULL_MODE_BACK_BIT,
+            // .cullMode  = VK_CULL_MODE_BACK_BIT,
+            .cullMode  = VK_CULL_MODE_NONE,
             .frontFace = VK_FRONT_FACE_CLOCKWISE,
             .lineWidth = 1.0f};
 
@@ -210,10 +253,10 @@ namespace VkUtils{
     VKAPI_ATTR VkBool32 VKAPI_CALL debug_report(VkDebugReportFlagsEXT flags, VkDebugReportObjectTypeEXT objectType,
         uint64_t object, size_t location, int32_t messageCode, const char* pLayerPrefix, const char* pMessage, void* pUserData)
     {
-    #ifdef APP_USE_VULKAN_DEBUG_REPORT
+    #ifdef NDEBUG
         (void)flags; (void)object; (void)location; (void)messageCode; (void)pUserData; (void)pLayerPrefix; // Unused arguments
         fprintf(stderr, "[vulkan] Debug report from ObjectType: %i\nMessage: %s\n\n", objectType, pMessage);
-    #endif // APP_USE_VULKAN_DEBUG_REPORT
+    #endif
         return VK_FALSE;
     }
 
@@ -405,6 +448,23 @@ namespace VkUtils{
             err = vkCreateDevice(VkContext::g_PhysicalDevice, &create_info, VkContext::g_Allocator, &VkContext::g_Device);
             check_vk_result(err);
             vkGetDeviceQueue(VkContext::g_Device, VkContext::g_QueueFamily, 0, &VkContext::g_Queue);
+        }
+
+        // Setup Vulkan Memory Alloctor (VMA)
+        {
+            VmaVulkanFunctions vma_vulkan_func{};
+            vma_vulkan_func.vkGetInstanceProcAddr = vkGetInstanceProcAddr;
+            vma_vulkan_func.vkGetDeviceProcAddr   = vkGetDeviceProcAddr;
+            VmaAllocatorCreateInfo allocator_info{};
+            allocator_info.physicalDevice   = VkContext::g_PhysicalDevice;
+            allocator_info.device           = VkContext::g_Device;
+            allocator_info.pVulkanFunctions = &vma_vulkan_func;
+            allocator_info.instance         = VkContext::g_Instance;
+            VkResult result = vmaCreateAllocator(&allocator_info, &VkContext::g_VmaAllocator);
+            if (result != VK_SUCCESS)
+            {
+                throw std::runtime_error("Could not create allocator for VMA allocator");
+            }
         }
 
         // Create Descriptor Pool

@@ -62,6 +62,7 @@ bool App::_init(std::string _display_server, std::uint8_t const &_fps)
     }
 
     VkUtils::SetupVulkan(extensions);
+    VkUtils::init_vertex_buffer();
     VkUtils::init_pipeline();
     // Create Window Surface, this surface will be copied into imgui's window data later
     VkResult err;
