@@ -49,11 +49,11 @@ public:
     inline static VkPipeline                    g_PipeLine = VK_NULL_HANDLE;
 
     inline static VkSwapchainKHR                g_Swapchain = VK_NULL_HANDLE; // The swapchain.
+    inline static VkRenderPass                  g_RenderPass = VK_NULL_HANDLE; // The renderpass description.
+    inline static VkFormat                      g_Format = VK_FORMAT_UNDEFINED; // Pixel format of the swapchain.
     inline static int32_t                       g_GraphicsQueueIndex = -1; // The queue family index where graphics work will be submitted.
     inline static std::vector<VkImageView>      g_SwapchainImage_views; // The image view for each swapchain image.
     inline static std::vector<VkFramebuffer>    g_SwapchainFramebuffers; // The framebuffer for each swapchain image view.
-    inline static VkRenderPass                  g_RenderPass = VK_NULL_HANDLE; // The renderpass description.
-    inline static VkFormat                      g_Format = VK_FORMAT_UNDEFINED; // Pixel format of the swapchain.
     /**
      * The pipeline layout for resources.
      * Not used in this sample, but we still need to provide a dummy one.
