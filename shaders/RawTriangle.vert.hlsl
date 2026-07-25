@@ -1,1 +1,1 @@
-#include "test/vert_orig.hlsl"
+#include "test/hellotriangle_vert.hlsl"

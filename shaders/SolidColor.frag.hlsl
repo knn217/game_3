@@ -1,1 +1,1 @@
-#include "test/frag_orig.hlsl"
+#include "test/hellotriangle_frag.hlsl"
