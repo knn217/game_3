@@ -302,36 +302,6 @@ void Gui::CleanupVulkanWindow(ImGui_ImplVulkanH_Window* wd)
     vkDestroySurfaceKHR(VkContext::g_Instance, wd->Surface, VkContext::g_Allocator);
 }
 
-void render(VkCommandBuffer cmd)
-{
-    // [1] Bind pipeline
-    // Bind the graphics pipeline.
-    vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, VkContext::g_PipeLine);
-
-    // Set viewport dynamically
-    VkViewport vp{};
-    vp.width    = static_cast<float>(VkContext::g_MainWindowData.Width);
-    vp.height   = static_cast<float>(VkContext::g_MainWindowData.Height);
-    vp.minDepth = 0.0f;
-    vp.maxDepth = 1.0f;
-    vkCmdSetViewport(cmd, 0, 1, &vp);
-
-    // Set scissor dynamically
-    VkRect2D scissor{};
-    scissor.extent.width  = static_cast<uint32_t>(VkContext::g_MainWindowData.Width);
-    scissor.extent.height = static_cast<uint32_t>(VkContext::g_MainWindowData.Height);
-    vkCmdSetScissor(cmd, 0, 1, &scissor);
-
-    // [2] Bind vertex/index buffers
-    // Bind the vertex buffer to source the draw calls from.
-    VkDeviceSize offset = {0};
-    vkCmdBindVertexBuffers(cmd, 0, 1, &VkContext::g_VertexBuffer, &offset);
-
-    // [3] draw call
-    // Draw three vertices with one instance from the currently bound vertex bound.
-    vkCmdDraw(cmd, 3, 1, 0, 0);
-}
-
 void Gui::FrameRender(ImGui_ImplVulkanH_Window* wd, ImDrawData* draw_data)
 {
     VkSemaphore image_acquired_semaphore  = wd->FrameSemaphores[wd->SemaphoreIndex].ImageAcquiredSemaphore;
@@ -377,7 +347,7 @@ void Gui::FrameRender(ImGui_ImplVulkanH_Window* wd, ImDrawData* draw_data)
     // [1] Bind pipeline
     // [2] Bind vertex/index buffers
     // [3] draw call
-    render(fd->CommandBuffer);
+    VkUtils::render(fd->CommandBuffer);
 
     // Record dear imgui primitives into command buffer
     ImGui_ImplVulkan_RenderDrawData(draw_data, fd->CommandBuffer);

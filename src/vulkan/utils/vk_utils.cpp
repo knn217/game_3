@@ -524,4 +524,42 @@ namespace VkUtils{
         vkDestroyInstance(VkContext::g_Instance, VkContext::g_Allocator);
     }
 
+    void set_viewport(VkCommandBuffer _cmd, float const &_w, float const &_h)
+    {
+        // Set viewport dynamically
+        VkViewport vp{};
+        vp.width    = _w;
+        vp.height   = _h;
+        vp.minDepth = 0.0f;
+        vp.maxDepth = 1.0f;
+        vkCmdSetViewport(_cmd, 0, 1, &vp);
+    }
+
+    void set_scissor(VkCommandBuffer _cmd, float const &_w, float const &_h)
+    {
+        // Set scissor dynamically
+        VkRect2D scissor{};
+        scissor.extent.width  = _w;
+        scissor.extent.height = _h;
+        vkCmdSetScissor(_cmd, 0, 1, &scissor);
+    }
+    void render(VkCommandBuffer _cmd)
+    {
+        // Set viewport and scissor dynamically
+        VkUtils::set_viewport(_cmd, static_cast<float>(VkContext::g_MainWindowData.Width) ,static_cast<float>(VkContext::g_MainWindowData.Height));
+        VkUtils::set_scissor(_cmd, static_cast<float>(VkContext::g_MainWindowData.Width) ,static_cast<float>(VkContext::g_MainWindowData.Height));
+
+        // [1] Bind pipeline
+        // Bind the graphics pipeline.
+        vkCmdBindPipeline(_cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, VkContext::g_PipeLine);
+
+        // [2] Bind vertex/index buffers
+        // Bind the vertex buffer to source the draw calls from.
+        VkDeviceSize offset = {0};
+        vkCmdBindVertexBuffers(_cmd, 0, 1, &VkContext::g_VertexBuffer, &offset);
+
+        // [3] draw call
+        // Draw three vertices with one instance from the currently bound vertex bound.
+        vkCmdDraw(_cmd, 3, 1, 0, 0);
+    }
 }

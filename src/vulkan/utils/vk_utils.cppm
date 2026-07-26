@@ -17,4 +17,7 @@ export namespace VkUtils{
     void CleanupVulkan();
     bool init_pipeline();
     void init_vertex_buffer();
+    void set_viewport(VkCommandBuffer _cmd, float const &_w, float const &_h);
+    void set_scissor(VkCommandBuffer _cmd, float const &_w, float const &_h);
+    void render(VkCommandBuffer _cmd);
 }
