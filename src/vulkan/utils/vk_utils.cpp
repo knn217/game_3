@@ -120,7 +120,7 @@ namespace VkUtils{
     }
 
 
-    void init_pipeline()
+    bool init_pipeline()
     {
         // Create a blank pipeline layout.
         // We are not binding any resources to the pipeline in this first sample.
@@ -163,8 +163,19 @@ namespace VkUtils{
             .lineWidth = 1.0f};
 
         // Our attachment will write to all color channels, but no blending is enabled.
-        VkPipelineColorBlendAttachmentState blend_attachment{
-            .colorWriteMask = VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT | VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT};
+        VkPipelineColorBlendAttachmentState blend_attachment{};
+        blend_attachment.colorWriteMask =
+            VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT |
+            VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT;
+        blend_attachment.blendEnable = VK_TRUE; // Disables blend equation, directly writes shader output
+        // Color blending: Src * SrcAlpha + Dst * (1 - SrcAlpha)
+        blend_attachment.srcColorBlendFactor = VK_BLEND_FACTOR_SRC_ALPHA;
+        blend_attachment.dstColorBlendFactor = VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;
+        blend_attachment.colorBlendOp        = VK_BLEND_OP_ADD;
+        // Alpha blending
+        blend_attachment.srcAlphaBlendFactor = VK_BLEND_FACTOR_ONE;
+        blend_attachment.dstAlphaBlendFactor = VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;
+        blend_attachment.alphaBlendOp        = VK_BLEND_OP_ADD;
 
         VkPipelineColorBlendStateCreateInfo blend{
             .sType           = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO,
@@ -177,9 +188,12 @@ namespace VkUtils{
             .viewportCount = 1,
             .scissorCount  = 1};
 
-        // Disable all depth testing.
-        VkPipelineDepthStencilStateCreateInfo depth_stencil{
-            .sType = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO};
+        // Enable depth testing.
+        VkPipelineDepthStencilStateCreateInfo depth_stencil{};
+        depth_stencil.sType = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;
+        depth_stencil.depthTestEnable = VK_TRUE;
+        depth_stencil.depthWriteEnable = VK_TRUE;
+        depth_stencil.depthCompareOp = VK_COMPARE_OP_LESS_OR_EQUAL;
 
         // No multisampling.
         VkPipelineMultisampleStateCreateInfo multisample{
@@ -227,6 +241,10 @@ namespace VkUtils{
             .module = load_shader_module(FRAG_PATH),
             .pName  = "main"};
 
+        if (!VkContext::g_MainWindowData.RenderPass) {
+            Utils::debug_printf("Renderpass cannot be null");
+            return false;
+        }
         VkGraphicsPipelineCreateInfo pipe{
             .sType               = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO,
             .stageCount          = static_cast<uint32_t>(shader_stages.size()),
@@ -248,6 +266,8 @@ namespace VkUtils{
         // Pipeline is baked, we can delete the shader modules now.
         vkDestroyShaderModule(VkContext::g_Device, shader_stages[0].module, nullptr);
         vkDestroyShaderModule(VkContext::g_Device, shader_stages[1].module, nullptr);
+
+        return true;
     }
 
     VKAPI_ATTR VkBool32 VKAPI_CALL debug_report(VkDebugReportFlagsEXT flags, VkDebugReportObjectTypeEXT objectType,
@@ -485,6 +505,9 @@ namespace VkUtils{
             err = vkCreateDescriptorPool(VkContext::g_Device, &pool_info, VkContext::g_Allocator, &VkContext::g_DescriptorPool);
             check_vk_result(err);
         }
+
+        // Make imgui stop clearing
+        // VkContext::g_MainWindowData.AttachmentDesc.loadOp = VK_ATTACHMENT_LOAD_OP_LOAD;
     }
 
     void CleanupVulkan()

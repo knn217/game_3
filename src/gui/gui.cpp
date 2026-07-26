@@ -331,7 +331,7 @@ void Gui::_construct_frame(SDL_Window* _window)
     ImDrawData* draw_data = ImGui::GetDrawData();
     const bool is_minimized = (draw_data->DisplaySize.x <= 0.0f || draw_data->DisplaySize.y <= 0.0f);
     if (!is_minimized) {
-        static const ImVec4 clear_color = ImVec4(0, 0, 0, 1);
+        static const ImVec4 clear_color = ImVec4(0, 0, 0, 0);
         wd->ClearValue.color.float32[0] = clear_color.x * clear_color.w;
         wd->ClearValue.color.float32[1] = clear_color.y * clear_color.w;
         wd->ClearValue.color.float32[2] = clear_color.z * clear_color.w;
