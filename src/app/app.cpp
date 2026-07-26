@@ -66,7 +66,7 @@ bool App::_init(std::string _display_server, std::uint8_t const &_fps)
     VkUtils::init_pipeline();
     // Create Window Surface, this surface will be copied into imgui's window data later
     VkResult err;
-    if (!SDL_Vulkan_CreateSurface(this->_window, VkContext::g_Instance, VkContext::g_Allocator, &VkContext::g_Surface)) {
+    if (!SDL_Vulkan_CreateSurface(this->_window, VkContext::g_Instance, VkContext::g_Allocator, &VkContext::g_MainWindowData.Surface)) {
         Utils::debug_printf("Failed to create Vulkan surface.\n");
         return false;
     }

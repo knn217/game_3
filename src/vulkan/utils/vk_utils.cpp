@@ -240,7 +240,7 @@ namespace VkUtils{
             .pColorBlendState    = &blend,
             .pDynamicState       = &dynamic,
             .layout              = VkContext::g_PipelineLayout,        // We need to specify the pipeline layout up front
-            .renderPass          = VkContext::g_RenderPass             // We need to specify the render pass up front
+            .renderPass          = VkContext::g_MainWindowData.RenderPass             // We need to specify the render pass up front
         };
 
         VK_CHECK(vkCreateGraphicsPipelines(VkContext::g_Device, VK_NULL_HANDLE, 1, &pipe, nullptr, &VkContext::g_PipeLine));
@@ -253,7 +253,7 @@ namespace VkUtils{
     VKAPI_ATTR VkBool32 VKAPI_CALL debug_report(VkDebugReportFlagsEXT flags, VkDebugReportObjectTypeEXT objectType,
         uint64_t object, size_t location, int32_t messageCode, const char* pLayerPrefix, const char* pMessage, void* pUserData)
     {
-    #ifdef NDEBUG
+    #ifndef NDEBUG
         (void)flags; (void)object; (void)location; (void)messageCode; (void)pUserData; (void)pLayerPrefix; // Unused arguments
         fprintf(stderr, "[vulkan] Debug report from ObjectType: %i\nMessage: %s\n\n", objectType, pMessage);
     #endif
@@ -380,7 +380,7 @@ namespace VkUtils{
     #endif
 
             // Enabling validation layers
-    #ifdef APP_USE_VULKAN_DEBUG_REPORT
+    #ifndef NDEBUG
             const char* layers[] = { "VK_LAYER_KHRONOS_validation" };
             create_info.enabledLayerCount = 1;
             create_info.ppEnabledLayerNames = layers;
@@ -395,7 +395,7 @@ namespace VkUtils{
             volkLoadInstance(VkContext::g_Instance);
 
             // Setup the debug report callback
-    #ifdef APP_USE_VULKAN_DEBUG_REPORT
+    #ifndef NDEBUG
             auto f_vkCreateDebugReportCallbackEXT = (PFN_vkCreateDebugReportCallbackEXT)vkGetInstanceProcAddr(VkContext::g_Instance, "vkCreateDebugReportCallbackEXT");
             assert(f_vkCreateDebugReportCallbackEXT != nullptr);
             VkDebugReportCallbackCreateInfoEXT debug_report_ci = {};
@@ -491,11 +491,11 @@ namespace VkUtils{
     {
         vkDestroyDescriptorPool(VkContext::g_Device, VkContext::g_DescriptorPool, VkContext::g_Allocator);
 
-    #ifdef APP_USE_VULKAN_DEBUG_REPORT
+    #ifndef NDEBUG
         // Remove the debug report callback
         auto f_vkDestroyDebugReportCallbackEXT = (PFN_vkDestroyDebugReportCallbackEXT)vkGetInstanceProcAddr(VkContext::g_Instance, "vkDestroyDebugReportCallbackEXT");
         f_vkDestroyDebugReportCallbackEXT(VkContext::g_Instance, VkContext::g_DebugReport, VkContext::g_Allocator);
-    #endif // APP_USE_VULKAN_DEBUG_REPORT
+    #endif
 
         vkDestroyDevice(VkContext::g_Device, VkContext::g_Allocator);
         vkDestroyInstance(VkContext::g_Instance, VkContext::g_Allocator);

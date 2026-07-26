@@ -220,7 +220,7 @@ bool Gui::_init(SDL_Window* _window)
     int w, h;
     SDL_GetWindowSize(_window, &w, &h);
     ImGui_ImplVulkanH_Window* wd = &VkContext::g_MainWindowData;
-    this->SetupVulkanWindow(wd, VkContext::g_Surface, w, h);
+    this->SetupVulkanWindow(wd, VkContext::g_MainWindowData.Surface, w, h);
 
     // Setup Dear ImGui context
     IMGUI_CHECKVERSION();
