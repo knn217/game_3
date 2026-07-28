@@ -53,15 +53,10 @@ bool App::_init(std::string _display_server, std::uint8_t const &_fps)
     // [6] Init renderer, gui, input manager, audio
     // if (!this->_renderer._init(this->_window)) { return false; }
 
-    std::vector<const char*> extensions;
-    {
-        uint32_t sdl_extensions_count = 0;
-        const char* const* sdl_extensions = SDL_Vulkan_GetInstanceExtensions(&sdl_extensions_count);
-        for (uint32_t n = 0; n < sdl_extensions_count; n++)
-            extensions.push_back(sdl_extensions[n]);
+    if (!VkUtils::SetupVulkan()) {
+        Utils::debug_printf("Failed to setup Vulkan.");
+        return false;
     }
-
-    VkUtils::SetupVulkan(extensions);
     // Create Window Surface, this surface will be copied into imgui's window data later
     VkResult err;
     if (!SDL_Vulkan_CreateSurface(this->_window, VkContext::g_Instance, VkContext::g_Allocator, &VkContext::g_MainWindowData.Surface)) {

@@ -271,16 +271,6 @@ namespace VkUtils{
         return true;
     }
 
-    VKAPI_ATTR VkBool32 VKAPI_CALL debug_report(VkDebugReportFlagsEXT flags, VkDebugReportObjectTypeEXT objectType,
-        uint64_t object, size_t location, int32_t messageCode, const char* pLayerPrefix, const char* pMessage, void* pUserData)
-    {
-    #ifndef NDEBUG
-        (void)flags; (void)object; (void)location; (void)messageCode; (void)pUserData; (void)pLayerPrefix; // Unused arguments
-        fprintf(stderr, "[vulkan] Debug report from ObjectType: %i\nMessage: %s\n\n", objectType, pMessage);
-    #endif
-        return VK_FALSE;
-    }
-
     bool IsExtensionAvailable(const std::vector<VkExtensionProperties>& properties, const char* extension)
     {
         for (const VkExtensionProperties& p : properties)
@@ -371,62 +361,26 @@ namespace VkUtils{
     }
 
 
-    void SetupVulkan(std::vector<const char*> instance_extensions)
+    bool SetupVulkan()
     {
         VkResult err;
         volkInitialize();
 
         // Create Vulkan Instance
         {
-            VkInstanceCreateInfo create_info = {};
-            create_info.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
-
-            // Enumerate available extensions
-            uint32_t properties_count;
-            std::vector<VkExtensionProperties> properties;
-            vkEnumerateInstanceExtensionProperties(nullptr, &properties_count, nullptr);
-            properties.resize(properties_count);
-            err = vkEnumerateInstanceExtensionProperties(nullptr, &properties_count, properties.data());
-            check_vk_result(err);
-
-            // Enable required extensions
-            if (IsExtensionAvailable(properties, VK_KHR_GET_PHYSICAL_DEVICE_PROPERTIES_2_EXTENSION_NAME))
-                instance_extensions.push_back(VK_KHR_GET_PHYSICAL_DEVICE_PROPERTIES_2_EXTENSION_NAME);
-    #ifdef VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME
-            if (IsExtensionAvailable(properties, VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME))
-            {
-                instance_extensions.push_back(VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME);
-                create_info.flags |= VK_INSTANCE_CREATE_ENUMERATE_PORTABILITY_BIT_KHR;
+            vkb::InstanceBuilder builder;
+            auto inst_ret = builder.set_app_name("Example Vulkan Application")
+    #ifndef NDEBUG
+                                .request_validation_layers()
+                                .use_default_debug_messenger()
+    #endif
+                                .build();
+            if (!inst_ret) {
+                Utils::debug_printf("Failed to create Vulkan instance. Error: %s", inst_ret.error().message().c_str());
+                return false;
             }
-    #endif
-
-            // Enabling validation layers
-    #ifndef NDEBUG
-            const char* layers[] = { "VK_LAYER_KHRONOS_validation" };
-            create_info.enabledLayerCount = 1;
-            create_info.ppEnabledLayerNames = layers;
-            instance_extensions.push_back("VK_EXT_debug_report");
-    #endif
-
-            // Create Vulkan Instance
-            create_info.enabledExtensionCount = (uint32_t)instance_extensions.size();
-            create_info.ppEnabledExtensionNames = instance_extensions.data();
-            err = vkCreateInstance(&create_info, VkContext::g_Allocator, &VkContext::g_Instance);
-            check_vk_result(err);
+            VkContext::g_Instance = inst_ret.value().instance;
             volkLoadInstance(VkContext::g_Instance);
-
-            // Setup the debug report callback
-    #ifndef NDEBUG
-            auto f_vkCreateDebugReportCallbackEXT = (PFN_vkCreateDebugReportCallbackEXT)vkGetInstanceProcAddr(VkContext::g_Instance, "vkCreateDebugReportCallbackEXT");
-            assert(f_vkCreateDebugReportCallbackEXT != nullptr);
-            VkDebugReportCallbackCreateInfoEXT debug_report_ci = {};
-            debug_report_ci.sType = VK_STRUCTURE_TYPE_DEBUG_REPORT_CALLBACK_CREATE_INFO_EXT;
-            debug_report_ci.flags = VK_DEBUG_REPORT_ERROR_BIT_EXT | VK_DEBUG_REPORT_WARNING_BIT_EXT | VK_DEBUG_REPORT_PERFORMANCE_WARNING_BIT_EXT;
-            debug_report_ci.pfnCallback = debug_report;
-            debug_report_ci.pUserData = nullptr;
-            err = f_vkCreateDebugReportCallbackEXT(VkContext::g_Instance, &debug_report_ci, VkContext::g_Allocator, &VkContext::g_DebugReport);
-            check_vk_result(err);
-    #endif
         }
 
         // Select Physical Device (GPU)
@@ -507,8 +461,7 @@ namespace VkUtils{
             check_vk_result(err);
         }
 
-        // Make imgui stop clearing
-        // VkContext::g_MainWindowData.AttachmentDesc.loadOp = VK_ATTACHMENT_LOAD_OP_LOAD;
+        return true;
     }
 
     void CleanupVulkan()
