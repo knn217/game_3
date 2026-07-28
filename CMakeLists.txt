@@ -16,6 +16,7 @@ find_package(FlatBuffers CONFIG REQUIRED)
 find_package(SDL3_shadercross CONFIG REQUIRED)
 find_package(Vulkan REQUIRED)
 find_package(volk REQUIRED)
+find_package(vk-bootstrap CONFIG REQUIRED)
 
 # Ignore legacy syntax
 # set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fmodules")
@@ -224,6 +225,7 @@ set(DEP_TARGETS
     GameNetworkingSockets::static
     Vulkan::Vulkan
     volk::volk
+    vk-bootstrap::vk-bootstrap
     )
 
 set(DEP_DEFINITIONS 

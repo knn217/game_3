@@ -2,6 +2,7 @@ module;
 // Dependencies
 #include <vk_mem_alloc.h>
 #include <volk.h>
+#include <VkBootstrap.h>
 
 // C++ standard
 #include <vector>
