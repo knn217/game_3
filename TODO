@@ -20,6 +20,8 @@ Meshing + raycast hybrid
 - The track 1 synth sounds off, like it goes into an envelope each loop (amp up, then down in later loops), need to investigate
 
 <!-- TODO -->
+- Next step: Vulkan bootstrap
+- Learn render graphs (https://github.com/vsg-dev/VulkanSceneGraph.git)
 - Learn chuck examples: https://github.com/vscomputer/chuck-examples.git
 - Add c++ synthesis lib for dynamically synthed speech into SDL3 audio stream
 - Add wiki system (multi-lang flatbuffer for the full wiki, with an unlock system that may use flexbuffer for storing unlock bool)
