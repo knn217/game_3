@@ -53,14 +53,22 @@ bool App::_init(std::string _display_server, std::uint8_t const &_fps)
     // [6] Init renderer, gui, input manager, audio
     // if (!this->_renderer._init(this->_window)) { return false; }
 
-    if (!VkUtils::SetupVulkan()) {
-        Utils::debug_printf("Failed to setup Vulkan.");
+    if (!VkUtils::create_instance()) {
+        Utils::debug_printf("Failed to create Vulkan instance.");
         return false;
     }
     // Create Window Surface, this surface will be copied into imgui's window data later
     VkResult err;
     if (!SDL_Vulkan_CreateSurface(this->_window, VkContext::g_Instance, VkContext::g_Allocator, &VkContext::g_MainWindowData.Surface)) {
         Utils::debug_printf("Failed to create Vulkan surface.");
+        return false;
+    }
+    if (!VkUtils::select_physical_device()) {
+        Utils::debug_printf("Failed to select physical device.");
+        return false;
+    }
+    if (!VkUtils::SetupVulkan()) {
+        Utils::debug_printf("Failed to setup Vulkan.");
         return false;
     }
 

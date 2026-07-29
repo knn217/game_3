@@ -279,35 +279,6 @@ namespace VkUtils{
         return false;
     }
 
-    VkPhysicalDevice ImGui_ImplVulkanH_SelectPhysicalDevice(VkInstance instance)
-    {
-        uint32_t gpu_count;
-        VkResult err = vkEnumeratePhysicalDevices(instance, &gpu_count, nullptr);
-        check_vk_result(err);
-        assert(gpu_count > 0);
-
-        std::vector<VkPhysicalDevice> gpus;
-        gpus.resize(gpu_count);
-        err = vkEnumeratePhysicalDevices(instance, &gpu_count, gpus.data());
-        check_vk_result(err);
-
-        // If a number >1 of GPUs got reported, find discrete GPU if present, or use first one available. This covers
-        // most common cases (multi-gpu/integrated+dedicated graphics). Handling more complicated setups (multiple
-        // dedicated GPUs) is out of scope of this sample.
-        for (VkPhysicalDevice& device : gpus)
-        {
-            VkPhysicalDeviceProperties properties;
-            vkGetPhysicalDeviceProperties(device, &properties);
-            if (properties.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU)
-                return device;
-        }
-
-        // Use first GPU (Integrated) is a Discrete one is not available.
-        if (gpu_count > 0)
-            return gpus[0];
-        return VK_NULL_HANDLE;
-    }
-
     void init_vertex_buffer()
     {
         // Vertex data for a single colored triangle
@@ -344,14 +315,6 @@ namespace VkUtils{
         }
     }
 
-    void globalize_device_queue_families_props(VkPhysicalDevice physical_device)
-    {
-        uint32_t count;
-        vkGetPhysicalDeviceQueueFamilyProperties(physical_device, &count, nullptr);
-        VkContext::g_QueuesProperties.resize((int)count);
-        vkGetPhysicalDeviceQueueFamilyProperties(physical_device, &count, VkContext::g_QueuesProperties.data());
-    }
-
     uint32_t get_1st_graphics_queue_family_idx()
     {
         for (uint32_t i = 0; i < VkContext::g_QueuesProperties.size(); i++)
@@ -361,32 +324,49 @@ namespace VkUtils{
     }
 
 
+    bool create_instance()
+    {
+        volkInitialize();
+        vkb::InstanceBuilder builder;
+        auto inst_ret = builder.set_app_name("Example Vulkan Application")
+            .set_allocation_callbacks(VkContext::g_Allocator)
+#ifndef NDEBUG
+            .request_validation_layers()
+            .use_default_debug_messenger()
+#endif
+            .build();
+        if (!inst_ret) {
+            Utils::debug_printf("Failed to create Vulkan instance. Error: %s", inst_ret.error().message().c_str());
+            return false;
+        }
+        VkContext::g_Instance = inst_ret.value();
+        volkLoadInstance(VkContext::g_Instance);
+        return true;
+    }
+
+    bool select_physical_device()
+    {
+        vkb::PhysicalDeviceSelector selector{VkContext::g_Instance};
+        auto phys_ret = selector.set_surface(VkContext::g_MainWindowData.Surface)
+            .set_minimum_version(1, 1) // require a vulkan 1.1 capable device
+            // .require_dedicated_transfer_queue()
+            .select();
+        if (!phys_ret) {
+            Utils::debug_printf("Failed to select physical device. Error: %s", phys_ret.error().message().c_str());
+            return false;
+        }
+        VkContext::g_PhysicalDevice = phys_ret.value();
+        Utils::debug_printf("Successfully selected a physical device: %s", VkContext::g_PhysicalDevice.name.c_str());
+        uint32_t count;
+        vkGetPhysicalDeviceQueueFamilyProperties(VkContext::g_PhysicalDevice, &count, nullptr);
+        VkContext::g_QueuesProperties.resize((int)count);
+        vkGetPhysicalDeviceQueueFamilyProperties(VkContext::g_PhysicalDevice, &count, VkContext::g_QueuesProperties.data());
+        return true;
+    }
+
     bool SetupVulkan()
     {
         VkResult err;
-        volkInitialize();
-
-        // Create Vulkan Instance
-        {
-            vkb::InstanceBuilder builder;
-            auto inst_ret = builder.set_app_name("Example Vulkan Application")
-    #ifndef NDEBUG
-                                .request_validation_layers()
-                                .use_default_debug_messenger()
-    #endif
-                                .build();
-            if (!inst_ret) {
-                Utils::debug_printf("Failed to create Vulkan instance. Error: %s", inst_ret.error().message().c_str());
-                return false;
-            }
-            VkContext::g_Instance = inst_ret.value();
-            volkLoadInstance(VkContext::g_Instance);
-        }
-
-        // Select Physical Device (GPU)
-        VkContext::g_PhysicalDevice = VkUtils::ImGui_ImplVulkanH_SelectPhysicalDevice(VkContext::g_Instance);
-        assert(VkContext::g_PhysicalDevice != VK_NULL_HANDLE);
-        VkUtils::globalize_device_queue_families_props(VkContext::g_PhysicalDevice);
 
         // Select the 1st graphics queue family
         VkContext::g_QueueFamily = VkUtils::get_1st_graphics_queue_family_idx();

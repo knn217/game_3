@@ -10,7 +10,8 @@ export module vk.utils;
 export namespace VkUtils{
     void check_vk_result(VkResult err);
     bool IsExtensionAvailable(const std::vector<VkExtensionProperties>& properties, const char* extension);
-    VkPhysicalDevice ImGui_ImplVulkanH_SelectPhysicalDevice(VkInstance instance);
+    bool create_instance();
+    bool select_physical_device();
     bool SetupVulkan();
     void CleanupVulkan();
     bool init_pipeline();
