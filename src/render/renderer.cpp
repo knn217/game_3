@@ -19,8 +19,8 @@ import render.utils;
 import world;
 
 #define SHADER_PATH             "./resources/shaders_compiled/"
-#define VERT_PATH               SHADER_PATH "RawTriangle.vert.hlsl.spv"
-#define FRAG_PATH               SHADER_PATH "SolidColor.frag.hlsl.spv"
+#define VERT_PATH               SHADER_PATH "RawTriangle.vert.slang.spv"
+#define FRAG_PATH               SHADER_PATH "SolidColor.frag.slang.spv"
 
 static World3d world{};
 static auto vertices = world.build_vertices();

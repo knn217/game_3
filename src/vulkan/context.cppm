@@ -4,6 +4,7 @@ module;
 // This can only be defined onece in the entire code base (maybe some VMA impl fuctions are defined as static)
 #include <vk_mem_alloc.h>
 #include <volk.h>
+#include <VkBootstrap.h>
 #include <glm/glm.hpp>
 #include <backends/imgui_impl_vulkan.h>
 
@@ -20,12 +21,9 @@ export struct Vertex
 
 export class VkContext {
 public:
-#ifndef NDEBUG
-    inline static VkDebugReportCallbackEXT      g_DebugReport = VK_NULL_HANDLE;
-#endif
     using VkQueueFamiliesProps = std::vector<VkQueueFamilyProperties>;
     inline static VkAllocationCallbacks*        g_Allocator = nullptr;
-    inline static VkInstance                    g_Instance = VK_NULL_HANDLE;
+    inline static vkb::Instance                 g_Instance{};
     inline static VkPhysicalDevice              g_PhysicalDevice = VK_NULL_HANDLE;
     inline static VkDevice                      g_Device = VK_NULL_HANDLE;
     inline static uint32_t                      g_QueueFamily = (uint32_t)-1;

@@ -22,8 +22,8 @@ import vk.context;
 #define IMGUI_IMPL_VULKAN_MINIMUM_IMAGE_SAMPLER_POOL_SIZE   (8)     // Minimum per atlas
 #define IM_COUNTOF(_ARR)            ((int)(sizeof(_ARR) / sizeof(*(_ARR))))     // Size of a static C-style array. Don't use on pointers!
 #define SHADER_PATH             "./resources/shaders_compiled/"
-#define VERT_PATH               SHADER_PATH "RawTriangle.vert.hlsl.spv"
-#define FRAG_PATH               SHADER_PATH "SolidColor.frag.hlsl.spv"
+#define VERT_PATH               SHADER_PATH "RawTriangle.vert.slang.spv"
+#define FRAG_PATH               SHADER_PATH "SolidColor.frag.slang.spv"
 
 namespace VkUtils{
     const std::string vk_to_string(VkResult result)
@@ -379,7 +379,7 @@ namespace VkUtils{
                 Utils::debug_printf("Failed to create Vulkan instance. Error: %s", inst_ret.error().message().c_str());
                 return false;
             }
-            VkContext::g_Instance = inst_ret.value().instance;
+            VkContext::g_Instance = inst_ret.value();
             volkLoadInstance(VkContext::g_Instance);
         }
 
@@ -467,15 +467,8 @@ namespace VkUtils{
     void CleanupVulkan()
     {
         vkDestroyDescriptorPool(VkContext::g_Device, VkContext::g_DescriptorPool, VkContext::g_Allocator);
-
-    #ifndef NDEBUG
-        // Remove the debug report callback
-        auto f_vkDestroyDebugReportCallbackEXT = (PFN_vkDestroyDebugReportCallbackEXT)vkGetInstanceProcAddr(VkContext::g_Instance, "vkDestroyDebugReportCallbackEXT");
-        f_vkDestroyDebugReportCallbackEXT(VkContext::g_Instance, VkContext::g_DebugReport, VkContext::g_Allocator);
-    #endif
-
         vkDestroyDevice(VkContext::g_Device, VkContext::g_Allocator);
-        vkDestroyInstance(VkContext::g_Instance, VkContext::g_Allocator);
+        vkb::destroy_instance(VkContext::g_Instance);
     }
 
     void set_viewport(VkCommandBuffer _cmd, float const &_w, float const &_h)

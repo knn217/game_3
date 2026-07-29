@@ -335,12 +335,17 @@ compile_shaders(){
     fi
     local SHADER_SLANG_DIR="$SCRIPTDIR/vcpkg_installed/$VCPKG_OS/tools/shader-slang"
     local SHADER_SLANG_EXE="$SHADER_SLANG_DIR/slangc"
-    mkdir -p $SCRIPTDIR/resources/shaders_compiled/
-    cd $SCRIPTDIR/resources/shaders_compiled/
-    for file in $SCRIPTDIR/shaders/*.hlsl; do
+    local SHADER_COMPILE_DIR="$SCRIPTDIR/resources/shaders_compiled/"
+    mkdir -p $SHADER_COMPILE_DIR
+    for file in $SCRIPTDIR/shaders/*.slang; do
         if [ -f "$file" ]; then
             local FILENAME=$((basename "$file") || exit $?)
-            ($SHADER_SLANG_EXE "$file" -target spirv -o ./"$FILENAME".spv -I $SCRIPTDIR/shaders/include) || exit $? # only support vulkan for now
+            local OUT_FILE="$SHADER_COMPILE_DIR/$FILENAME.spv"
+            ($SHADER_SLANG_EXE "$file" -target spirv -o $OUT_FILE -I $SCRIPTDIR/shaders/include) || exit $? # only support vulkan for now
+            if [ ! -s "$OUT_FILE" ]; then
+                echo "Error: Output file $OUT_FILE was not generated!" >&2
+                exit 1
+            fi
         fi
     done
     echo "Finished compiling shaders ..."
