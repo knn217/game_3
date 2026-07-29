@@ -341,7 +341,10 @@ compile_shaders(){
         if [ -f "$file" ]; then
             local FILENAME=$((basename "$file") || exit $?)
             local OUT_FILE="$SHADER_COMPILE_DIR/$FILENAME.spv"
-            ($SHADER_SLANG_EXE "$file" -target spirv -o $OUT_FILE -I $SCRIPTDIR/shaders/include) || exit $? # only support vulkan for now
+            ($SHADER_SLANG_EXE \
+                "$file" -I $SCRIPTDIR/shaders/include \
+                -target spirv -profile spirv_1_0 \
+                -o $OUT_FILE) || exit $? # only support vulkan for now
             if [ ! -s "$OUT_FILE" ]; then
                 echo "Error: Output file $OUT_FILE was not generated!" >&2
                 exit 1
