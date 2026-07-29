@@ -7,7 +7,8 @@
         "flatbuffers",
         "vulkan",
         "vulkan-sdk-components",
-        "vk-bootstrap"
+        "vk-bootstrap",
+        "shader-slang"
     ],
     "overrides": [
         {
@@ -33,6 +34,10 @@
         {
             "name": "vk-bootstrap",
             "version": "1.4.350#0"
+        },
+        {
+            "name": "shader-slang",
+            "version": "2026.7.1#0"
         }
     ]
 }

@@ -333,20 +333,14 @@ compile_shaders(){
     if [ "$OSTYPE" = "linux-gnu" ]; then
         VCPKG_OS="x64-linux"
     fi
-    local SDL_SHADER_CROSS_DIR="$SCRIPTDIR/vcpkg_installed/$VCPKG_OS/tools/sdl3-shadercross"
-    local SDL_SHADER_CROSS_EXE="$SDL_SHADER_CROSS_DIR/shadercross"
-    local SPIRV_DLL="$SCRIPTDIR/build/external/spirv_cross/src/spirv_cross-build/spirv-cross-c-shared.dll"
-    local SDL3_DLL="$SCRIPTDIR/build/external/sdl3/src/sdl3-build/SDL3.dll"
-    local DXC_DLL="$SCRIPTDIR/build/external/dxc/bin/x64/dxcompiler.dll"
-    cp -rf $SPIRV_DLL $SDL3_DLL $DXC_DLL $SDL_SHADER_CROSS_DIR
+    local SHADER_SLANG_DIR="$SCRIPTDIR/vcpkg_installed/$VCPKG_OS/tools/shader-slang"
+    local SHADER_SLANG_EXE="$SHADER_SLANG_DIR/slangc"
     mkdir -p $SCRIPTDIR/resources/shaders_compiled/
     cd $SCRIPTDIR/resources/shaders_compiled/
     for file in $SCRIPTDIR/shaders/*.hlsl; do
         if [ -f "$file" ]; then
             local FILENAME=$((basename "$file") || exit $?)
-            # ($SDL_SHADER_CROSS_EXE "$file" -o ./"$FILENAME".msl -I $SCRIPTDIR/shaders/include) || exit $?
-            # ($SDL_SHADER_CROSS_EXE "$file" -o ./"$FILENAME".dxil -I $SCRIPTDIR/shaders/include) || exit $?
-            ($SDL_SHADER_CROSS_EXE "$file" -o ./"$FILENAME".spv -I $SCRIPTDIR/shaders/include) || exit $? # only support vulkan for now
+            ($SHADER_SLANG_EXE "$file" -target spirv -o ./"$FILENAME".spv -I $SCRIPTDIR/shaders/include) || exit $? # only support vulkan for now
         fi
     done
     echo "Finished compiling shaders ..."
