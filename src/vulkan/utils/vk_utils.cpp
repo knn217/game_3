@@ -361,49 +361,39 @@ namespace VkUtils{
         vkGetPhysicalDeviceQueueFamilyProperties(VkContext::g_PhysicalDevice, &count, nullptr);
         VkContext::g_QueuesProperties.resize((int)count);
         vkGetPhysicalDeviceQueueFamilyProperties(VkContext::g_PhysicalDevice, &count, VkContext::g_QueuesProperties.data());
+        // Select the 1st graphics queue family
+        VkContext::g_QueueFamily = VkUtils::get_1st_graphics_queue_family_idx();
+        assert(VkContext::g_QueueFamily != (uint32_t)-1);
+        return true;
+    }
+
+    bool create_logical_device()
+    {
+        vkb::DeviceBuilder device_builder{VkContext::g_PhysicalDevice};
+        // automatically propagate needed data from instance & physical device
+        auto dev_ret = device_builder.build();
+        if (!dev_ret) {
+            Utils::debug_printf("Failed to select physical device. Error: %s", dev_ret.error().message().c_str());
+            return false;
+        }
+        VkContext::g_Device = dev_ret.value();
+        return true;
+    }
+
+    bool get_graphics_queue()
+    {
+        auto graphics_queue_ret = VkContext::g_Device.get_queue(vkb::QueueType::graphics);
+        if (!graphics_queue_ret) {
+            Utils::debug_printf("Failed to select physical device. Error: %s", graphics_queue_ret.error().message().c_str());
+            return false;
+        }
+        VkContext::g_Queue = graphics_queue_ret.value();
         return true;
     }
 
     bool SetupVulkan()
     {
         VkResult err;
-
-        // Select the 1st graphics queue family
-        VkContext::g_QueueFamily = VkUtils::get_1st_graphics_queue_family_idx();
-        assert(VkContext::g_QueueFamily != (uint32_t)-1);
-
-        // Create Logical Device (with 1 queue)
-        {
-            std::vector<const char*> device_extensions;
-            device_extensions.push_back("VK_KHR_swapchain");
-
-            // Enumerate physical device extension
-            uint32_t properties_count;
-            std::vector<VkExtensionProperties> properties;
-            vkEnumerateDeviceExtensionProperties(VkContext::g_PhysicalDevice, nullptr, &properties_count, nullptr);
-            properties.resize(properties_count);
-            vkEnumerateDeviceExtensionProperties(VkContext::g_PhysicalDevice, nullptr, &properties_count, properties.data());
-    #ifdef VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME
-            if (IsExtensionAvailable(properties, VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME))
-                device_extensions.push_back(VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME);
-    #endif
-
-            const float queue_priority[] = { 1.0f };
-            VkDeviceQueueCreateInfo queue_info[1] = {};
-            queue_info[0].sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
-            queue_info[0].queueFamilyIndex = VkContext::g_QueueFamily;
-            queue_info[0].queueCount = 1;
-            queue_info[0].pQueuePriorities = queue_priority;
-            VkDeviceCreateInfo create_info = {};
-            create_info.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
-            create_info.queueCreateInfoCount = sizeof(queue_info) / sizeof(queue_info[0]);
-            create_info.pQueueCreateInfos = queue_info;
-            create_info.enabledExtensionCount = (uint32_t)device_extensions.size();
-            create_info.ppEnabledExtensionNames = device_extensions.data();
-            err = vkCreateDevice(VkContext::g_PhysicalDevice, &create_info, VkContext::g_Allocator, &VkContext::g_Device);
-            check_vk_result(err);
-            vkGetDeviceQueue(VkContext::g_Device, VkContext::g_QueueFamily, 0, &VkContext::g_Queue);
-        }
 
         // Setup Vulkan Memory Alloctor (VMA)
         {

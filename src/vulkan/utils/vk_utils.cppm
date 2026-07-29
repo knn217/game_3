@@ -12,6 +12,8 @@ export namespace VkUtils{
     bool IsExtensionAvailable(const std::vector<VkExtensionProperties>& properties, const char* extension);
     bool create_instance();
     bool select_physical_device();
+    bool create_logical_device();
+    bool get_graphics_queue();
     bool SetupVulkan();
     void CleanupVulkan();
     bool init_pipeline();

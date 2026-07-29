@@ -67,6 +67,14 @@ bool App::_init(std::string _display_server, std::uint8_t const &_fps)
         Utils::debug_printf("Failed to select physical device.");
         return false;
     }
+    if (!VkUtils::create_logical_device()) {
+        Utils::debug_printf("Failed to create logical device.");
+        return false;
+    }
+    if (!VkUtils::get_graphics_queue()) {
+        Utils::debug_printf("Failed to get graphics queue.");
+        return false;
+    }
     if (!VkUtils::SetupVulkan()) {
         Utils::debug_printf("Failed to setup Vulkan.");
         return false;

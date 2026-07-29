@@ -25,7 +25,7 @@ public:
     inline static VkAllocationCallbacks*        g_Allocator = nullptr; // This is not used for now, pass in null to use the default allocators
     inline static vkb::Instance                 g_Instance{};
     inline static vkb::PhysicalDevice           g_PhysicalDevice{};
-    inline static VkDevice                      g_Device = VK_NULL_HANDLE;
+    inline static vkb::Device                   g_Device{};
     inline static uint32_t                      g_QueueFamily = (uint32_t)-1;
     inline static VkQueue                       g_Queue = VK_NULL_HANDLE;
     inline static VkPipelineCache               g_PipelineCache = VK_NULL_HANDLE;
