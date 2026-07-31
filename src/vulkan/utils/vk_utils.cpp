@@ -69,22 +69,22 @@ namespace VkUtils{
         }
     }
 
-    #define VK_CHECK(x)                                                                \
-    do                                                                                 \
-    {                                                                                  \
-        VkResult err = x;                                                              \
-        if (err)                                                                       \
-        {                                                                              \
-            throw std::runtime_error("Detected Vulkan error: " + vk_to_string(err)); \
-        }                                                                              \
+    #define VK_CHECK(x)                                                                     \
+    do                                                                                      \
+    {                                                                                       \
+        VkResult vk_result = x;                                                             \
+        if (VK_SUCCESS != vk_result)                                                        \
+        {                                                                                   \
+            throw std::runtime_error("Detected Vulkan error: " + vk_to_string(vk_result));  \
+        }                                                                                   \
     } while (0)
 
-    void check_vk_result(VkResult err)
+    void check_vk_result(VkResult vk_result)
     {
-        if (err == VK_SUCCESS)
+        if (VK_SUCCESS == vk_result)
             return;
-        fprintf(stderr, "[vulkan] Error: VkResult = %s\n", vk_to_string(err).c_str());
-        if (err < 0)
+        fprintf(stderr, "[vulkan] Error: VkResult = %s\n", vk_to_string(vk_result).c_str());
+        if (vk_result < 0)
             abort();
     }
 
@@ -410,7 +410,7 @@ namespace VkUtils{
 
     bool create_descriptor_pool()
     {
-        VkResult err;
+        VkResult vk_result;
         // Create Descriptor Pool
         // If you wish to load e.g. additional textures you may need to alter pools sizes and maxSets.
         VkDescriptorPoolSize pool_sizes[] =
@@ -425,9 +425,9 @@ namespace VkUtils{
             pool_info.maxSets += pool_size.descriptorCount;
         pool_info.poolSizeCount = (uint32_t)IM_COUNTOF(pool_sizes);
         pool_info.pPoolSizes = pool_sizes;
-        err = vkCreateDescriptorPool(VkContext::g_Device, &pool_info, VkContext::g_Allocator, &VkContext::g_DescriptorPool);
-        if (err) {
-            Utils::debug_printf("Detected Vulkan error: %s", vk_to_string(err).c_str());
+        vk_result = vkCreateDescriptorPool(VkContext::g_Device, &pool_info, VkContext::g_Allocator, &VkContext::g_DescriptorPool);
+        if (VK_SUCCESS != vk_result) {
+            Utils::debug_printf("Detected Vulkan error: %s", vk_to_string(vk_result).c_str());
             return false;
         }
 
