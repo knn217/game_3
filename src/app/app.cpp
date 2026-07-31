@@ -58,7 +58,6 @@ bool App::_init(std::string _display_server, std::uint8_t const &_fps)
         return false;
     }
     // Create Window Surface, this surface will be copied into imgui's window data later
-    VkResult err;
     if (!SDL_Vulkan_CreateSurface(this->_window, VkContext::g_Instance, VkContext::g_Allocator, &VkContext::g_MainWindowData.Surface)) {
         Utils::debug_printf("Failed to create Vulkan surface.");
         return false;
@@ -75,8 +74,12 @@ bool App::_init(std::string _display_server, std::uint8_t const &_fps)
         Utils::debug_printf("Failed to get graphics queue.");
         return false;
     }
-    if (!VkUtils::SetupVulkan()) {
-        Utils::debug_printf("Failed to setup Vulkan.");
+    if (!VkUtils::setup_vulkan_memory_allocator()) {
+        Utils::debug_printf("Failed to setup VMA.");
+        return false;
+    }
+    if (!VkUtils::create_descriptor_pool()) {
+        Utils::debug_printf("Failed to create descriptor pool.");
         return false;
     }
 

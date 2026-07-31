@@ -357,10 +357,7 @@ namespace VkUtils{
         }
         VkContext::g_PhysicalDevice = phys_ret.value();
         Utils::debug_printf("Successfully selected a physical device: %s", VkContext::g_PhysicalDevice.name.c_str());
-        uint32_t count;
-        vkGetPhysicalDeviceQueueFamilyProperties(VkContext::g_PhysicalDevice, &count, nullptr);
-        VkContext::g_QueuesProperties.resize((int)count);
-        vkGetPhysicalDeviceQueueFamilyProperties(VkContext::g_PhysicalDevice, &count, VkContext::g_QueuesProperties.data());
+        VkContext::g_QueuesProperties = VkContext::g_PhysicalDevice.get_queue_families();
         // Select the 1st graphics queue family
         VkContext::g_QueueFamily = VkUtils::get_1st_graphics_queue_family_idx();
         assert(VkContext::g_QueueFamily != (uint32_t)-1);
@@ -391,44 +388,47 @@ namespace VkUtils{
         return true;
     }
 
-    bool SetupVulkan()
+    bool setup_vulkan_memory_allocator()
+    // Setup Vulkan Memory Alloctor (VMA)
+    {
+        VmaVulkanFunctions vma_vulkan_func{};
+        vma_vulkan_func.vkGetInstanceProcAddr = vkGetInstanceProcAddr;
+        vma_vulkan_func.vkGetDeviceProcAddr   = vkGetDeviceProcAddr;
+        VmaAllocatorCreateInfo allocator_info{};
+        allocator_info.physicalDevice   = VkContext::g_PhysicalDevice;
+        allocator_info.device           = VkContext::g_Device;
+        allocator_info.pVulkanFunctions = &vma_vulkan_func;
+        allocator_info.instance         = VkContext::g_Instance;
+        VkResult result = vmaCreateAllocator(&allocator_info, &VkContext::g_VmaAllocator);
+        if (result != VK_SUCCESS)
+        {
+            Utils::debug_printf("Could not create allocator for VMA allocator.");
+            return false;
+        }
+        return true;
+    }
+
+    bool create_descriptor_pool()
     {
         VkResult err;
-
-        // Setup Vulkan Memory Alloctor (VMA)
-        {
-            VmaVulkanFunctions vma_vulkan_func{};
-            vma_vulkan_func.vkGetInstanceProcAddr = vkGetInstanceProcAddr;
-            vma_vulkan_func.vkGetDeviceProcAddr   = vkGetDeviceProcAddr;
-            VmaAllocatorCreateInfo allocator_info{};
-            allocator_info.physicalDevice   = VkContext::g_PhysicalDevice;
-            allocator_info.device           = VkContext::g_Device;
-            allocator_info.pVulkanFunctions = &vma_vulkan_func;
-            allocator_info.instance         = VkContext::g_Instance;
-            VkResult result = vmaCreateAllocator(&allocator_info, &VkContext::g_VmaAllocator);
-            if (result != VK_SUCCESS)
-            {
-                throw std::runtime_error("Could not create allocator for VMA allocator");
-            }
-        }
-
         // Create Descriptor Pool
         // If you wish to load e.g. additional textures you may need to alter pools sizes and maxSets.
+        VkDescriptorPoolSize pool_sizes[] =
         {
-            VkDescriptorPoolSize pool_sizes[] =
-            {
-                { VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, IMGUI_IMPL_VULKAN_MINIMUM_IMAGE_SAMPLER_POOL_SIZE },
-            };
-            VkDescriptorPoolCreateInfo pool_info = {};
-            pool_info.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
-            pool_info.flags = VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT;
-            pool_info.maxSets = 0;
-            for (VkDescriptorPoolSize& pool_size : pool_sizes)
-                pool_info.maxSets += pool_size.descriptorCount;
-            pool_info.poolSizeCount = (uint32_t)IM_COUNTOF(pool_sizes);
-            pool_info.pPoolSizes = pool_sizes;
-            err = vkCreateDescriptorPool(VkContext::g_Device, &pool_info, VkContext::g_Allocator, &VkContext::g_DescriptorPool);
-            check_vk_result(err);
+            { VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, IMGUI_IMPL_VULKAN_MINIMUM_IMAGE_SAMPLER_POOL_SIZE },
+        };
+        VkDescriptorPoolCreateInfo pool_info = {};
+        pool_info.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
+        pool_info.flags = VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT;
+        pool_info.maxSets = 0;
+        for (VkDescriptorPoolSize& pool_size : pool_sizes)
+            pool_info.maxSets += pool_size.descriptorCount;
+        pool_info.poolSizeCount = (uint32_t)IM_COUNTOF(pool_sizes);
+        pool_info.pPoolSizes = pool_sizes;
+        err = vkCreateDescriptorPool(VkContext::g_Device, &pool_info, VkContext::g_Allocator, &VkContext::g_DescriptorPool);
+        if (err) {
+            Utils::debug_printf("Detected Vulkan error: %s", vk_to_string(err).c_str());
+            return false;
         }
 
         return true;
@@ -437,7 +437,7 @@ namespace VkUtils{
     void CleanupVulkan()
     {
         vkDestroyDescriptorPool(VkContext::g_Device, VkContext::g_DescriptorPool, VkContext::g_Allocator);
-        vkDestroyDevice(VkContext::g_Device, VkContext::g_Allocator);
+        vkb::destroy_device(VkContext::g_Device);
         vkb::destroy_instance(VkContext::g_Instance);
     }
 

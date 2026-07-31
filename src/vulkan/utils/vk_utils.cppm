@@ -14,7 +14,8 @@ export namespace VkUtils{
     bool select_physical_device();
     bool create_logical_device();
     bool get_graphics_queue();
-    bool SetupVulkan();
+    bool setup_vulkan_memory_allocator();
+    bool create_descriptor_pool();
     void CleanupVulkan();
     bool init_pipeline();
     void init_vertex_buffer();
