@@ -1,8 +1,6 @@
 module;
 // Dependencies
 #include <SDL3/SDL.h>
-#include <SDL3/SDL_vulkan.h>
-#include <volk.h>
 
 // C++ standard
 #include <stdio.h>
@@ -17,8 +15,6 @@ import input.manager;
 import event.manager;
 import event.app;
 import audio.manager;
-import vk.context;
-import vk.utils;
 
 #define INPUT_PATH              "./resources/input/input.json"
 #define AUDIO_PATH              "./resources/audio/example.wav"
@@ -51,44 +47,10 @@ bool App::_init(std::string _display_server, std::uint8_t const &_fps)
     SDL_SetWindowPosition(this->_window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
     SDL_ShowWindow(this->_window);
     // [6] Init renderer, gui, input manager, audio
-    // if (!this->_renderer._init(this->_window)) { return false; }
-
-    if (!VkUtils::create_instance()) {
-        Utils::debug_printf("Failed to create Vulkan instance.");
-        return false;
-    }
-    // Create Window Surface, this surface will be copied into imgui's window data later
-    if (!SDL_Vulkan_CreateSurface(this->_window, VkContext::g_Instance, VkContext::g_Allocator, &VkContext::g_MainWindowData.Surface)) {
-        Utils::debug_printf("Failed to create Vulkan surface.");
-        return false;
-    }
-    if (!VkUtils::select_physical_device()) {
-        Utils::debug_printf("Failed to select physical device.");
-        return false;
-    }
-    if (!VkUtils::create_logical_device()) {
-        Utils::debug_printf("Failed to create logical device.");
-        return false;
-    }
-    if (!VkUtils::get_graphics_queue()) {
-        Utils::debug_printf("Failed to get graphics queue.");
-        return false;
-    }
-    if (!VkUtils::setup_vulkan_memory_allocator()) {
-        Utils::debug_printf("Failed to setup VMA.");
-        return false;
-    }
-    if (!VkUtils::create_descriptor_pool()) {
-        Utils::debug_printf("Failed to create descriptor pool.");
-        return false;
-    }
-
+    if (!this->_vk_renderer._init(this->_window)) { return false; }
     if (!this->_gui._init(this->_window)) { return false; }
+    if (!this->_vk_renderer._create_pipeline()) { return false; }
     this->_gui._set_debug_text(std::format("Current display server: ({}).", _display_server.c_str()));
-
-    // Init pipeline after gui, since gui initiate the renderpass (for now)
-    VkUtils::init_vertex_buffer();
-    if (!VkUtils::init_pipeline()) { return false; }
 
     InputManager::_get_singleton()._load_config(INPUT_PATH);
     if (!AudioManager::_get_singleton()._init()) { return false; }
