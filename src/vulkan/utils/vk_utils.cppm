@@ -15,7 +15,6 @@ export namespace VkUtils{
     bool select_physical_device();
     bool create_logical_device();
     bool get_graphics_queue();
-    bool setup_vulkan_memory_allocator();
     bool create_descriptor_pool();
     void CleanupVulkan();
     void set_viewport(VkCommandBuffer _cmd, float const &_w, float const &_h);

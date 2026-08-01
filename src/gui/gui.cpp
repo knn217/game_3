@@ -342,7 +342,7 @@ void Gui::_frame_render(ImDrawData* draw_data)
     // [1] Bind pipeline
     // [2] Bind vertex/index buffers
     // [3] draw call
-    VkUtils::render(fd->CommandBuffer);
+    // VkUtils::render(fd->CommandBuffer);
 
     // Record dear imgui primitives into command buffer
     ImGui_ImplVulkan_RenderDrawData(draw_data, fd->CommandBuffer);

@@ -1,6 +1,5 @@
 module;
 // Dependencies
-#include <vk_mem_alloc.h>
 #include <volk.h>
 #include <VkBootstrap.h>
 
@@ -189,26 +188,6 @@ namespace VkUtils{
         return true;
     }
 
-    bool setup_vulkan_memory_allocator()
-    // Setup Vulkan Memory Alloctor (VMA)
-    {
-        VmaVulkanFunctions vma_vulkan_func{};
-        vma_vulkan_func.vkGetInstanceProcAddr = vkGetInstanceProcAddr;
-        vma_vulkan_func.vkGetDeviceProcAddr   = vkGetDeviceProcAddr;
-        VmaAllocatorCreateInfo allocator_info{};
-        allocator_info.physicalDevice   = VkContext::g_PhysicalDevice;
-        allocator_info.device           = VkContext::g_Device;
-        allocator_info.pVulkanFunctions = &vma_vulkan_func;
-        allocator_info.instance         = VkContext::g_Instance;
-        VkResult result = vmaCreateAllocator(&allocator_info, &VkContext::g_VmaAllocator);
-        if (result != VK_SUCCESS)
-        {
-            Utils::debug_printf("Could not create allocator for VMA allocator.");
-            return false;
-        }
-        return true;
-    }
-
     bool create_descriptor_pool()
     {
         VkResult vk_result;
@@ -260,24 +239,5 @@ namespace VkUtils{
         scissor.extent.width  = _w;
         scissor.extent.height = _h;
         vkCmdSetScissor(_cmd, 0, 1, &scissor);
-    }
-    void render(VkCommandBuffer _cmd)
-    {
-        // Set viewport and scissor dynamically
-        VkUtils::set_viewport(_cmd, static_cast<float>(VkContext::g_MainWindowData.Width) ,static_cast<float>(VkContext::g_MainWindowData.Height));
-        VkUtils::set_scissor(_cmd, static_cast<float>(VkContext::g_MainWindowData.Width) ,static_cast<float>(VkContext::g_MainWindowData.Height));
-
-        // [1] Bind pipeline
-        // Bind the graphics pipeline.
-        vkCmdBindPipeline(_cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, VkContext::g_PipeLine);
-
-        // [2] Bind vertex/index buffers
-        // Bind the vertex buffer to source the draw calls from.
-        VkDeviceSize offset = {0};
-        vkCmdBindVertexBuffers(_cmd, 0, 1, &VkContext::g_VertexBuffer, &offset);
-
-        // [3] draw call
-        // Draw three vertices with one instance from the currently bound vertex bound.
-        vkCmdDraw(_cmd, 3, 1, 0, 0);
     }
 }

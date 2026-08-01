@@ -51,12 +51,12 @@ bool VkRenderer::_init(SDL_Window* _window)
         Utils::debug_printf("Failed to get graphics queue.");
         return false;
     }
-    if (!VkUtils::setup_vulkan_memory_allocator()) {
-        Utils::debug_printf("Failed to setup VMA.");
-        return false;
-    }
     if (!VkUtils::create_descriptor_pool()) {
         Utils::debug_printf("Failed to create descriptor pool.");
+        return false;
+    }
+    if (!this->_setup_VMA()) {
+        Utils::debug_printf("Failed to setup VMA.");
         return false;
     }
     return true;
@@ -82,7 +82,7 @@ bool VkRenderer::_init_vertex_buffer()
     buffer_alloc_ci.usage         = VMA_MEMORY_USAGE_AUTO;
     buffer_alloc_ci.requiredFlags = VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
     VmaAllocationInfo buffer_alloc_info{};
-    vmaCreateBuffer(VkContext::g_VmaAllocator, &buffer_info, &buffer_alloc_ci, &VkContext::g_VertexBuffer, &VkContext::g_VertexBufferAllocation, &buffer_alloc_info);
+    vmaCreateBuffer(this->_VMA_allocator, &buffer_info, &buffer_alloc_ci, &this->_vertex_buffer, &this->_vert_buffer_alloc, &buffer_alloc_info);
     if (buffer_alloc_info.pMappedData) {
         memcpy(buffer_alloc_info.pMappedData, vertices.data(), buffer_size);
     } else {
@@ -92,6 +92,25 @@ bool VkRenderer::_init_vertex_buffer()
     return true;
 }
 
+bool VkRenderer::_setup_VMA()
+// Setup Vulkan Memory Alloctor (VMA)
+{
+    VmaVulkanFunctions vma_vulkan_func{};
+    vma_vulkan_func.vkGetInstanceProcAddr = vkGetInstanceProcAddr;
+    vma_vulkan_func.vkGetDeviceProcAddr   = vkGetDeviceProcAddr;
+    VmaAllocatorCreateInfo allocator_info{};
+    allocator_info.physicalDevice   = VkContext::g_PhysicalDevice;
+    allocator_info.device           = VkContext::g_Device;
+    allocator_info.pVulkanFunctions = &vma_vulkan_func;
+    allocator_info.instance         = VkContext::g_Instance;
+    VkResult result = vmaCreateAllocator(&allocator_info, &this->_VMA_allocator);
+    if (result != VK_SUCCESS)
+    {
+        Utils::debug_printf("Could not create allocator for VMA allocator.");
+        return false;
+    }
+    return true;
+}
 
 bool VkRenderer::_create_pipeline()
 {
@@ -99,7 +118,7 @@ bool VkRenderer::_create_pipeline()
     // We are not binding any resources to the pipeline in this first sample.
     VkPipelineLayoutCreateInfo layout_info{};
     layout_info.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
-    VkResult vk_result = vkCreatePipelineLayout(VkContext::g_Device, &layout_info, nullptr, &VkContext::g_PipelineLayout);
+    VkResult vk_result = vkCreatePipelineLayout(VkContext::g_Device, &layout_info, nullptr, &this->_pipeline_layout);
     if (VK_SUCCESS != vk_result) {
         Utils::debug_printf("Failed to create pipeline layout");
         return false;
@@ -200,10 +219,10 @@ bool VkRenderer::_create_pipeline()
         .pDepthStencilState  = &depth_stencil,
         .pColorBlendState    = &blend,
         .pDynamicState       = &dynamic,
-        .layout              = VkContext::g_PipelineLayout,        // We need to specify the pipeline layout up front
+        .layout              = this->_pipeline_layout,        // We need to specify the pipeline layout up front
         .renderPass          = VkContext::g_MainWindowData.RenderPass             // We need to specify the render pass up front
     };
-    vk_result = vkCreateGraphicsPipelines(VkContext::g_Device, VK_NULL_HANDLE, 1, &pipe, nullptr, &VkContext::g_PipeLine);
+    vk_result = vkCreateGraphicsPipelines(VkContext::g_Device, VK_NULL_HANDLE, 1, &pipe, nullptr, &this->_pipeLine);
     if (VK_SUCCESS != vk_result) {
         Utils::debug_printf("Failed to create pipeline");
         return false;
@@ -219,7 +238,19 @@ void VkRenderer::_deinit()
 
 }
 
-void VkRenderer::_render()
+void VkRenderer::_render(VkCommandBuffer _cmd)
 {
-
+    // Set viewport and scissor dynamically
+    VkUtils::set_viewport(_cmd, static_cast<float>(VkContext::g_MainWindowData.Width) ,static_cast<float>(VkContext::g_MainWindowData.Height));
+    VkUtils::set_scissor(_cmd, static_cast<float>(VkContext::g_MainWindowData.Width) ,static_cast<float>(VkContext::g_MainWindowData.Height));
+    // [1] Bind pipeline
+    // Bind the graphics pipeline.
+    vkCmdBindPipeline(_cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, this->_pipeLine);
+    // [2] Bind vertex/index buffers
+    // Bind the vertex buffer to source the draw calls from.
+    VkDeviceSize offset = {0};
+    vkCmdBindVertexBuffers(_cmd, 0, 1, &this->_vertex_buffer, &offset);
+    // [3] draw call
+    // Draw three vertices with one instance from the currently bound vertex bound.
+    vkCmdDraw(_cmd, 3, 1, 0, 0);
 }

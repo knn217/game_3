@@ -1,5 +1,7 @@
 module;
 // Dependencies
+#define VMA_IMPLEMENTATION // This can only be defined onece in the entire code base (maybe some VMA impl fuctions are defined as static)
+#include <vk_mem_alloc.h>
 #include <SDL3/SDL.h>
 
 export module vk.renderer;
@@ -12,9 +14,10 @@ public:
     ~VkRenderer();
     bool _init(SDL_Window* _window);
     bool _init_vertex_buffer();
+    bool _setup_VMA();
     bool _create_pipeline();
     void _deinit();
-    void _render();
+    void _render(VkCommandBuffer _cmd);
     void _move_camera(float const &_x = 0, float const &_y = 0, float const &_z = 0, float const &_yaw = 0, float const &_pitch = 0);
 protected:
     void _connect_events(){}
@@ -25,6 +28,11 @@ protected:
     void _upload_camera();
 private:
     bool _ready = false;
+    VmaAllocator _VMA_allocator = VK_NULL_HANDLE;
+    VmaAllocation _vert_buffer_alloc = VK_NULL_HANDLE;
+    VkPipelineLayout _pipeline_layout = VK_NULL_HANDLE;
+    VkPipeline _pipeLine = VK_NULL_HANDLE;
+    VkBuffer _vertex_buffer = VK_NULL_HANDLE;
 
     Camera _camera{};
     // bool _camera_changed = false; // Turns out uniform buffer does not persist in SDL GPU design

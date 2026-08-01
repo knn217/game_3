@@ -1,8 +1,5 @@
 module;
 // Dependencies
-#define VMA_IMPLEMENTATION
-// This can only be defined onece in the entire code base (maybe some VMA impl fuctions are defined as static)
-#include <vk_mem_alloc.h>
 #include <volk.h>
 #include <VkBootstrap.h>
 #include <glm/glm.hpp>
@@ -34,16 +31,6 @@ public:
     inline static uint32_t                      g_MinImageCount = 2;
     inline static bool                          g_SwapChainRebuild = false;
     inline static VkQueueFamiliesProps          g_QueuesProperties{};
-    inline static VkPipeline                    g_PipeLine = VK_NULL_HANDLE;
-
-    /**
-     * The pipeline layout for resources.
-     * Not used in this sample, but we still need to provide a dummy one.
-    */
-    inline static VkPipelineLayout              g_PipelineLayout = VK_NULL_HANDLE;
-    inline static VmaAllocator                  g_VmaAllocator = VK_NULL_HANDLE;
-    inline static VkBuffer                      g_VertexBuffer = VK_NULL_HANDLE;
-    inline static VmaAllocation                 g_VertexBufferAllocation = VK_NULL_HANDLE;
 
     // Default constructor zero-initializes members nicely
     VkContext() = default;
