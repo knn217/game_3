@@ -30,9 +30,9 @@ private:
     bool _ready = false;
     VmaAllocator _VMA_allocator = VK_NULL_HANDLE;
     VmaAllocation _vert_buffer_alloc = VK_NULL_HANDLE;
-    VkPipelineLayout _pipeline_layout = VK_NULL_HANDLE;
-    VkPipeline _pipeLine = VK_NULL_HANDLE;
     VkBuffer _vertex_buffer = VK_NULL_HANDLE;
+    VkPipelineLayout _pipeline_layout = VK_NULL_HANDLE;
+    VkPipeline _pipeline = VK_NULL_HANDLE;
 
     Camera _camera{};
     // bool _camera_changed = false; // Turns out uniform buffer does not persist in SDL GPU design

@@ -116,6 +116,7 @@ void Gui::_deinit()
     ImGui_ImplVulkan_Shutdown();
     ImGui_ImplSDL3_Shutdown();
     ImGui::DestroyContext();
+    this->_cleanup_vulkan_window();
 }
 
 void Gui::_connect_events()

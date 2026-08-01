@@ -222,7 +222,7 @@ bool VkRenderer::_create_pipeline()
         .layout              = this->_pipeline_layout,        // We need to specify the pipeline layout up front
         .renderPass          = VkContext::g_MainWindowData.RenderPass             // We need to specify the render pass up front
     };
-    vk_result = vkCreateGraphicsPipelines(VkContext::g_Device, VK_NULL_HANDLE, 1, &pipe, nullptr, &this->_pipeLine);
+    vk_result = vkCreateGraphicsPipelines(VkContext::g_Device, VK_NULL_HANDLE, 1, &pipe, nullptr, &this->_pipeline);
     if (VK_SUCCESS != vk_result) {
         Utils::debug_printf("Failed to create pipeline");
         return false;
@@ -235,7 +235,13 @@ bool VkRenderer::_create_pipeline()
 
 void VkRenderer::_deinit()
 {
-
+    vmaDestroyBuffer(this->_VMA_allocator, this->_vertex_buffer, this->_vert_buffer_alloc);
+    vmaDestroyAllocator(this->_VMA_allocator);
+    vkDestroyDescriptorPool(VkContext::g_Device, VkContext::g_DescriptorPool, VkContext::g_Allocator);
+    vkDestroyPipeline(VkContext::g_Device, this->_pipeline, nullptr);
+    vkDestroyPipelineLayout(VkContext::g_Device, this->_pipeline_layout, nullptr);
+    vkb::destroy_device(VkContext::g_Device);
+    vkb::destroy_instance(VkContext::g_Instance);
 }
 
 void VkRenderer::_render(VkCommandBuffer _cmd)
@@ -245,7 +251,7 @@ void VkRenderer::_render(VkCommandBuffer _cmd)
     VkUtils::set_scissor(_cmd, static_cast<float>(VkContext::g_MainWindowData.Width) ,static_cast<float>(VkContext::g_MainWindowData.Height));
     // [1] Bind pipeline
     // Bind the graphics pipeline.
-    vkCmdBindPipeline(_cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, this->_pipeLine);
+    vkCmdBindPipeline(_cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, this->_pipeline);
     // [2] Bind vertex/index buffers
     // Bind the vertex buffer to source the draw calls from.
     VkDeviceSize offset = {0};

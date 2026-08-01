@@ -87,7 +87,7 @@ void App::_deinit(){
     // Cleanup
     // [If using SDL_MAIN_USE_CALLBACKS: all code below would likely be your SDL_AppQuit() function]
     this->_gui._deinit();
-    // this->_renderer._deinit();
+    this->_vk_renderer._deinit();
     SDL_DestroyWindow(this->_window);
     SDL_Quit();
 }

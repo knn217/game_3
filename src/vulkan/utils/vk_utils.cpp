@@ -214,13 +214,6 @@ namespace VkUtils{
         return true;
     }
 
-    void CleanupVulkan()
-    {
-        vkDestroyDescriptorPool(VkContext::g_Device, VkContext::g_DescriptorPool, VkContext::g_Allocator);
-        vkb::destroy_device(VkContext::g_Device);
-        vkb::destroy_instance(VkContext::g_Instance);
-    }
-
     void set_viewport(VkCommandBuffer _cmd, float const &_w, float const &_h)
     {
         // Set viewport dynamically

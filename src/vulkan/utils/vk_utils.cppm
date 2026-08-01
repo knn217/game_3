@@ -16,7 +16,6 @@ export namespace VkUtils{
     bool create_logical_device();
     bool get_graphics_queue();
     bool create_descriptor_pool();
-    void CleanupVulkan();
     void set_viewport(VkCommandBuffer _cmd, float const &_w, float const &_h);
     void set_scissor(VkCommandBuffer _cmd, float const &_w, float const &_h);
     void render(VkCommandBuffer _cmd);
