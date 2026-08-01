@@ -13,6 +13,7 @@ export module gui;
 
 import event.gui;
 import language;
+import vk.renderer;
 
 export class Gui
 {
@@ -22,14 +23,14 @@ public:
     bool _init(SDL_Window* _window);
     void _deinit();
     void _event_sdl(SDL_Event const &_event);
-    void _construct_frame(SDL_Window* _window);
+    void _construct_frame(SDL_Window* _window, VkRenderer &_renderer);
     void _set_debug_text(std::string const &_text);
     void _set_timer(std::string const &_text);
     std::uint8_t _get_current_menu() { return this->_history.back(); }
 
     void _setup_vulkan_window(int width, int height);
     void _cleanup_vulkan_window();
-    void _frame_render(ImDrawData* draw_data);
+    void _frame_render(ImDrawData* draw_data, VkRenderer &_renderer);
     void _frame_present();
 protected:
     void _connect_events();

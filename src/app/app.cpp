@@ -164,7 +164,7 @@ void App::_render(){
     // this->_renderer._render(command_buffer, swapchain_texture);
 // #endif
     // [3] Draw ImGui, which overlays with another render pass
-    this->_gui._construct_frame(this->_window);
+    this->_gui._construct_frame(this->_window, this->_vk_renderer);
 }
 
 void App::_event_sdl(SDL_Event &event){

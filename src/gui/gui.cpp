@@ -133,7 +133,7 @@ void Gui::_event_sdl(SDL_Event const &_event)
     ImGui_ImplSDL3_ProcessEvent(&_event);
 }
 
-void Gui::_construct_frame(SDL_Window* _window)
+void Gui::_construct_frame(SDL_Window* _window, VkRenderer &_renderer)
 {
     // [If using SDL_MAIN_USE_CALLBACKS: all code below would likely be your SDL_AppIterate() function]
     if (SDL_GetWindowFlags(_window) & SDL_WINDOW_MINIMIZED) {
@@ -165,7 +165,7 @@ void Gui::_construct_frame(SDL_Window* _window)
     ImDrawData* draw_data = ImGui::GetDrawData();
     const bool is_minimized = (draw_data->DisplaySize.x <= 0.0f || draw_data->DisplaySize.y <= 0.0f);
     if (!is_minimized) {
-        this->_frame_render(draw_data);
+        this->_frame_render(draw_data, _renderer);
         this->_frame_present();
     }
 }
@@ -296,7 +296,7 @@ void Gui::_cleanup_vulkan_window()
     vkDestroySurfaceKHR(VkContext::g_Instance, wd->Surface, VkContext::g_Allocator);
 }
 
-void Gui::_frame_render(ImDrawData* draw_data)
+void Gui::_frame_render(ImDrawData* draw_data, VkRenderer &_renderer)
 {
     ImGui_ImplVulkanH_Window* wd = &VkContext::g_MainWindowData;
     VkSemaphore image_acquired_semaphore  = wd->FrameSemaphores[wd->SemaphoreIndex].ImageAcquiredSemaphore;
@@ -342,7 +342,7 @@ void Gui::_frame_render(ImDrawData* draw_data)
     // [1] Bind pipeline
     // [2] Bind vertex/index buffers
     // [3] draw call
-    // VkUtils::render(fd->CommandBuffer);
+    _renderer._render(fd->CommandBuffer);
 
     // Record dear imgui primitives into command buffer
     ImGui_ImplVulkan_RenderDrawData(draw_data, fd->CommandBuffer);
