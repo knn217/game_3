@@ -56,7 +56,7 @@ bool Gui::_init(SDL_Window* _window)
     int w, h;
     SDL_GetWindowSize(_window, &w, &h);
     ImGui_ImplVulkanH_Window* wd = &VkContext::g_MainWindowData;
-    this->SetupVulkanWindow(wd, VkContext::g_MainWindowData.Surface, w, h);
+    this->_setup_vulkan_window(w, h);
 
     // Setup Dear ImGui context
     IMGUI_CHECKVERSION();
@@ -136,8 +136,7 @@ void Gui::_event_sdl(SDL_Event const &_event)
 void Gui::_construct_frame(SDL_Window* _window)
 {
     // [If using SDL_MAIN_USE_CALLBACKS: all code below would likely be your SDL_AppIterate() function]
-    if (SDL_GetWindowFlags(_window) & SDL_WINDOW_MINIMIZED)
-    {
+    if (SDL_GetWindowFlags(_window) & SDL_WINDOW_MINIMIZED) {
         SDL_Delay(10);
         return;
     }
@@ -146,11 +145,10 @@ void Gui::_construct_frame(SDL_Window* _window)
     int fb_width, fb_height;
     SDL_GetWindowSize(_window, &fb_width, &fb_height);
     ImGui_ImplVulkanH_Window* wd = &VkContext::g_MainWindowData;
-    if (fb_width > 0 && fb_height > 0 && (VkContext::g_SwapChainRebuild || VkContext::g_MainWindowData.Width != fb_width || VkContext::g_MainWindowData.Height != fb_height))
-    {
+    if (fb_width > 0 && fb_height > 0 && (VkContext::g_SwapChainRebuild || wd->Width != fb_width || wd->Height != fb_height)) {
         ImGui_ImplVulkan_SetMinImageCount(VkContext::g_MinImageCount);
         ImGui_ImplVulkanH_CreateOrResizeWindow(VkContext::g_Instance, VkContext::g_PhysicalDevice, VkContext::g_Device, wd, VkContext::g_QueueFamily, VkContext::g_Allocator, fb_width, fb_height, VkContext::g_MinImageCount, 0);
-        VkContext::g_MainWindowData.FrameIndex = 0;
+        wd->FrameIndex = 0;
         VkContext::g_SwapChainRebuild = false;
     }
 
@@ -167,13 +165,8 @@ void Gui::_construct_frame(SDL_Window* _window)
     ImDrawData* draw_data = ImGui::GetDrawData();
     const bool is_minimized = (draw_data->DisplaySize.x <= 0.0f || draw_data->DisplaySize.y <= 0.0f);
     if (!is_minimized) {
-        static const ImVec4 clear_color = ImVec4(0, 0, 0, 0);
-        wd->ClearValue.color.float32[0] = clear_color.x * clear_color.w;
-        wd->ClearValue.color.float32[1] = clear_color.y * clear_color.w;
-        wd->ClearValue.color.float32[2] = clear_color.z * clear_color.w;
-        wd->ClearValue.color.float32[3] = clear_color.w;
-        this->FrameRender(wd, draw_data);
-        this->FramePresent(wd);
+        this->_frame_render(draw_data);
+        this->_frame_present();
     }
 }
 
@@ -264,12 +257,13 @@ void Gui::_find_menu()
     }
 }
 
-void Gui::SetupVulkanWindow(ImGui_ImplVulkanH_Window* wd, VkSurfaceKHR surface, int width, int height)
+void Gui::_setup_vulkan_window(int width, int height)
 {
     ImGui_ImplVulkan_LoadFunctions(VK_API_VERSION_1_3, [](const char* function_name, void*) { return vkGetInstanceProcAddr(VkContext::g_Instance, function_name); });
     // Check for WSI support
     VkBool32 res;
-    vkGetPhysicalDeviceSurfaceSupportKHR(VkContext::g_PhysicalDevice, VkContext::g_QueueFamily, surface, &res);
+    ImGui_ImplVulkanH_Window* wd = &VkContext::g_MainWindowData;
+    vkGetPhysicalDeviceSurfaceSupportKHR(VkContext::g_PhysicalDevice, VkContext::g_QueueFamily, wd->Surface, &res);
     if (res != VK_TRUE)
     {
         fprintf(stderr, "Error no WSI support on physical device 0\n");
@@ -279,7 +273,6 @@ void Gui::SetupVulkanWindow(ImGui_ImplVulkanH_Window* wd, VkSurfaceKHR surface, 
     // Select Surface Format
     const VkFormat requestSurfaceImageFormat[] = { VK_FORMAT_B8G8R8A8_UNORM, VK_FORMAT_R8G8B8A8_UNORM, VK_FORMAT_B8G8R8_UNORM, VK_FORMAT_R8G8B8_UNORM };
     const VkColorSpaceKHR requestSurfaceColorSpace = VK_COLORSPACE_SRGB_NONLINEAR_KHR;
-    wd->Surface = surface;
     wd->SurfaceFormat = ImGui_ImplVulkanH_SelectSurfaceFormat(VkContext::g_PhysicalDevice, wd->Surface, requestSurfaceImageFormat, (size_t)IM_COUNTOF(requestSurfaceImageFormat), requestSurfaceColorSpace);
 
     // Select Present Mode
@@ -296,14 +289,16 @@ void Gui::SetupVulkanWindow(ImGui_ImplVulkanH_Window* wd, VkSurfaceKHR surface, 
     ImGui_ImplVulkanH_CreateOrResizeWindow(VkContext::g_Instance, VkContext::g_PhysicalDevice, VkContext::g_Device, wd, VkContext::g_QueueFamily, VkContext::g_Allocator, width, height, VkContext::g_MinImageCount, 0);
 }
 
-void Gui::CleanupVulkanWindow(ImGui_ImplVulkanH_Window* wd)
+void Gui::_cleanup_vulkan_window()
 {
+    ImGui_ImplVulkanH_Window* wd = &VkContext::g_MainWindowData;
     ImGui_ImplVulkanH_DestroyWindow(VkContext::g_Instance, VkContext::g_Device, wd, VkContext::g_Allocator);
     vkDestroySurfaceKHR(VkContext::g_Instance, wd->Surface, VkContext::g_Allocator);
 }
 
-void Gui::FrameRender(ImGui_ImplVulkanH_Window* wd, ImDrawData* draw_data)
+void Gui::_frame_render(ImDrawData* draw_data)
 {
+    ImGui_ImplVulkanH_Window* wd = &VkContext::g_MainWindowData;
     VkSemaphore image_acquired_semaphore  = wd->FrameSemaphores[wd->SemaphoreIndex].ImageAcquiredSemaphore;
     VkSemaphore render_complete_semaphore = wd->FrameSemaphores[wd->SemaphoreIndex].RenderCompleteSemaphore;
     VkResult err = vkAcquireNextImageKHR(VkContext::g_Device, wd->Swapchain, UINT64_MAX, image_acquired_semaphore, VK_NULL_HANDLE, &wd->FrameIndex);
@@ -373,10 +368,11 @@ void Gui::FrameRender(ImGui_ImplVulkanH_Window* wd, ImDrawData* draw_data)
     }
 }
 
-void Gui::FramePresent(ImGui_ImplVulkanH_Window* wd)
+void Gui::_frame_present()
 {
     if (VkContext::g_SwapChainRebuild)
         return;
+    ImGui_ImplVulkanH_Window* wd = &VkContext::g_MainWindowData;
     VkSemaphore render_complete_semaphore = wd->FrameSemaphores[wd->SemaphoreIndex].RenderCompleteSemaphore;
     VkPresentInfoKHR info = {};
     info.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;

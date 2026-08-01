@@ -27,10 +27,10 @@ public:
     void _set_timer(std::string const &_text);
     std::uint8_t _get_current_menu() { return this->_history.back(); }
 
-    void SetupVulkanWindow(ImGui_ImplVulkanH_Window* wd, VkSurfaceKHR surface, int width, int height);
-    void CleanupVulkanWindow(ImGui_ImplVulkanH_Window* wd);
-    void FrameRender(ImGui_ImplVulkanH_Window* wd, ImDrawData* draw_data);
-    void FramePresent(ImGui_ImplVulkanH_Window* wd);
+    void _setup_vulkan_window(int width, int height);
+    void _cleanup_vulkan_window();
+    void _frame_render(ImDrawData* draw_data);
+    void _frame_present();
 protected:
     void _connect_events();
     void _disconnect_events();
