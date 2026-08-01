@@ -11,6 +11,7 @@ public:
     VkRenderer();
     ~VkRenderer();
     bool _init(SDL_Window* _window);
+    bool _init_vertex_buffer();
     bool _create_pipeline();
     void _deinit();
     void _render();

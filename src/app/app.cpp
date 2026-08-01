@@ -49,6 +49,8 @@ bool App::_init(std::string _display_server, std::uint8_t const &_fps)
     // [6] Init renderer, gui, input manager, audio
     if (!this->_vk_renderer._init(this->_window)) { return false; }
     if (!this->_gui._init(this->_window)) { return false; }
+    // Create pipeline after gui, since gui initiate the renderpass (for now)
+    if (!this->_vk_renderer._init_vertex_buffer()) { return false; }
     if (!this->_vk_renderer._create_pipeline()) { return false; }
     this->_gui._set_debug_text(std::format("Current display server: ({}).", _display_server.c_str()));
 
