@@ -10,7 +10,7 @@ module;
 
 export module vk.context;
 
-import vulkan;
+// import vulkan;
 
 export struct Vertex
 {

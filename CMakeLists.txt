@@ -165,19 +165,19 @@ FetchContent_MakeAvailable(
 
 # =================================================================================
 # manually create vulkan-hpp module target if it was not previously provided
-if( NOT TARGET Vulkan::HppModule )
-    add_library( Vulkan-HppModule OBJECT )
-    add_library( Vulkan::HppModule ALIAS Vulkan-HppModule )
-    target_sources( Vulkan-HppModule PUBLIC
-        FILE_SET CXX_MODULES
-        BASE_DIRS ${Vulkan_INCLUDE_DIR}
-        FILES
-            ${Vulkan_INCLUDE_DIR}/vulkan/vulkan.cppm
-            ${Vulkan_INCLUDE_DIR}/vulkan/vulkan_video.cppm)
-    target_compile_features( Vulkan-HppModule PUBLIC cxx_std_23 )
-    set_target_properties( Vulkan-HppModule PROPERTIES CXX_MODULE_STD ON )
-    target_include_directories( Vulkan-HppModule PUBLIC ${Vulkan_INCLUDE_DIR} )
-endif()
+# if( NOT TARGET Vulkan::HppModule )
+#     add_library( Vulkan-HppModule OBJECT )
+#     add_library( Vulkan::HppModule ALIAS Vulkan-HppModule )
+#     target_sources( Vulkan-HppModule PUBLIC
+#         FILE_SET CXX_MODULES
+#         BASE_DIRS ${Vulkan_INCLUDE_DIR}
+#         FILES
+#             ${Vulkan_INCLUDE_DIR}/vulkan/vulkan.cppm
+#             ${Vulkan_INCLUDE_DIR}/vulkan/vulkan_video.cppm)
+#     target_compile_features( Vulkan-HppModule PUBLIC cxx_std_23 )
+#     set_target_properties( Vulkan-HppModule PROPERTIES CXX_MODULE_STD ON )
+#     target_include_directories( Vulkan-HppModule PUBLIC ${Vulkan_INCLUDE_DIR} )
+# endif()
 
 # =================================================================================
 # Create common functions
@@ -257,7 +257,7 @@ set(DEP_TARGETS
     Vulkan::Vulkan
     volk::volk
     vk-bootstrap::vk-bootstrap
-    Vulkan::HppModule
+    # Vulkan::HppModule
     )
 
 set(DEP_DEFINITIONS 
