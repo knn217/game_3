@@ -62,34 +62,15 @@ bool VkRenderer::_init(SDL_Window* _window)
     return true;
 }
 
-bool VkRenderer::_init_vertex_buffer()
+void VkRenderer::_deinit()
 {
-    // Vertex data for a single colored triangle
-    const std::vector<Vertex> vertices = {
-        {{0.5f, -1, 0.5f}, {1.0f, 0.0f, 0.0f}}, // red
-        {{0.5f, 0.5f, 0.5f}, {0.0f, 1.0f, 0.0f}}, // green
-        {{-0.5f, 0.5f, 0.5f}, {0.0f, 0.0f, 1.0f}}}; // blue
-    const VkDeviceSize buffer_size = sizeof(vertices[0]) * vertices.size();
-    // Copy Vertex data to a buffer accessible by the device
-    VkBufferCreateInfo buffer_info{};
-    buffer_info.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
-    buffer_info.size  = buffer_size;
-    buffer_info.usage = VK_BUFFER_USAGE_VERTEX_BUFFER_BIT;
-    // We use the Vulkan Memory Allocator to find a memory type that can be written and mapped from the host
-    // On most setups this will return a memory type that resides in VRAM and is accessible from the host
-    VmaAllocationCreateInfo buffer_alloc_ci{};
-    buffer_alloc_ci.flags         = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT | VMA_ALLOCATION_CREATE_MAPPED_BIT;
-    buffer_alloc_ci.usage         = VMA_MEMORY_USAGE_AUTO;
-    buffer_alloc_ci.requiredFlags = VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
-    VmaAllocationInfo buffer_alloc_info{};
-    vmaCreateBuffer(this->_VMA_allocator, &buffer_info, &buffer_alloc_ci, &this->_vertex_buffer, &this->_vert_buffer_alloc, &buffer_alloc_info);
-    if (buffer_alloc_info.pMappedData) {
-        memcpy(buffer_alloc_info.pMappedData, vertices.data(), buffer_size);
-    } else {
-        Utils::debug_printf("Could not map vertex buffer.");
-        return false;
-    }
-    return true;
+    vmaDestroyBuffer(this->_VMA_allocator, this->_vertex_buffer, this->_vert_buffer_alloc);
+    vmaDestroyAllocator(this->_VMA_allocator);
+    vkDestroyDescriptorPool(VkContext::g_Device, VkContext::g_DescriptorPool, VkContext::g_Allocator);
+    vkDestroyPipeline(VkContext::g_Device, this->_pipeline, nullptr);
+    vkDestroyPipelineLayout(VkContext::g_Device, this->_pipeline_layout, nullptr);
+    vkb::destroy_device(VkContext::g_Device);
+    vkb::destroy_instance(VkContext::g_Instance);
 }
 
 bool VkRenderer::_setup_VMA()
@@ -233,17 +214,6 @@ bool VkRenderer::_create_pipeline()
     return true;
 }
 
-void VkRenderer::_deinit()
-{
-    vmaDestroyBuffer(this->_VMA_allocator, this->_vertex_buffer, this->_vert_buffer_alloc);
-    vmaDestroyAllocator(this->_VMA_allocator);
-    vkDestroyDescriptorPool(VkContext::g_Device, VkContext::g_DescriptorPool, VkContext::g_Allocator);
-    vkDestroyPipeline(VkContext::g_Device, this->_pipeline, nullptr);
-    vkDestroyPipelineLayout(VkContext::g_Device, this->_pipeline_layout, nullptr);
-    vkb::destroy_device(VkContext::g_Device);
-    vkb::destroy_instance(VkContext::g_Instance);
-}
-
 void VkRenderer::_render(VkCommandBuffer _cmd)
 {
     // Set viewport and scissor dynamically
@@ -260,3 +230,34 @@ void VkRenderer::_render(VkCommandBuffer _cmd)
     // Draw three vertices with one instance from the currently bound vertex bound.
     vkCmdDraw(_cmd, 3, 1, 0, 0);
 }
+
+bool VkRenderer::_init_vertex_buffer()
+{
+    // Vertex data for a single colored triangle
+    const std::vector<Vertex> vertices = {
+        {{0.5f, -1, 0.5f}, {1.0f, 0.0f, 0.0f}}, // red
+        {{0.5f, 0.5f, 0.5f}, {0.0f, 1.0f, 0.0f}}, // green
+        {{-0.5f, 0.5f, 0.5f}, {0.0f, 0.0f, 1.0f}}}; // blue
+    const VkDeviceSize buffer_size = sizeof(vertices[0]) * vertices.size();
+    // Copy Vertex data to a buffer accessible by the device
+    VkBufferCreateInfo buffer_info{};
+    buffer_info.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
+    buffer_info.size  = buffer_size;
+    buffer_info.usage = VK_BUFFER_USAGE_VERTEX_BUFFER_BIT;
+    // We use the Vulkan Memory Allocator to find a memory type that can be written and mapped from the host
+    // On most setups this will return a memory type that resides in VRAM and is accessible from the host
+    VmaAllocationCreateInfo buffer_alloc_ci{};
+    buffer_alloc_ci.flags         = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT | VMA_ALLOCATION_CREATE_MAPPED_BIT;
+    buffer_alloc_ci.usage         = VMA_MEMORY_USAGE_AUTO;
+    buffer_alloc_ci.requiredFlags = VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
+    VmaAllocationInfo buffer_alloc_info{};
+    vmaCreateBuffer(this->_VMA_allocator, &buffer_info, &buffer_alloc_ci, &this->_vertex_buffer, &this->_vert_buffer_alloc, &buffer_alloc_info);
+    if (buffer_alloc_info.pMappedData) {
+        memcpy(buffer_alloc_info.pMappedData, vertices.data(), buffer_size);
+    } else {
+        Utils::debug_printf("Could not map vertex buffer.");
+        return false;
+    }
+    return true;
+}
+

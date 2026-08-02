@@ -13,11 +13,11 @@ public:
     VkRenderer();
     ~VkRenderer();
     bool _init(SDL_Window* _window);
-    bool _init_vertex_buffer();
+    void _deinit();
     bool _setup_VMA();
     bool _create_pipeline();
-    void _deinit();
     void _render(VkCommandBuffer _cmd);
+    bool _init_vertex_buffer();
     void _move_camera(float const &_x = 0, float const &_y = 0, float const &_z = 0, float const &_yaw = 0, float const &_pitch = 0);
 protected:
     void _connect_events(){}
