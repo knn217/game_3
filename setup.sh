@@ -174,9 +174,10 @@ setup_env_windows(){
         return
     fi
     local packages=(
+        "Kitware.CMake"
         #clang
         "LLVM.LLVM"
-        Ninja-build.Ninja
+        "Ninja-build.Ninja"
         # JFrog.Conan
         # For audio creation
         # Csound.Csound # Need csoundqt too
@@ -194,6 +195,7 @@ setup_env_windows(){
     # Reload paths to use the new installs in the same session
     # export PATH="$(cmd.exe /c echo %PATH% 2>/dev/null | tr -d '\r')"
     export PATH="$PATH:/c/Program Files/LLVM/bin"
+    # export PATH="$PATH:/c/Program Files/Microsoft Visual Studio/18/Community/VC/Tools/MSVC/14.50.35717/bin/Hostx64/x64"
 }
 
 setup_conan(){
@@ -322,6 +324,8 @@ build(){
         COMMON_SETTINGS+=(
             --log-level=$LOG_LEVEL
             --trace-expand
+            --fresh
+            --trace-source=Clang-CXX-CXXImportStd.cmake
         )
     fi
     cmake "${COMMON_SETTINGS[@]}" || exit $?
