@@ -15,7 +15,6 @@ module vk.renderer;
 
 import utils;
 import world;
-import vk.context;
 import vk.utils;
 
 #define IMGUI_IMPL_VULKAN_MINIMUM_IMAGE_SAMPLER_POOL_SIZE   (8)     // Minimum per atlas

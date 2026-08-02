@@ -16,7 +16,6 @@ module;
 module vk.utils;
 
 import utils;
-import vk.context;
 
 namespace VkUtils{
     const std::string vk_to_string(VkResult result)

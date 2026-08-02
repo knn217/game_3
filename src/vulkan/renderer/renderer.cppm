@@ -16,6 +16,12 @@ export module vk.renderer;
 import singleton;
 import camera;
 
+export struct Vertex
+{
+    glm::vec3 position;
+    glm::vec3 color;
+};
+
 export class VkRenderer : public Singleton<VkRenderer> {
 public:
     VkRenderer();

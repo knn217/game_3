@@ -21,7 +21,6 @@ import network;
 import interact;
 // For testing audio loop
 import audio.manager;
-import vk.context;
 import vk.utils;
 
 #define FONT_PATH           "./resources/font/"
