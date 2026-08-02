@@ -19,6 +19,15 @@ endif()
 # Call project here, ${CMAKE_SOURCE_DIR} will point to this dir
 project(game_3)
 
+message(STATUS "====================================================================")
+message(STATUS "Compiler: ${CMAKE_CXX_COMPILER_ID}")
+message(STATUS "Version : ${CMAKE_CXX_COMPILER_VERSION}")
+message(STATUS "Import std: ${CMAKE_CXX_COMPILER_IMPORT_STD}")
+message(STATUS "Compiler path: ${CMAKE_CXX_COMPILER}")
+message(STATUS "Compiler frontend: ${CMAKE_CXX_COMPILER_FRONTEND_VARIANT}")
+message(STATUS "Simulate ID: ${CMAKE_CXX_SIMULATE_ID}")
+message(STATUS "====================================================================")
+
 # Setup settings
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

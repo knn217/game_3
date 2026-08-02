@@ -175,7 +175,7 @@ setup_env_windows(){
     fi
     local packages=(
         #clang
-        "LLVM.LLVM --version 21.1.8"
+        "LLVM.LLVM"
         Ninja-build.Ninja
         # JFrog.Conan
         # For audio creation
@@ -292,8 +292,8 @@ build(){
     local C_COMPILER="clang"
     local CXX_COMPILER="clang++"
     if [ "$OSTYPE" = "msys" ]; then
-        C_COMPILER="clang"
-        CXX_COMPILER="clang++"
+        C_COMPILER="clang-cl"
+        CXX_COMPILER="clang-cl"
     fi
     echo "Building $CMAKE_CONFIG at $CMAKE_DIR ..."
 
