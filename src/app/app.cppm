@@ -7,7 +7,6 @@ export module app;
 
 import singleton;
 import gui;
-import vk.renderer;
 
 using tsl_set = tsl::ordered_set<std::int32_t,
     std::hash<std::int32_t>, std::equal_to<std::int32_t>,
@@ -36,7 +35,6 @@ protected:
 private:
     SDL_WindowFlags _window_flags{};
     SDL_Window* _window = nullptr;
-    VkRenderer _vk_renderer{};
     Gui _gui{};
     bool _done{false}, _fullscreen{false}, _wait_mode{false};
     std::uint8_t _fps = 60; // if fps = 0 -> uncap

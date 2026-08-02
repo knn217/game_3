@@ -4,19 +4,11 @@ module;
 
 // C++ standard
 #include <vector>
-#include <filesystem>
+#include <string>
 
 export module vk.utils;
 
 export namespace VkUtils{
-    void check_vk_result(VkResult err);
-    VkShaderModule load_shader_module(const std::filesystem::path& path);
-    bool create_instance();
-    bool select_physical_device();
-    bool create_logical_device();
-    bool get_graphics_queue();
-    bool create_descriptor_pool();
-    void set_viewport(VkCommandBuffer _cmd, float const &_w, float const &_h);
-    void set_scissor(VkCommandBuffer _cmd, float const &_w, float const &_h);
-    void render(VkCommandBuffer _cmd);
+    const std::string vk_to_string(VkResult result);
+    void check_vk_result(VkResult result);
 }

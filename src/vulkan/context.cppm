@@ -20,19 +20,6 @@ export struct Vertex
 
 export class VkContext {
 public:
-    using VkQueueFamiliesProps = std::vector<VkQueueFamilyProperties>;
-    inline static VkAllocationCallbacks*        g_Allocator = nullptr; // This is not used for now, pass in null to use the default allocators
-    inline static vkb::Instance                 g_Instance{};
-    inline static vkb::PhysicalDevice           g_PhysicalDevice{};
-    inline static vkb::Device                   g_Device{};
-    inline static uint32_t                      g_QueueFamily = (uint32_t)-1;
-    inline static VkQueue                       g_Queue = VK_NULL_HANDLE;
-    inline static VkPipelineCache               g_PipelineCache = VK_NULL_HANDLE;
-    inline static VkDescriptorPool              g_DescriptorPool = VK_NULL_HANDLE;
-    inline static ImGui_ImplVulkanH_Window      g_MainWindowData;
-    inline static uint32_t                      g_MinImageCount = 2;
-    inline static bool                          g_SwapChainRebuild = false;
-    inline static VkQueueFamiliesProps          g_QueuesProperties{};
 
     // Default constructor zero-initializes members nicely
     VkContext() = default;

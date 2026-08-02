@@ -15,6 +15,7 @@ import input.manager;
 import event.manager;
 import event.app;
 import audio.manager;
+import vk.renderer;
 
 #define INPUT_PATH              "./resources/input/input.json"
 #define AUDIO_PATH              "./resources/audio/example.wav"
@@ -47,11 +48,11 @@ bool App::_init(std::string _display_server, std::uint8_t const &_fps)
     SDL_SetWindowPosition(this->_window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
     SDL_ShowWindow(this->_window);
     // [6] Init renderer, gui, input manager, audio
-    if (!this->_vk_renderer._init(this->_window)) { return false; }
+    if (!VkRenderer::_get_singleton()._init(this->_window)) { return false; }
     if (!this->_gui._init(this->_window)) { return false; }
     // Create pipeline after gui, since gui initiate the renderpass (for now)
-    if (!this->_vk_renderer._init_vertex_buffer()) { return false; }
-    if (!this->_vk_renderer._create_pipeline()) { return false; }
+    if (!VkRenderer::_get_singleton()._init_vertex_buffer()) { return false; }
+    if (!VkRenderer::_get_singleton()._create_pipeline()) { return false; }
     this->_gui._set_debug_text(std::format("Current display server: ({}).", _display_server.c_str()));
 
     InputManager::_get_singleton()._load_config(INPUT_PATH);
@@ -87,7 +88,7 @@ void App::_deinit(){
     // Cleanup
     // [If using SDL_MAIN_USE_CALLBACKS: all code below would likely be your SDL_AppQuit() function]
     this->_gui._deinit();
-    this->_vk_renderer._deinit();
+    VkRenderer::_get_singleton()._deinit();
     SDL_DestroyWindow(this->_window);
     SDL_Quit();
 }
@@ -164,7 +165,7 @@ void App::_render(){
     // this->_renderer._render(command_buffer, swapchain_texture);
 // #endif
     // [3] Draw ImGui, which overlays with another render pass
-    this->_gui._construct_frame(this->_window, this->_vk_renderer);
+    this->_gui._construct_frame(this->_window);
 }
 
 void App::_event_sdl(SDL_Event &event){
