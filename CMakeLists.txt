@@ -27,11 +27,12 @@ set(CMAKE_CXX_SCAN_FOR_MODULES ON)
 # Include toolchain files to find packages
 # include(${CMAKE_SOURCE_DIR}/build/conan/conandeps_legacy.cmake)
 # include(${CMAKE_SOURCE_DIR}/vcpkg/scripts/buildsystems/vcpkg.cmake)
-find_package(GameNetworkingSockets CONFIG REQUIRED)
-find_package(FlatBuffers CONFIG REQUIRED)
+find_package(GameNetworkingSockets REQUIRED)
+find_package(FlatBuffers REQUIRED)
 find_package(Vulkan REQUIRED)
 find_package(volk REQUIRED)
-find_package(vk-bootstrap CONFIG REQUIRED)
+find_package(vk-bootstrap REQUIRED)
+find_package(VulkanHeaders CONFIG)
 
 # Ignore legacy syntax
 # set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fmodules")
@@ -258,6 +259,7 @@ set(DEP_TARGETS
     volk::volk
     vk-bootstrap::vk-bootstrap
     # Vulkan::HppModule
+    # VulkanMemoryAllocator-Hpp::VulkanMemoryAllocator-HppModule
     )
 
 set(DEP_DEFINITIONS 
