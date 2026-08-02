@@ -10,6 +10,8 @@ module;
 
 export module vk.context;
 
+import vulkan;
+
 export struct Vertex
 {
     glm::vec3 position;

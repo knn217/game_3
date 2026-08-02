@@ -126,14 +126,17 @@ setup_env_linux(){
         # Utilities
         tree
         # Clang
-        ninja-build clang-21 clang-tools-21
+        ninja-build clang clang-tools
         libc++-dev libc++abi-dev
+        # STD as c++ 20 module
+        # gcc-15 g++-15 libstdc++-15-dev
         # SDL dependencies for ubuntu
         build-essential git make
-        pkg-config cmake ninja-build gnome-desktop-testing libasound2-dev libpulse-dev
+        # cmake # This one is outdated on Ubuntu 24, use a custom build install instead
+        pkg-config ninja-build gnome-desktop-testing libasound2-dev libpulse-dev
         libaudio-dev libfribidi-dev
-        # For Vcpkg
-        python3.12-venv
+        # For Vcpkg, install the default package of the current Ubuntu version
+        python3-venv
         # For Vcpkg:SDL-shadercross:libxcrypt
         autoconf autoconf-archive automake libtool
         # libjack-dev (required by SDL but conflict with jack2 by chuck)
@@ -286,8 +289,8 @@ build(){
     local CMAKE_CONFIG="$1"
     local CMAKE_DIR="$2"
     local BUILD_DIR="$3"
-    local C_COMPILER="clang-21"
-    local CXX_COMPILER="clang++-21"
+    local C_COMPILER="clang"
+    local CXX_COMPILER="clang++"
     if [ "$OSTYPE" = "msys" ]; then
         C_COMPILER="clang"
         CXX_COMPILER="clang++"
