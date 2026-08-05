@@ -116,6 +116,10 @@ FetchContent_Declare(atomic_queue
     GIT_REPOSITORY https://github.com/max0x7ba/atomic_queue.git
     GIT_TAG        bce850fdce9010db3111e79bfe45040d42c678b1
 )
+FetchContent_Declare(vma_hpp # Temporary: use fetchcontent to get vma hpp, since Vcpkg is not updated to version 3.4
+    GIT_REPOSITORY https://github.com/YaaZ/VulkanMemoryAllocator-Hpp.git
+    GIT_TAG        d3787b02e7cb22014531ac641a0984bd4d3758d2 # v3.4.0
+)
 
 # Set custom args for dependencies
 set(SDL_STATIC ON CACHE BOOL "" FORCE)
@@ -148,6 +152,7 @@ FetchContent_MakeAvailable(
     # cycfi_q
     tonic
     subprocess
+    vma_hpp
     # input_lite
     # googletest
 )
@@ -247,6 +252,7 @@ set(DEP_INCLUDE_DIRS
     ${thread-pool_SOURCE_DIR}/include
     ${gns_SOURCE_DIR}/include
     ${subprocess_SOURCE_DIR}
+    ${vma_hpp_SOURCE_DIR}/include
     )
 
 set(DEP_TARGETS 

@@ -1,6 +1,7 @@
 module;
 // Dependencies
-#include <vulkan-memory-allocator-hpp/vk_mem_alloc.hpp>
+// #define VMA_IMPLEMENTATION // This can only be defined onece in the entire code base (maybe some VMA impl fuctions are defined as static)
+#include <vk_mem_alloc.hpp>
 #include <volk.h>
 #include <VkBootstrap.h>
 #include <SDL3/SDL.h>

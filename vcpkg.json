@@ -6,7 +6,6 @@
         "gamenetworkingsockets",
         "flatbuffers",
         "vulkan",
-        "vulkan-memory-allocator-hpp",
         "vulkan-sdk-components",
         "vk-bootstrap",
         "shader-slang"
@@ -31,10 +30,6 @@
         {
             "name": "vulkan-memory-allocator",
             "version": "3.4.0#0"
-        },
-        {
-            "name": "vulkan-memory-allocator-hpp",
-            "version": "3.3.0#1"
         },
         {
             "name": "vk-bootstrap",

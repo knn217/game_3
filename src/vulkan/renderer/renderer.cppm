@@ -1,11 +1,11 @@
 module;
 // Dependencies
 #define VMA_IMPLEMENTATION // This can only be defined onece in the entire code base (maybe some VMA impl fuctions are defined as static)
-#include <vulkan-memory-allocator-hpp/vk_mem_alloc.hpp>
-#include <vulkan-memory-allocator-hpp/vk_mem_alloc_raii.hpp>
+#include <vk_mem_alloc.hpp>
+#include <vk_mem_alloc_raii.hpp>
 // VULKAN_HPP_DEFAULT_DISPATCH_LOADER_DYNAMIC_STORAGE
-// #include <vulkan-memory-allocator-hpp/vk_mem_alloc_imported.hpp>
-// #include <vulkan-memory-allocator-hpp/vk_mem_alloc_static_assertions.hpp>
+#include <vk_mem_alloc_imported.hpp>
+#include <vk_mem_alloc_static_assertions.hpp>
 #include <vulkan/vulkan_raii.hpp>
 #include <volk.h>
 #include <VkBootstrap.h>
