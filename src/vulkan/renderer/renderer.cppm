@@ -69,7 +69,8 @@ public:
     using QueueFamiliesProps = std::vector<vk::QueueFamilyProperties>;
     VkAllocationCallbacks*        g_Allocator = nullptr; // This is not used for now, pass in null to use the default allocators
     vk::raii::Context             g_Context{};
-    vk::raii::Instance            g_Instance = value(g_Context.createInstance(vk::InstanceCreateInfo { {}, {}, LAYERS, }));
+    vk::ApplicationInfo           appInfo{"My App", 1, "My Engine", 1, VK_API_VERSION_1_3}; // Temporary fix
+    vk::raii::Instance            g_Instance = value(g_Context.createInstance(vk::InstanceCreateInfo { {}, &appInfo, LAYERS, }));
 #ifndef NDEBUG
     // vk::raii::DebugUtilsMessengerEXT debugUtilsMessenger;
 #endif

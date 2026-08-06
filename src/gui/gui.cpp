@@ -80,7 +80,7 @@ bool Gui::_init(SDL_Window* _window)
     // Setup Platform/Renderer backends
     ImGui_ImplSDL3_InitForSDLGPU(_window);
     ImGui_ImplVulkan_InitInfo init_info = {};
-    //init_info.ApiVersion = VK_API_VERSION_1_3;              // Pass in your value of VkApplicationInfo::apiVersion, otherwise will default to header version.
+    init_info.ApiVersion = VK_API_VERSION_1_3;              // Pass in your value of VkApplicationInfo::apiVersion, otherwise will default to header version.
     init_info.Instance = *VkRenderer::_get_singleton().g_Instance;
     init_info.PhysicalDevice = *VkRenderer::_get_singleton().g_PhysicalDevice;
     init_info.Device = *VkRenderer::_get_singleton().g_Device;
