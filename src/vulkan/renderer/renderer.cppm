@@ -53,7 +53,7 @@ public:
     bool select_physical_device();
     bool create_logical_device();
     bool get_graphics_queue();
-    bool create_descriptor_pool();
+    // bool create_descriptor_pool();
     void set_viewport(VkCommandBuffer _cmd, float const &_w, float const &_h);
     void set_scissor(VkCommandBuffer _cmd, float const &_w, float const &_h);
     void _move_camera(float const &_x = 0, float const &_y = 0, float const &_z = 0, float const &_yaw = 0, float const &_pitch = 0);
@@ -65,6 +65,7 @@ protected:
     void _upload_verts();
     void _upload_camera();
     vk::InstanceCreateInfo _instance_create_info();
+    vk::DescriptorPoolCreateInfo _desc_pool_create_info();
 public:
     using QueueFamiliesProps = std::vector<vk::QueueFamilyProperties>;
     VkAllocationCallbacks*        g_Allocator = nullptr; // This is not used for now, pass in null to use the default allocators
@@ -80,7 +81,8 @@ public:
     // vk::Queue                     g_Queue = VK_NULL_HANDLE;
     vk::raii::Queue               g_Queue = value(g_Device.getQueue(this->g_QueueFamily, 0));
     vk::raii::PipelineCache       g_PipelineCache = VK_NULL_HANDLE;
-    VkDescriptorPool              g_DescriptorPool = VK_NULL_HANDLE;
+    // VkDescriptorPool              g_DescriptorPool = VK_NULL_HANDLE;
+    vk::raii::DescriptorPool      g_DescriptorPool = value(g_Device.createDescriptorPool(this->_desc_pool_create_info())); // Default empty handle
     // vk::raii::DescriptorPool      g_DescriptorPool = value(g_Device.createDescriptorPool(g_DescriptorPoolCreateInfo));
     ImGui_ImplVulkanH_Window      g_MainWindowData;
     uint32_t                      g_MinImageCount = 2;

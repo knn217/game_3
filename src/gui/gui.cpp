@@ -87,7 +87,7 @@ bool Gui::_init(SDL_Window* _window)
     init_info.QueueFamily = VkRenderer::_get_singleton().g_QueueFamily;
     init_info.Queue = *VkRenderer::_get_singleton().g_Queue;
     init_info.PipelineCache = *VkRenderer::_get_singleton().g_PipelineCache;
-    init_info.DescriptorPool = VkRenderer::_get_singleton().g_DescriptorPool;
+    init_info.DescriptorPool = *VkRenderer::_get_singleton().g_DescriptorPool;
     init_info.MinImageCount = VkRenderer::_get_singleton().g_MinImageCount;
     init_info.ImageCount = wd->ImageCount;
     init_info.Allocator = VkRenderer::_get_singleton().g_Allocator;

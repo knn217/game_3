@@ -2,6 +2,7 @@ module;
 // Dependencies
 // #define VMA_IMPLEMENTATION // This can only be defined onece in the entire code base (maybe some VMA impl fuctions are defined as static)
 #include <vk_mem_alloc.hpp>
+#include <vulkan/vulkan_raii.hpp>
 #include <volk.h>
 #include <VkBootstrap.h>
 #include <SDL3/SDL.h>
@@ -66,10 +67,10 @@ bool VkRenderer::_init(SDL_Window* _window)
         Utils::debug_printf("Failed to get graphics queue.");
         return false;
     }
-    if (!this->create_descriptor_pool()) {
-        Utils::debug_printf("Failed to create descriptor pool.");
-        return false;
-    }
+    // if (!this->create_descriptor_pool()) {
+    //     Utils::debug_printf("Failed to create descriptor pool.");
+    //     return false;
+    // }
     if (!this->_setup_VMA()) {
         Utils::debug_printf("Failed to setup VMA.");
         return false;
@@ -403,29 +404,61 @@ bool VkRenderer::get_graphics_queue()
     // vk::raii::Queue graphicsQueue = this->g_Device.getQueue(this->g_QueueFamily, 0);
     return true;
 }
-bool VkRenderer::create_descriptor_pool()
+// bool VkRenderer::create_descriptor_pool()
+// {
+//     VkResult vk_result;
+//     // Create Descriptor Pool
+//     // If you wish to load e.g. additional textures you may need to alter pools sizes and maxSets.
+//     VkDescriptorPoolSize pool_sizes[] =
+//     {
+//         { VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, IMGUI_IMPL_VULKAN_MINIMUM_IMAGE_SAMPLER_POOL_SIZE },
+//     };
+//     VkDescriptorPoolCreateInfo pool_info = {};
+//     pool_info.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
+//     pool_info.flags = VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT;
+//     pool_info.maxSets = 0;
+//     for (VkDescriptorPoolSize& pool_size : pool_sizes)
+//         pool_info.maxSets += pool_size.descriptorCount;
+//     pool_info.poolSizeCount = (uint32_t)IM_COUNTOF(pool_sizes);
+//     pool_info.pPoolSizes = pool_sizes;
+//     vk_result = vkCreateDescriptorPool(*this->g_Device, &pool_info, this->g_Allocator, &this->g_DescriptorPool);
+//     if (VK_SUCCESS != vk_result) {
+//         Utils::debug_printf("Detected Vulkan error: %s", VkUtils::vk_to_string(vk_result).c_str());
+//         return false;
+//     }
+//     return true;
+// }
+
+vk::DescriptorPoolCreateInfo VkRenderer::_desc_pool_create_info()
 {
-    VkResult vk_result;
-    // Create Descriptor Pool
-    // If you wish to load e.g. additional textures you may need to alter pools sizes and maxSets.
-    VkDescriptorPoolSize pool_sizes[] =
-    {
-        { VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, IMGUI_IMPL_VULKAN_MINIMUM_IMAGE_SAMPLER_POOL_SIZE },
+    // Define pool sizes using vk::DescriptorPoolSize
+    static std::vector<vk::DescriptorPoolSize> pool_sizes = {
+        { vk::DescriptorType::eCombinedImageSampler, IMGUI_IMPL_VULKAN_MINIMUM_IMAGE_SAMPLER_POOL_SIZE }
     };
-    VkDescriptorPoolCreateInfo pool_info = {};
-    pool_info.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
-    pool_info.flags = VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT;
-    pool_info.maxSets = 0;
-    for (VkDescriptorPoolSize& pool_size : pool_sizes)
-        pool_info.maxSets += pool_size.descriptorCount;
-    pool_info.poolSizeCount = (uint32_t)IM_COUNTOF(pool_sizes);
-    pool_info.pPoolSizes = pool_sizes;
-    vk_result = vkCreateDescriptorPool(*this->g_Device, &pool_info, this->g_Allocator, &this->g_DescriptorPool);
-    if (VK_SUCCESS != vk_result) {
-        Utils::debug_printf("Detected Vulkan error: %s", VkUtils::vk_to_string(vk_result).c_str());
-        return false;
+
+    // Calculate maxSets
+    uint32_t max_sets = 0;
+    for (const auto& pool_size : pool_sizes) {
+        max_sets += pool_size.descriptorCount;
     }
-    return true;
+
+    // Configure pool create info
+    vk::DescriptorPoolCreateInfo pool_info{};
+    pool_info.flags = vk::DescriptorPoolCreateFlagBits::eFreeDescriptorSet;
+    pool_info.maxSets = max_sets;
+    pool_info.setPoolSizes(pool_sizes); // Automatically sets poolSizeCount and pPoolSizes
+
+    // try {
+    //     // Create the RAII DescriptorPool object directly from g_Device
+    //     this->g_DescriptorPool = vk::raii::DescriptorPool(this->g_Device, pool_info);
+    // } 
+    // catch (const vk::SystemError& err) {
+    //     Utils::debug_printf("Detected Vulkan error: %s", err.what());
+    //     return false;
+    // }
+
+    // return true;
+    return pool_info;
 }
 void VkRenderer::set_viewport(VkCommandBuffer _cmd, float const &_w, float const &_h)
 {
