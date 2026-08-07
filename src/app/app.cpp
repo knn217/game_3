@@ -52,7 +52,6 @@ bool App::_init(std::string _display_server, std::uint8_t const &_fps)
     if (!this->_gui._init(this->_window)) { return false; }
     // Create pipeline after gui, since gui initiate the renderpass (for now)
     if (!VkRenderer::_get_singleton()._init_vertex_buffer()) { return false; }
-    if (!VkRenderer::_get_singleton()._create_pipeline()) { return false; }
     this->_gui._set_debug_text(std::format("Current display server: ({}).", _display_server.c_str()));
 
     InputManager::_get_singleton()._load_config(INPUT_PATH);
@@ -88,7 +87,6 @@ void App::_deinit(){
     // Cleanup
     // [If using SDL_MAIN_USE_CALLBACKS: all code below would likely be your SDL_AppQuit() function]
     this->_gui._deinit();
-    VkRenderer::_get_singleton()._deinit();
     SDL_DestroyWindow(this->_window);
     SDL_Quit();
 }

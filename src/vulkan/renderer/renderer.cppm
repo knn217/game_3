@@ -39,17 +39,10 @@ public:
     VkRenderer();
     ~VkRenderer();
     bool _init(SDL_Window* _window);
-    void _deinit();
-    bool _setup_VMA();
-    bool _create_pipeline();
     void _render(VkCommandBuffer _cmd);
     bool _init_vertex_buffer();
     VkShaderModule load_shader_module(const std::filesystem::path& path);
     uint32_t get_1st_graphics_queue_family_idx();
-    bool create_instance();
-    bool select_physical_device();
-    bool create_logical_device();
-    bool get_graphics_queue();
     // bool create_descriptor_pool();
     void set_viewport(VkCommandBuffer _cmd, float const &_w, float const &_h);
     void set_scissor(VkCommandBuffer _cmd, float const &_w, float const &_h);
@@ -66,25 +59,22 @@ protected:
     vk::DescriptorPoolCreateInfo _desc_pool_create_info();
 public:
     using QueueFamiliesProps = std::vector<vk::QueueFamilyProperties>;
-    VkAllocationCallbacks*        g_Allocator = nullptr; // This is not used for now, pass in null to use the default allocators
-    vk::raii::Context             g_Context{};
-    vk::raii::Instance            g_Instance = value(g_Context.createInstance(this->_instance_create_info()));
+    VkAllocationCallbacks*          g_Allocator = nullptr; // This is not used for now, pass in null to use the default allocators
+    vk::raii::Context               g_Context{};
+    vk::raii::Instance              g_Instance = value(g_Context.createInstance(this->_instance_create_info()));
 #ifndef NDEBUG
     // vk::raii::DebugUtilsMessengerEXT debugUtilsMessenger;
 #endif
-    vk::raii::PhysicalDevice      g_PhysicalDevice = value(g_Instance.enumeratePhysicalDevices())[0];
-    QueueFamiliesProps            g_QueuesProperties = this->g_PhysicalDevice.getQueueFamilyProperties();
-    uint32_t                      g_QueueFamily = this->get_1st_graphics_queue_family_idx();
-    vk::raii::Device              g_Device = value(g_PhysicalDevice.createDevice(this->_device_create_info()));
-    // vk::Queue                     g_Queue = VK_NULL_HANDLE;
-    vk::raii::Queue               g_Queue = value(g_Device.getQueue(this->g_QueueFamily, 0));
-    vk::raii::PipelineCache       g_PipelineCache = VK_NULL_HANDLE;
-    // VkDescriptorPool              g_DescriptorPool = VK_NULL_HANDLE;
-    vk::raii::DescriptorPool      g_DescriptorPool = value(g_Device.createDescriptorPool(this->_desc_pool_create_info())); // Default empty handle
-    // vk::raii::DescriptorPool      g_DescriptorPool = value(g_Device.createDescriptorPool(g_DescriptorPoolCreateInfo));
-    ImGui_ImplVulkanH_Window      g_MainWindowData;
-    uint32_t                      g_MinImageCount = 2;
-    bool                          g_SwapChainRebuild = false;
+    vk::raii::PhysicalDevice        g_PhysicalDevice = value(g_Instance.enumeratePhysicalDevices())[0];
+    QueueFamiliesProps              g_QueuesProperties = this->g_PhysicalDevice.getQueueFamilyProperties();
+    uint32_t                        g_QueueFamily = this->get_1st_graphics_queue_family_idx();
+    vk::raii::Device                g_Device = value(g_PhysicalDevice.createDevice(this->_device_create_info()));
+    vk::raii::Queue                 g_Queue = value(g_Device.getQueue(this->g_QueueFamily, 0));
+    vk::raii::PipelineCache         g_PipelineCache = VK_NULL_HANDLE;
+    vk::raii::DescriptorPool        g_DescriptorPool = value(g_Device.createDescriptorPool(this->_desc_pool_create_info())); // Default empty handle
+    ImGui_ImplVulkanH_Window        g_MainWindowData;
+    uint32_t                        g_MinImageCount = 2;
+    bool                            g_SwapChainRebuild = false;
 private:
     bool _ready = false;
     vma::raii::Allocator            _VMA_allocator = value(vma::raii::createAllocator(g_Instance, g_Device, vma::AllocatorCreateInfo {{}, g_PhysicalDevice}));
