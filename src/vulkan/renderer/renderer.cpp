@@ -237,14 +237,14 @@ void VkRenderer::_render(VkCommandBuffer _cmd)
     this->set_scissor(_cmd, static_cast<float>(this->g_MainWindowData.Width) ,static_cast<float>(this->g_MainWindowData.Height));
     // [1] Bind pipeline
     // Bind the graphics pipeline.
-    // vkCmdBindPipeline(_cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, this->_pipeline);
+    // vkCmdBindPipeline(_cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, *this->_pipeline);
     // [2] Bind vertex/index buffers
     // Bind the vertex buffer to source the draw calls from.
     VkDeviceSize offset = {0};
     // vkCmdBindVertexBuffers(_cmd, 0, 1, &this->_vertex_buffer, &offset);
     // [3] draw call
     // Draw three vertices with one instance from the currently bound vertex bound.
-    vkCmdDraw(_cmd, 3, 1, 0, 0);
+    // vkCmdDraw(_cmd, 3, 1, 0, 0);
 }
 
 bool VkRenderer::_init_vertex_buffer()
