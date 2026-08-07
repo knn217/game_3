@@ -28,7 +28,6 @@ template<class T> T value(vk::ResultValue<T>&& t) { return std::forward<T>(t.val
 template<class T> T value(VULKAN_HPP_EXPECTED<T, vk::Result>&& t) { return std::forward<T>(t.value()); }
 #endif
 
-static constexpr const char* LAYERS { "VK_LAYER_KHRONOS_validation" };
 static constexpr float QUEUE_PRIORITY[] { 1.0f };
 static constexpr vk::DeviceQueueCreateInfo QUEUE_CREATE_INFO { {}, 0, 1, QUEUE_PRIORITY };
 
@@ -65,12 +64,12 @@ protected:
     void _create_buffers();
     void _upload_verts();
     void _upload_camera();
+    vk::InstanceCreateInfo _instance_create_info();
 public:
     using QueueFamiliesProps = std::vector<vk::QueueFamilyProperties>;
     VkAllocationCallbacks*        g_Allocator = nullptr; // This is not used for now, pass in null to use the default allocators
     vk::raii::Context             g_Context{};
-    vk::ApplicationInfo           appInfo{"My App", 1, "My Engine", 1, VK_API_VERSION_1_3}; // Temporary fix
-    vk::raii::Instance            g_Instance = value(g_Context.createInstance(vk::InstanceCreateInfo { {}, &appInfo, LAYERS, }));
+    vk::raii::Instance            g_Instance = value(g_Context.createInstance(this->_instance_create_info()));
 #ifndef NDEBUG
     // vk::raii::DebugUtilsMessengerEXT debugUtilsMessenger;
 #endif

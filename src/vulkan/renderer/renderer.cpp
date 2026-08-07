@@ -312,6 +312,27 @@ uint32_t VkRenderer::get_1st_graphics_queue_family_idx()
     assert( graphicsQueueFamilyProperty != this->g_QueuesProperties.cend() );
     return static_cast<uint32_t>( std::distance( this->g_QueuesProperties.cbegin(), graphicsQueueFamilyProperty ) );
 }
+vk::InstanceCreateInfo VkRenderer::_instance_create_info()
+{
+    // Create the instance create info
+    static std::vector<const char*> layers{};
+    static vk::ApplicationInfo app_info{"My App", 1, "My Engine", 1, VK_API_VERSION_1_3}; // Use API version 1_3
+#ifndef NDEBUG
+    layers.push_back("VK_LAYER_KHRONOS_validation");
+#endif
+    vk::InstanceCreateInfo instance_create_info{};
+    instance_create_info.pApplicationInfo = &app_info;
+    instance_create_info.setPEnabledLayerNames(layers);
+    uint32_t extension_count = 0;
+    // Add extensions
+    const char* const* extensions = SDL_Vulkan_GetInstanceExtensions(&extension_count);
+    for (uint32_t i = 0; i < extension_count; ++i) {
+        Utils::debug_printf("Adding extension: %s", extensions[i]);
+    }
+    instance_create_info.setEnabledExtensionCount(extension_count);
+    instance_create_info.setPpEnabledExtensionNames(extensions);
+    return instance_create_info;
+}
 bool VkRenderer::create_instance()
 {
 //     volkInitialize();
