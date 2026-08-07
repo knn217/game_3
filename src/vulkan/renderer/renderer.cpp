@@ -324,19 +324,23 @@ vk::InstanceCreateInfo VkRenderer::_instance_create_info()
     vk::InstanceCreateInfo instance_create_info{};
     instance_create_info.pApplicationInfo = &app_info;
     instance_create_info.setPEnabledLayerNames(layers);
-    uint32_t extension_count = 0;
     // Add extensions
-    const char* const* extensions = SDL_Vulkan_GetInstanceExtensions(&extension_count);
-    for (uint32_t i = 0; i < extension_count; ++i) {
-        Utils::debug_printf("Adding extension: %s", extensions[i]);
+    uint32_t extension_count = 0;
+    const char* const* sdl_extensions = SDL_Vulkan_GetInstanceExtensions(&extension_count);
+    static std::vector<const char*> extensions(sdl_extensions, sdl_extensions + extension_count);
+#ifndef NDEBUG
+    extensions.push_back(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
+#endif
+    for (const char* extension : extensions) {
+        Utils::debug_printf("Adding extension: %s", extension);
     }
-    instance_create_info.setEnabledExtensionCount(extension_count);
-    instance_create_info.setPpEnabledExtensionNames(extensions);
+    instance_create_info.setEnabledExtensionCount(static_cast<uint32_t>(extensions.size()));
+    instance_create_info.setPpEnabledExtensionNames(extensions.data());
     return instance_create_info;
 }
 bool VkRenderer::create_instance()
 {
-//     volkInitialize();
+    volkInitialize();
 //     vkb::InstanceBuilder builder;
 //     auto inst_ret = builder.set_app_name("Example Vulkan Application")
 //         .set_allocation_callbacks(this->g_Allocator)
@@ -350,7 +354,7 @@ bool VkRenderer::create_instance()
 //         return false;
 //     }
 //     this->g_Instance = inst_ret.value();
-//     volkLoadInstance(this->g_Instance);
+    volkLoadInstance(*this->g_Instance);
 
     // this->g_Allocator = value(vma::raii::createAllocator(
     //     this->g_Instance, this->g_Device,
