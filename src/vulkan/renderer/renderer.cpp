@@ -313,6 +313,7 @@ uint32_t VkRenderer::get_1st_graphics_queue_family_idx()
     assert( graphicsQueueFamilyProperty != this->g_QueuesProperties.cend() );
     return static_cast<uint32_t>( std::distance( this->g_QueuesProperties.cbegin(), graphicsQueueFamilyProperty ) );
 }
+
 vk::InstanceCreateInfo VkRenderer::_instance_create_info()
 {
     // Create the instance create info
@@ -338,6 +339,21 @@ vk::InstanceCreateInfo VkRenderer::_instance_create_info()
     instance_create_info.setPpEnabledExtensionNames(extensions.data());
     return instance_create_info;
 }
+
+vk::DeviceCreateInfo VkRenderer::_device_create_info()
+{
+    assert(this->g_QueueFamily != (uint32_t)-1);
+    static float queue_priority[] { 1.0f };
+    static vk::DeviceQueueCreateInfo queue_create_info { {}, this->g_QueueFamily, 1, queue_priority };
+    static std::vector<const char*> device_extensions = { VK_KHR_SWAPCHAIN_EXTENSION_NAME };
+    vk::DeviceCreateInfo device_create_info{};
+    device_create_info.setQueueCreateInfoCount(1);
+    device_create_info.setPQueueCreateInfos(&queue_create_info);
+    device_create_info.setEnabledExtensionCount(static_cast<uint32_t>(device_extensions.size()));
+    device_create_info.setPpEnabledExtensionNames(device_extensions.data());
+    return device_create_info;
+}
+
 bool VkRenderer::create_instance()
 {
     volkInitialize();

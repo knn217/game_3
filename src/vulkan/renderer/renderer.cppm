@@ -28,9 +28,6 @@ template<class T> T value(vk::ResultValue<T>&& t) { return std::forward<T>(t.val
 template<class T> T value(VULKAN_HPP_EXPECTED<T, vk::Result>&& t) { return std::forward<T>(t.value()); }
 #endif
 
-static constexpr float QUEUE_PRIORITY[] { 1.0f };
-static constexpr vk::DeviceQueueCreateInfo QUEUE_CREATE_INFO { {}, 0, 1, QUEUE_PRIORITY };
-
 export struct Vertex
 {
     glm::vec3 position;
@@ -65,6 +62,7 @@ protected:
     void _upload_verts();
     void _upload_camera();
     vk::InstanceCreateInfo _instance_create_info();
+    vk::DeviceCreateInfo _device_create_info();
     vk::DescriptorPoolCreateInfo _desc_pool_create_info();
 public:
     using QueueFamiliesProps = std::vector<vk::QueueFamilyProperties>;
@@ -75,9 +73,9 @@ public:
     // vk::raii::DebugUtilsMessengerEXT debugUtilsMessenger;
 #endif
     vk::raii::PhysicalDevice      g_PhysicalDevice = value(g_Instance.enumeratePhysicalDevices())[0];
-    vk::raii::Device              g_Device = value(g_PhysicalDevice.createDevice(vk::DeviceCreateInfo { {}, QUEUE_CREATE_INFO }));
     QueueFamiliesProps            g_QueuesProperties = this->g_PhysicalDevice.getQueueFamilyProperties();
     uint32_t                      g_QueueFamily = this->get_1st_graphics_queue_family_idx();
+    vk::raii::Device              g_Device = value(g_PhysicalDevice.createDevice(this->_device_create_info()));
     // vk::Queue                     g_Queue = VK_NULL_HANDLE;
     vk::raii::Queue               g_Queue = value(g_Device.getQueue(this->g_QueueFamily, 0));
     vk::raii::PipelineCache       g_PipelineCache = VK_NULL_HANDLE;
