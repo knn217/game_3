@@ -20,13 +20,7 @@ export module vk.renderer;
 
 import singleton;
 import camera;
-
-// Use value() for vk::raii functions that can return different types depending on define
-template<class T> T value(T&& t) { return std::forward<T>(t); }
-template<class T> T value(vk::ResultValue<T>&& t) { return std::forward<T>(t.value); }
-#ifdef VULKAN_HPP_EXPECTED
-template<class T> T value(VULKAN_HPP_EXPECTED<T, vk::Result>&& t) { return std::forward<T>(t.value()); }
-#endif
+import vk.utils;
 
 export struct Vertex
 {
@@ -61,25 +55,25 @@ public:
     using QueueFamiliesProps = std::vector<vk::QueueFamilyProperties>;
     VkAllocationCallbacks*          g_Allocator = nullptr; // This is not used for now, pass in null to use the default allocators
     vk::raii::Context               g_Context{};
-    vk::raii::Instance              g_Instance = value(g_Context.createInstance(this->_instance_create_info()));
+    vk::raii::Instance              g_Instance = VkUtils::vk_hpp(g_Context.createInstance(this->_instance_create_info()));
 #ifndef NDEBUG
     // vk::raii::DebugUtilsMessengerEXT debugUtilsMessenger;
 #endif
-    vk::raii::PhysicalDevice        g_PhysicalDevice = value(g_Instance.enumeratePhysicalDevices())[0];
+    vk::raii::PhysicalDevice        g_PhysicalDevice = VkUtils::vk_hpp(g_Instance.enumeratePhysicalDevices())[0];
     QueueFamiliesProps              g_QueuesProperties = this->g_PhysicalDevice.getQueueFamilyProperties();
     uint32_t                        g_QueueFamily = this->get_1st_graphics_queue_family_idx();
-    vk::raii::Device                g_Device = value(g_PhysicalDevice.createDevice(this->_device_create_info()));
-    vk::raii::Queue                 g_Queue = value(g_Device.getQueue(this->g_QueueFamily, 0));
+    vk::raii::Device                g_Device = VkUtils::vk_hpp(g_PhysicalDevice.createDevice(this->_device_create_info()));
+    vk::raii::Queue                 g_Queue = VkUtils::vk_hpp(g_Device.getQueue(this->g_QueueFamily, 0));
     vk::raii::PipelineCache         g_PipelineCache = VK_NULL_HANDLE;
-    vk::raii::DescriptorPool        g_DescriptorPool = value(g_Device.createDescriptorPool(this->_desc_pool_create_info())); // Default empty handle
+    vk::raii::DescriptorPool        g_DescriptorPool = VkUtils::vk_hpp(g_Device.createDescriptorPool(this->_desc_pool_create_info())); // Default empty handle
     ImGui_ImplVulkanH_Window        g_MainWindowData;
     uint32_t                        g_MinImageCount = 2;
     bool                            g_SwapChainRebuild = false;
 private:
     bool _ready = false;
-    vma::raii::Allocator            _VMA_allocator = value(vma::raii::createAllocator(g_Instance, g_Device, vma::AllocatorCreateInfo {{}, g_PhysicalDevice}));
+    vma::raii::Allocator            _VMA_allocator = VkUtils::vk_hpp(vma::raii::createAllocator(g_Instance, g_Device, vma::AllocatorCreateInfo {{}, g_PhysicalDevice}));
     // vma::raii::Allocation           _vert_buffer_alloc = VK_NULL_HANDLE;
-    vma::raii::Buffer               _vertex_buffer = value(_VMA_allocator.createBuffer(
+    vma::raii::Buffer               _vertex_buffer = VkUtils::vk_hpp(_VMA_allocator.createBuffer(
       vk::BufferCreateInfo { {}, 1024, vk::BufferUsageFlagBits::eTransferSrc },
       vma::AllocationCreateInfo { vma::AllocationCreateFlagBits::eHostAccessSequentialWrite, vma::MemoryUsage::eAuto }));
     vk::raii::PipelineLayout        _pipeline_layout = VK_NULL_HANDLE;
