@@ -51,7 +51,6 @@ bool VkRenderer::_init(SDL_Window* _window)
     this->g_QueueFamily = this->get_1st_graphics_queue_family_idx();
     this->g_Device = this->_create_device();
     this->g_Queue = VkUtils::vk_hpp(g_Device.getQueue(this->g_QueueFamily, 0));
-    this->g_PipelineCache = VK_NULL_HANDLE;
     this->g_DescriptorPool = this->_create_desc_pool();
     this->_VMA_allocator = VkUtils::vk_hpp(vma::raii::createAllocator(g_Instance, g_Device, vma::AllocatorCreateInfo {{}, g_PhysicalDevice}));
     this->_vertex_buffer = VkUtils::vk_hpp(_VMA_allocator.createBuffer(
@@ -67,6 +66,8 @@ bool VkRenderer::_init(SDL_Window* _window)
     }
     this->g_Surface = vk::raii::SurfaceKHR{g_Instance, g_MainWindowData.Surface};
     this->_render_pass = this->_create_render_pass();
+    this->_pipeline_layout = this->_create_pipeline_layout();
+    this->_pipeline = this->_create_pipeline();
     return true;
 }
 
@@ -138,9 +139,8 @@ VkShaderModule VkRenderer::load_shader_module(const std::filesystem::path& path)
     VkShaderModuleCreateInfo shaderModuleCI{ VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO };
     shaderModuleCI.pCode = (uint32_t*)buffer.data();
     shaderModuleCI.codeSize = buffer.size();
-    // VkDevice device = this->g_Device;
     VkShaderModule result = nullptr;
-    // VK_CHECK(vkCreateShaderModule(device, &shaderModuleCI, nullptr, &result));
+    vkCreateShaderModule(*this->g_Device, &shaderModuleCI, nullptr, &result);
     return result;
 }
 
