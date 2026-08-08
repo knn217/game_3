@@ -1,9 +1,9 @@
 module;
 // Dependencies
+#include <volk.h>
 #include <vk_mem_alloc.hpp>
 #include <vk_mem_alloc_raii.hpp>
 #include <vulkan/vulkan_raii.hpp>
-#include <volk.h>
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_vulkan.h>
 
@@ -57,8 +57,14 @@ bool VkRenderer::_init(SDL_Window* _window)
         vk::BufferCreateInfo { {}, 1024, vk::BufferUsageFlagBits::eTransferSrc },
         vma::AllocationCreateInfo { vma::AllocationCreateFlagBits::eHostAccessSequentialWrite, vma::MemoryUsage::eAuto })
     );
+    // Vukan Hpp need to loads all the vulkan functions dispatched by volk for all Vulkan Hpp functions to work correctly
     volkInitialize();
     volkLoadInstance(*this->g_Instance);
+    volkLoadDevice(*this->g_Device);
+    VULKAN_HPP_DEFAULT_DISPATCHER.init();
+    VULKAN_HPP_DEFAULT_DISPATCHER.init(*g_Instance);
+    VULKAN_HPP_DEFAULT_DISPATCHER.init(*g_Device);
+
     // Create Window Surface, this surface will be copied into imgui's window data later
     if (!SDL_Vulkan_CreateSurface(_window, *this->g_Instance, this->g_Allocator, &this->g_MainWindowData.Surface)) {
         Utils::debug_printf("Failed to create Vulkan surface.");
@@ -73,19 +79,20 @@ bool VkRenderer::_init(SDL_Window* _window)
 
 void VkRenderer::_render(VkCommandBuffer _cmd)
 {
+    vk::CommandBuffer vkhpp_cmd{_cmd};
     // Set viewport and scissor dynamically
     this->set_viewport(_cmd, static_cast<float>(this->g_MainWindowData.Width) ,static_cast<float>(this->g_MainWindowData.Height));
     this->set_scissor(_cmd, static_cast<float>(this->g_MainWindowData.Width) ,static_cast<float>(this->g_MainWindowData.Height));
     // [1] Bind pipeline
     // Bind the graphics pipeline.
-    // vkCmdBindPipeline(_cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, *this->_pipeline);
+    vkhpp_cmd.bindPipeline(vk::PipelineBindPoint::eGraphics, this->_pipeline);
     // [2] Bind vertex/index buffers
     // Bind the vertex buffer to source the draw calls from.
-    VkDeviceSize offset = {0};
-    // vkCmdBindVertexBuffers(_cmd, 0, 1, &this->_vertex_buffer, &offset);
+    vk::DeviceSize offset = 0;
+    vkhpp_cmd.bindVertexBuffers(0, *this->_vertex_buffer, offset);
     // [3] draw call
     // Draw three vertices with one instance from the currently bound vertex bound.
-    // vkCmdDraw(_cmd, 3, 1, 0, 0);
+    vkhpp_cmd.draw(3, 1, 0, 0);
 }
 
 bool VkRenderer::_init_vertex_buffer()

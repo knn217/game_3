@@ -3,7 +3,8 @@ module;
 #define VMA_IMPLEMENTATION // This can only be defined onece in the entire code base (maybe some VMA impl fuctions are defined as static)
 #include <vk_mem_alloc.hpp>
 #include <vk_mem_alloc_raii.hpp>
-// VULKAN_HPP_DEFAULT_DISPATCH_LOADER_DYNAMIC_STORAGE
+#define VULKAN_HPP_DISPATCH_LOADER_DYNAMIC 1
+VULKAN_HPP_DEFAULT_DISPATCH_LOADER_DYNAMIC_STORAGE
 #include <vk_mem_alloc_imported.hpp>
 #include <vk_mem_alloc_static_assertions.hpp>
 #include <vulkan/vulkan_raii.hpp>
