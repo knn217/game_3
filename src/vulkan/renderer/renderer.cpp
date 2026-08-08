@@ -53,10 +53,6 @@ bool VkRenderer::_init(SDL_Window* _window)
     this->g_Queue = VkUtils::vk_hpp(g_Device.getQueue(this->g_QueueFamily, 0));
     this->g_DescriptorPool = this->_create_desc_pool();
     this->_VMA_allocator = VkUtils::vk_hpp(vma::raii::createAllocator(g_Instance, g_Device, vma::AllocatorCreateInfo {{}, g_PhysicalDevice}));
-    this->_vertex_buffer = VkUtils::vk_hpp(_VMA_allocator.createBuffer(
-        vk::BufferCreateInfo { {}, 1024, vk::BufferUsageFlagBits::eVertexBuffer },
-        vma::AllocationCreateInfo { vma::AllocationCreateFlagBits::eHostAccessSequentialWrite, vma::MemoryUsage::eAuto })
-    );
     // Vukan Hpp need to loads all the vulkan functions dispatched by volk for all Vulkan Hpp functions to work correctly
     volkInitialize();
     volkLoadInstance(*this->g_Instance);
@@ -93,34 +89,22 @@ void VkRenderer::_render(VkCommandBuffer _cmd)
     vkhpp_cmd.draw(3, 1, 0, 0);
 }
 
-bool VkRenderer::_init_vertex_buffer()
+void VkRenderer::_create_vertex_buffer()
 {
     // Vertex data for a single colored triangle
     const std::vector<Vertex> vertices = {
         {{0.5f, -1, 0.5f}, {1.0f, 0.0f, 0.0f}}, // red
         {{0.5f, 0.5f, 0.5f}, {0.0f, 1.0f, 0.0f}}, // green
         {{-0.5f, 0.5f, 0.5f}, {0.0f, 0.0f, 1.0f}}}; // blue
-    const VkDeviceSize buffer_size = sizeof(vertices[0]) * vertices.size();
-    // Copy Vertex data to a buffer accessible by the device
-    // VkBufferCreateInfo buffer_info{};
-    // buffer_info.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
-    // buffer_info.size  = buffer_size;
-    // buffer_info.usage = VK_BUFFER_USAGE_VERTEX_BUFFER_BIT;
-    // // We use the Vulkan Memory Allocator to find a memory type that can be written and mapped from the host
-    // // On most setups this will return a memory type that resides in VRAM and is accessible from the host
-    // VmaAllocationCreateInfo buffer_alloc_ci{};
-    // buffer_alloc_ci.flags         = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT | VMA_ALLOCATION_CREATE_MAPPED_BIT;
-    // buffer_alloc_ci.usage         = VMA_MEMORY_USAGE_AUTO;
-    // buffer_alloc_ci.requiredFlags = VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
-    // VmaAllocationInfo buffer_alloc_info{};
-    // vmaCreateBuffer(this->_VMA_allocator, &buffer_info, &buffer_alloc_ci, &this->_vertex_buffer, &this->_vert_buffer_alloc, &buffer_alloc_info);
-    // if (buffer_alloc_info.pMappedData) {
-    //     memcpy(buffer_alloc_info.pMappedData, vertices.data(), buffer_size);
-    // } else {
-    //     Utils::debug_printf("Could not map vertex buffer.");
-    //     return false;
-    // }
-    return true;
+    const vk::DeviceSize bufferSize = sizeof(vertices[0]) * vertices.size();
+    vk::BufferCreateInfo bufferInfo{{}, bufferSize, vk::BufferUsageFlagBits::eVertexBuffer};
+    vma::AllocationCreateInfo allocationCI{};
+    allocationCI.flags = vma::AllocationCreateFlagBits::eHostAccessSequentialWrite | vma::AllocationCreateFlagBits::eMapped;
+    allocationCI.usage = vma::MemoryUsage::eAuto;
+    allocationCI.requiredFlags = vk::MemoryPropertyFlagBits::eHostCoherent;
+    this->_vertex_buffer = VkUtils::vk_hpp(this->_VMA_allocator.createBuffer(bufferInfo, allocationCI));
+    auto allocationInfo = this->_vertex_buffer.getAllocation().getInfo();
+    std::memcpy(allocationInfo.pMappedData, vertices.data(), static_cast<size_t>(bufferSize));
 }
 
 VkShaderModule VkRenderer::load_shader_module(const std::filesystem::path& path)

@@ -53,7 +53,7 @@ bool App::_init(std::string _display_server, std::uint8_t const &_fps)
     // Create pipeline after gui, since gui initiate the renderpass (for now)
     VkRenderer::_get_singleton()._create_pipeline_layout();
     VkRenderer::_get_singleton()._create_pipeline();
-    if (!VkRenderer::_get_singleton()._init_vertex_buffer()) { return false; }
+    VkRenderer::_get_singleton()._create_vertex_buffer();
     this->_gui._set_debug_text(std::format("Current display server: ({}).", _display_server.c_str()));
 
     InputManager::_get_singleton()._load_config(INPUT_PATH);

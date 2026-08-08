@@ -33,7 +33,6 @@ public:
     ~VkRenderer();
     bool _init(SDL_Window* _window);
     void _render(VkCommandBuffer _cmd);
-    bool _init_vertex_buffer();
     VkShaderModule load_shader_module(const std::filesystem::path& path);
     uint32_t get_1st_graphics_queue_family_idx();
     // bool create_descriptor_pool();
@@ -42,6 +41,7 @@ public:
     void _move_camera(float const &_x = 0, float const &_y = 0, float const &_z = 0, float const &_yaw = 0, float const &_pitch = 0);
     void _create_pipeline_layout();
     void _create_pipeline();
+    void _create_vertex_buffer();
 protected:
     void _connect_events(){}
     void _disconnect_events(){}
