@@ -1,7 +1,6 @@
 module;
 // Dependencies
 #include <volk.h>
-#include <VkBootstrap.h>
 
 // C++ standard
 #include <vector>
@@ -69,5 +68,4 @@ namespace VkUtils{
         if (vk_result < 0)
             abort();
     }
-
 }

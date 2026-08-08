@@ -33,7 +33,6 @@ public:
     ~VkRenderer();
     bool _init(SDL_Window* _window);
     void _render(VkCommandBuffer _cmd);
-    VkShaderModule load_shader_module(const std::filesystem::path& path);
     uint32_t get_1st_graphics_queue_family_idx();
     // bool create_descriptor_pool();
     void set_viewport(VkCommandBuffer _cmd, float const &_w, float const &_h);
@@ -42,6 +41,7 @@ public:
     void _create_pipeline_layout();
     void _create_pipeline();
     void _create_vertex_buffer();
+    vk::raii::ShaderModule _load_shader_module(const std::filesystem::path& path);
 protected:
     void _connect_events(){}
     void _disconnect_events(){}

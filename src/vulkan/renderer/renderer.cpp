@@ -107,30 +107,22 @@ void VkRenderer::_create_vertex_buffer()
     std::memcpy(allocationInfo.pMappedData, vertices.data(), static_cast<size_t>(bufferSize));
 }
 
-VkShaderModule VkRenderer::load_shader_module(const std::filesystem::path& path)
+vk::raii::ShaderModule VkRenderer::_load_shader_module(const std::filesystem::path& path)
 {
-    std::ifstream stream(path, std::ios::binary);
-    if (!stream)
-    {
+    std::ifstream stream(path, std::ios::binary | std::ios::ate);
+    if (!stream) {
         Utils::debug_printf("Could not open file! %s", path.string().c_str());
         return nullptr;
     }
-    stream.seekg(0, std::ios_base::end);
-    std::streampos size = stream.tellg();
-    stream.seekg(0, std::ios_base::beg);
-    std::vector<char> buffer(size);
-    if (!stream.read(buffer.data(), size))
-    {
+    const auto size = stream.tellg();
+    stream.seekg(0, std::ios::beg);
+    std::vector<char> buffer(static_cast<size_t>(size));
+    if (!stream.read(buffer.data(), size)) {
         Utils::debug_printf("Could not read file! %s", path.string().c_str());
         return nullptr;
     }
-    stream.close();
-    VkShaderModuleCreateInfo shaderModuleCI{ VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO };
-    shaderModuleCI.pCode = (uint32_t*)buffer.data();
-    shaderModuleCI.codeSize = buffer.size();
-    VkShaderModule result = nullptr;
-    vkCreateShaderModule(*this->g_Device, &shaderModuleCI, nullptr, &result);
-    return result;
+    vk::ShaderModuleCreateInfo shaderModuleCI{{}, buffer.size(), reinterpret_cast<const uint32_t*>(buffer.data())};
+    return VkUtils::vk_hpp(this->g_Device.createShaderModule(shaderModuleCI));
 }
 
 uint32_t VkRenderer::get_1st_graphics_queue_family_idx()
@@ -361,21 +353,11 @@ void VkRenderer::_create_pipeline()
         dynamics.data()
     };
     // Shaders
-    auto vert_shader = this->load_shader_module(VERT_PATH);
-    auto frag_shader = this->load_shader_module(FRAG_PATH);
+    auto vert_shader = this->_load_shader_module(VERT_PATH);
+    auto frag_shader = this->_load_shader_module(FRAG_PATH);
     std::array<vk::PipelineShaderStageCreateInfo, 2> shader_stages{
-        vk::PipelineShaderStageCreateInfo{
-            {},
-            vk::ShaderStageFlagBits::eVertex,
-            vert_shader,
-            "main"
-        },
-        vk::PipelineShaderStageCreateInfo{
-            {},
-            vk::ShaderStageFlagBits::eFragment,
-            frag_shader,
-            "main"
-        }
+        vk::PipelineShaderStageCreateInfo{{}, vk::ShaderStageFlagBits::eVertex,   vert_shader, "main"},
+        vk::PipelineShaderStageCreateInfo{{}, vk::ShaderStageFlagBits::eFragment, frag_shader, "main"},
     };
     // Graphics pipeline
     vk::GraphicsPipelineCreateInfo pipe{
