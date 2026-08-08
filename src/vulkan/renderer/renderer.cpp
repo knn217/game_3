@@ -1,6 +1,7 @@
 module;
 // Dependencies
 #include <vk_mem_alloc.hpp>
+#include <vk_mem_alloc_raii.hpp>
 #include <vulkan/vulkan_raii.hpp>
 #include <volk.h>
 #include <SDL3/SDL.h>
@@ -44,6 +45,19 @@ VkRenderer::~VkRenderer(){}
 
 bool VkRenderer::_init(SDL_Window* _window)
 {
+    this->g_Instance = this->_create_instance();
+    this->g_PhysicalDevice = VkUtils::vk_hpp(g_Instance.enumeratePhysicalDevices())[0];
+    this->g_QueuesProperties = this->g_PhysicalDevice.getQueueFamilyProperties();
+    this->g_QueueFamily = this->get_1st_graphics_queue_family_idx();
+    this->g_Device = this->_create_device();
+    this->g_Queue = VkUtils::vk_hpp(g_Device.getQueue(this->g_QueueFamily, 0));
+    this->g_PipelineCache = VK_NULL_HANDLE;
+    this->g_DescriptorPool = this->_create_desc_pool();
+    this->_VMA_allocator = VkUtils::vk_hpp(vma::raii::createAllocator(g_Instance, g_Device, vma::AllocatorCreateInfo {{}, g_PhysicalDevice}));
+    this->_vertex_buffer = VkUtils::vk_hpp(_VMA_allocator.createBuffer(
+        vk::BufferCreateInfo { {}, 1024, vk::BufferUsageFlagBits::eTransferSrc },
+        vma::AllocationCreateInfo { vma::AllocationCreateFlagBits::eHostAccessSequentialWrite, vma::MemoryUsage::eAuto })
+    );
     volkInitialize();
     volkLoadInstance(*this->g_Instance);
     // Create Window Surface, this surface will be copied into imgui's window data later

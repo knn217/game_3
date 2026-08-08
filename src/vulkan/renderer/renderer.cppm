@@ -56,30 +56,28 @@ public:
     using QueueFamiliesProps = std::vector<vk::QueueFamilyProperties>;
     VkAllocationCallbacks*          g_Allocator = nullptr; // This is not used for now, pass in null to use the default allocators
     vk::raii::Context               g_Context{};
-    vk::raii::Instance              g_Instance = this->_create_instance();
+    vk::raii::Instance              g_Instance = nullptr;
 #ifndef NDEBUG
     // vk::raii::DebugUtilsMessengerEXT debugUtilsMessenger;
 #endif
-    vk::raii::PhysicalDevice        g_PhysicalDevice = VkUtils::vk_hpp(g_Instance.enumeratePhysicalDevices())[0];
-    QueueFamiliesProps              g_QueuesProperties = this->g_PhysicalDevice.getQueueFamilyProperties();
-    uint32_t                        g_QueueFamily = this->get_1st_graphics_queue_family_idx();
-    vk::raii::Device                g_Device = this->_create_device();
-    vk::raii::Queue                 g_Queue = VkUtils::vk_hpp(g_Device.getQueue(this->g_QueueFamily, 0));
-    vk::raii::PipelineCache         g_PipelineCache = VK_NULL_HANDLE;
-    vk::raii::DescriptorPool        g_DescriptorPool = this->_create_desc_pool();
+    vk::raii::PhysicalDevice        g_PhysicalDevice = nullptr;
+    QueueFamiliesProps              g_QueuesProperties{};
+    uint32_t                        g_QueueFamily = (uint32_t)-1;
+    vk::raii::Device                g_Device = nullptr;
+    vk::raii::Queue                 g_Queue = nullptr;
+    vk::raii::PipelineCache         g_PipelineCache = nullptr;
+    vk::raii::DescriptorPool        g_DescriptorPool = nullptr;
     ImGui_ImplVulkanH_Window        g_MainWindowData;
     uint32_t                        g_MinImageCount = 2;
     bool                            g_SwapChainRebuild = false;
 private:
     bool _ready = false;
-    vma::raii::Allocator            _VMA_allocator = VkUtils::vk_hpp(vma::raii::createAllocator(g_Instance, g_Device, vma::AllocatorCreateInfo {{}, g_PhysicalDevice}));
-    // vma::raii::Allocation           _vert_buffer_alloc = VK_NULL_HANDLE;
-    vma::raii::Buffer               _vertex_buffer = VkUtils::vk_hpp(_VMA_allocator.createBuffer(
-      vk::BufferCreateInfo { {}, 1024, vk::BufferUsageFlagBits::eTransferSrc },
-      vma::AllocationCreateInfo { vma::AllocationCreateFlagBits::eHostAccessSequentialWrite, vma::MemoryUsage::eAuto }));
-    vk::raii::RenderPass            _render_pass = VK_NULL_HANDLE;
-    vk::raii::PipelineLayout        _pipeline_layout = this->_create_pipeline_layout();
-    vk::raii::Pipeline              _pipeline = VK_NULL_HANDLE;
+    vma::raii::Allocator            _VMA_allocator = nullptr;
+    // vma::raii::Allocation           _vert_buffer_alloc = nullptr;
+    vma::raii::Buffer               _vertex_buffer = nullptr;
+    vk::raii::RenderPass            _render_pass = nullptr;
+    vk::raii::PipelineLayout        _pipeline_layout = nullptr;
+    vk::raii::Pipeline              _pipeline = nullptr;
 
     Camera _camera{};
     // bool _camera_changed = false; // Turns out uniform buffer does not persist in SDL GPU design
