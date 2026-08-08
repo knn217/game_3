@@ -65,6 +65,8 @@ bool VkRenderer::_init(SDL_Window* _window)
         Utils::debug_printf("Failed to create Vulkan surface.");
         return false;
     }
+    this->g_Surface = vk::raii::SurfaceKHR{g_Instance, g_MainWindowData.Surface};
+    this->_render_pass = this->_create_render_pass();
     return true;
 }
 
@@ -215,9 +217,8 @@ vk::raii::DescriptorPool VkRenderer::_create_desc_pool()
 
 vk::raii::RenderPass VkRenderer::_create_render_pass()
 {
-    vk::raii::SurfaceKHR surface(g_Instance, g_MainWindowData.Surface);
     vk::SurfaceFormatKHR surface_color_format;
-    std::vector<vk::SurfaceFormatKHR> surface_formats = VkUtils::vk_hpp(this->g_PhysicalDevice.getSurfaceFormatsKHR(surface));
+    std::vector<vk::SurfaceFormatKHR> surface_formats = VkUtils::vk_hpp(this->g_PhysicalDevice.getSurfaceFormatsKHR(this->g_Surface));
     auto it = std::ranges::find_if(surface_formats, [](vk::SurfaceFormatKHR format) {
         return (format.format == vk::Format::eB8G8R8A8Srgb &&
             format.colorSpace == vk::ColorSpaceKHR::eSrgbNonlinear);

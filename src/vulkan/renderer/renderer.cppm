@@ -67,6 +67,7 @@ public:
     vk::raii::Queue                 g_Queue = nullptr;
     vk::raii::PipelineCache         g_PipelineCache = nullptr;
     vk::raii::DescriptorPool        g_DescriptorPool = nullptr;
+    vk::raii::SurfaceKHR            g_Surface = nullptr; // This will be the vk::raii handle to the surface inside g_MainWindowData
     ImGui_ImplVulkanH_Window        g_MainWindowData;
     uint32_t                        g_MinImageCount = 2;
     bool                            g_SwapChainRebuild = false;
@@ -75,7 +76,7 @@ private:
     vma::raii::Allocator            _VMA_allocator = nullptr;
     // vma::raii::Allocation           _vert_buffer_alloc = nullptr;
     vma::raii::Buffer               _vertex_buffer = nullptr;
-    vk::raii::RenderPass            _render_pass = nullptr;
+    vk::raii::RenderPass            _render_pass = nullptr; // A separate renderpass from imgui
     vk::raii::PipelineLayout        _pipeline_layout = nullptr;
     vk::raii::Pipeline              _pipeline = nullptr;
 
