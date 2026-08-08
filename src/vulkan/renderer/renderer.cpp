@@ -54,7 +54,7 @@ bool VkRenderer::_init(SDL_Window* _window)
     this->g_DescriptorPool = this->_create_desc_pool();
     this->_VMA_allocator = VkUtils::vk_hpp(vma::raii::createAllocator(g_Instance, g_Device, vma::AllocatorCreateInfo {{}, g_PhysicalDevice}));
     this->_vertex_buffer = VkUtils::vk_hpp(_VMA_allocator.createBuffer(
-        vk::BufferCreateInfo { {}, 1024, vk::BufferUsageFlagBits::eTransferSrc },
+        vk::BufferCreateInfo { {}, 1024, vk::BufferUsageFlagBits::eVertexBuffer },
         vma::AllocationCreateInfo { vma::AllocationCreateFlagBits::eHostAccessSequentialWrite, vma::MemoryUsage::eAuto })
     );
     // Vukan Hpp need to loads all the vulkan functions dispatched by volk for all Vulkan Hpp functions to work correctly
@@ -72,8 +72,6 @@ bool VkRenderer::_init(SDL_Window* _window)
     }
     this->g_Surface = vk::raii::SurfaceKHR{g_Instance, g_MainWindowData.Surface};
     this->_render_pass = this->_create_render_pass();
-    this->_pipeline_layout = this->_create_pipeline_layout();
-    this->_pipeline = this->_create_pipeline();
     return true;
 }
 
@@ -396,7 +394,7 @@ bool VkRenderer::_create_pipeline()
 }
 #endif
 
-vk::raii::Pipeline VkRenderer::_create_pipeline()
+void VkRenderer::_create_pipeline()
 {
     // Vertex input
     vk::PipelineInputAssemblyStateCreateInfo input_assembly{
@@ -533,16 +531,15 @@ vk::raii::Pipeline VkRenderer::_create_pipeline()
         &blend,
         &dynamic,
         this->_pipeline_layout,
-        this->_render_pass
+        this->g_MainWindowData.RenderPass
     };
-
-    return VkUtils::vk_hpp(this->g_Device.createGraphicsPipeline(nullptr, pipe));
+    this->_pipeline = VkUtils::vk_hpp(this->g_Device.createGraphicsPipeline(nullptr, pipe));
 }
 
-vk::raii::PipelineLayout VkRenderer::_create_pipeline_layout()
+void VkRenderer::_create_pipeline_layout()
 {
     vk::PipelineLayoutCreateInfo layout_info{};
-    return VkUtils::vk_hpp(this->g_Device.createPipelineLayout(layout_info));
+    this->_pipeline_layout = VkUtils::vk_hpp(this->g_Device.createPipelineLayout(layout_info));
 }
 
 void VkRenderer::set_viewport(VkCommandBuffer _cmd, float const &_w, float const &_h)

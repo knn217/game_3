@@ -40,6 +40,8 @@ public:
     void set_viewport(VkCommandBuffer _cmd, float const &_w, float const &_h);
     void set_scissor(VkCommandBuffer _cmd, float const &_w, float const &_h);
     void _move_camera(float const &_x = 0, float const &_y = 0, float const &_z = 0, float const &_yaw = 0, float const &_pitch = 0);
+    void _create_pipeline_layout();
+    void _create_pipeline();
 protected:
     void _connect_events(){}
     void _disconnect_events(){}
@@ -51,8 +53,6 @@ protected:
     vk::raii::Device _create_device();
     vk::raii::DescriptorPool _create_desc_pool();
     vk::raii::RenderPass _create_render_pass();
-    vk::raii::PipelineLayout _create_pipeline_layout();
-    vk::raii::Pipeline _create_pipeline();
 public:
     using QueueFamiliesProps = std::vector<vk::QueueFamilyProperties>;
     VkAllocationCallbacks*          g_Allocator = nullptr; // This is not used for now, pass in null to use the default allocators
