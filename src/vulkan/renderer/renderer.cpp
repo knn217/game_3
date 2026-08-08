@@ -127,6 +127,7 @@ VkShaderModule VkRenderer::load_shader_module(const std::filesystem::path& path)
     // VK_CHECK(vkCreateShaderModule(device, &shaderModuleCI, nullptr, &result));
     return result;
 }
+
 uint32_t VkRenderer::get_1st_graphics_queue_family_idx()
 {
     // get the first index into queueFamiliyProperties which supports graphics
@@ -196,6 +197,64 @@ vk::raii::DescriptorPool VkRenderer::_create_desc_pool()
     pool_info.maxSets = max_sets;
     pool_info.setPoolSizes(pool_sizes); // Automatically sets poolSizeCount and pPoolSizes
     return VkUtils::vk_hpp(this->g_Device.createDescriptorPool(pool_info));
+}
+
+vk::raii::RenderPass VkRenderer::_create_render_pass()
+{
+    vk::raii::SurfaceKHR surface(g_Instance, g_MainWindowData.Surface);
+    vk::SurfaceFormatKHR surface_color_format;
+    std::vector<vk::SurfaceFormatKHR> surface_formats = VkUtils::vk_hpp(this->g_PhysicalDevice.getSurfaceFormatsKHR(surface));
+    auto it = std::ranges::find_if(surface_formats, [](vk::SurfaceFormatKHR format) {
+        return (format.format == vk::Format::eB8G8R8A8Srgb &&
+            format.colorSpace == vk::ColorSpaceKHR::eSrgbNonlinear);
+    });
+    if (it == surface_formats.end()) { // cannot find a match, use the 1st format
+        Utils::debug_printf("Failed to find color format, using the 1st format of surface");
+        surface_color_format = surface_formats[0];
+    } else {
+        Utils::debug_printf("Found color format");
+        surface_color_format = *it;
+    }
+    vk::Format colorFormat = surface_color_format.format;
+    vk::Format depthFormat = vk::Format::eD16Unorm;
+    std::array<vk::AttachmentDescription, 2> attachmentDescriptions;
+    attachmentDescriptions[0] = vk::AttachmentDescription(
+        {},
+        colorFormat,
+        // vk::Format::eB8G8R8A8Srgb,
+        vk::SampleCountFlagBits::e1,
+        vk::AttachmentLoadOp::eClear,
+        vk::AttachmentStoreOp::eStore,
+        vk::AttachmentLoadOp::eDontCare,
+        vk::AttachmentStoreOp::eDontCare,
+        vk::ImageLayout::eUndefined,
+        vk::ImageLayout::ePresentSrcKHR
+    );
+    attachmentDescriptions[1] = vk::AttachmentDescription(
+        {},
+        depthFormat,
+        // vk::Format::eD16Unorm,
+        vk::SampleCountFlagBits::e1,
+        vk::AttachmentLoadOp::eClear,
+        vk::AttachmentStoreOp::eDontCare,
+        vk::AttachmentLoadOp::eDontCare,
+        vk::AttachmentStoreOp::eDontCare,
+        vk::ImageLayout::eUndefined,
+        vk::ImageLayout::eDepthStencilAttachmentOptimal
+    );
+
+    vk::AttachmentReference colorReference( 0, vk::ImageLayout::eColorAttachmentOptimal );
+    vk::AttachmentReference depthReference( 1, vk::ImageLayout::eDepthStencilAttachmentOptimal );
+    vk::SubpassDescription  subpass( {}, vk::PipelineBindPoint::eGraphics, {}, colorReference, {}, &depthReference );
+
+    vk::RenderPassCreateInfo renderPassCreateInfo( {}, attachmentDescriptions, subpass );
+    return VkUtils::vk_hpp(this->g_Device.createRenderPass(renderPassCreateInfo));
+}
+
+vk::raii::PipelineLayout VkRenderer::_create_pipeline_layout()
+{
+    vk::PipelineLayoutCreateInfo layout_info{};
+    return VkUtils::vk_hpp(this->g_Device.createPipelineLayout(layout_info));
 }
 
 void VkRenderer::set_viewport(VkCommandBuffer _cmd, float const &_w, float const &_h)

@@ -49,6 +49,9 @@ protected:
     vk::raii::Instance _create_instance();
     vk::raii::Device _create_device();
     vk::raii::DescriptorPool _create_desc_pool();
+    vk::raii::RenderPass _create_render_pass();
+    vk::raii::PipelineLayout _create_pipeline_layout();
+    vk::raii::Pipeline _create_pipeline();
 public:
     using QueueFamiliesProps = std::vector<vk::QueueFamilyProperties>;
     VkAllocationCallbacks*          g_Allocator = nullptr; // This is not used for now, pass in null to use the default allocators
@@ -74,7 +77,8 @@ private:
     vma::raii::Buffer               _vertex_buffer = VkUtils::vk_hpp(_VMA_allocator.createBuffer(
       vk::BufferCreateInfo { {}, 1024, vk::BufferUsageFlagBits::eTransferSrc },
       vma::AllocationCreateInfo { vma::AllocationCreateFlagBits::eHostAccessSequentialWrite, vma::MemoryUsage::eAuto }));
-    vk::raii::PipelineLayout        _pipeline_layout = VK_NULL_HANDLE;
+    vk::raii::RenderPass            _render_pass = VK_NULL_HANDLE;
+    vk::raii::PipelineLayout        _pipeline_layout = this->_create_pipeline_layout();
     vk::raii::Pipeline              _pipeline = VK_NULL_HANDLE;
 
     Camera _camera{};
