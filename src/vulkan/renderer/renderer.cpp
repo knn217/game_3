@@ -266,6 +266,272 @@ vk::raii::RenderPass VkRenderer::_create_render_pass()
     return VkUtils::vk_hpp(this->g_Device.createRenderPass(renderPassCreateInfo));
 }
 
+#if(0)
+bool VkRenderer::_create_pipeline()
+{
+    // Create a blank pipeline layout.
+    // We are not binding any resources to the pipeline in this first sample.
+    VkPipelineLayoutCreateInfo layout_info{};
+    layout_info.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
+    VkResult vk_result = vkCreatePipelineLayout(this->g_Device, &layout_info, nullptr, &this->_pipeline_layout);
+    if (VK_SUCCESS != vk_result) {
+        Utils::debug_printf("Failed to create pipeline layout");
+        return false;
+    }
+    // The Vertex input properties define the interface between the vertex buffer and the vertex shader.
+    // Specify we will use triangle lists to draw geometry.
+    VkPipelineInputAssemblyStateCreateInfo input_assembly{};
+    input_assembly.sType    = VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO;
+    input_assembly.topology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
+    // Define the vertex input binding.
+    VkVertexInputBindingDescription binding_description{};
+    binding_description.binding   = 0;
+    binding_description.stride    = sizeof(Vertex);
+    binding_description.inputRate = VK_VERTEX_INPUT_RATE_VERTEX;
+    // Define the vertex input attribute.
+    std::array<VkVertexInputAttributeDescription, 2> attribute_descriptions{};
+    attribute_descriptions[0] = {.location = 0, .binding = 0, .format = VK_FORMAT_R32G32_SFLOAT, .offset = offsetof(Vertex, position)};
+    attribute_descriptions[1] = {.location = 1, .binding = 0, .format = VK_FORMAT_R32G32B32_SFLOAT, .offset = offsetof(Vertex, color)};
+    // Define the pipeline vertex input.
+    VkPipelineVertexInputStateCreateInfo vertex_input{};
+    vertex_input.sType                           = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
+    vertex_input.vertexBindingDescriptionCount   = 1;
+    vertex_input.pVertexBindingDescriptions      = &binding_description;
+    vertex_input.vertexAttributeDescriptionCount = static_cast<uint32_t>(attribute_descriptions.size());
+    vertex_input.pVertexAttributeDescriptions    = attribute_descriptions.data();
+    // Specify rasterization state.
+    VkPipelineRasterizationStateCreateInfo raster{};
+    raster.sType     = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO;
+    // raster.cullMode  = VK_CULL_MODE_BACK_BIT;
+    raster.cullMode  = VK_CULL_MODE_NONE;
+    raster.frontFace = VK_FRONT_FACE_CLOCKWISE;
+    raster.lineWidth = 1.0f;
+    // Our attachment will write to all color channels, but no blending is enabled.
+    VkPipelineColorBlendAttachmentState blend_attachment{};
+    blend_attachment.colorWriteMask =
+        VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT |
+        VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT;
+    blend_attachment.blendEnable = VK_TRUE; // Disables blend equation, directly writes shader output
+    // Color blending: Src * SrcAlpha + Dst * (1 - SrcAlpha)
+    blend_attachment.srcColorBlendFactor = VK_BLEND_FACTOR_SRC_ALPHA;
+    blend_attachment.dstColorBlendFactor = VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;
+    blend_attachment.colorBlendOp        = VK_BLEND_OP_ADD;
+    // Alpha blending
+    blend_attachment.srcAlphaBlendFactor = VK_BLEND_FACTOR_ONE;
+    blend_attachment.dstAlphaBlendFactor = VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;
+    blend_attachment.alphaBlendOp        = VK_BLEND_OP_ADD;
+    VkPipelineColorBlendStateCreateInfo blend{};
+    blend.sType           = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO;
+    blend.attachmentCount = 1;
+    blend.pAttachments    = &blend_attachment;
+    // We will have one viewport and scissor box.
+    VkPipelineViewportStateCreateInfo viewport{};
+    viewport.sType         = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO;
+    viewport.viewportCount = 1;
+    viewport.scissorCount  = 1;
+    // Enable depth testing.
+    VkPipelineDepthStencilStateCreateInfo depth_stencil{};
+    depth_stencil.sType = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;
+    depth_stencil.depthTestEnable = VK_TRUE;
+    depth_stencil.depthWriteEnable = VK_TRUE;
+    depth_stencil.depthCompareOp = VK_COMPARE_OP_LESS_OR_EQUAL;
+    // No multisampling.
+    VkPipelineMultisampleStateCreateInfo multisample{};
+    multisample.sType                = VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO;
+    multisample.rasterizationSamples = VK_SAMPLE_COUNT_1_BIT;
+    // Specify that these states will be dynamic, i.e. not part of pipeline state object.
+    std::array<VkDynamicState, 2> dynamics{VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR};
+    VkPipelineDynamicStateCreateInfo dynamic{};
+    dynamic.sType             = VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO;
+    dynamic.dynamicStateCount = static_cast<uint32_t>(dynamics.size());
+    dynamic.pDynamicStates    = dynamics.data();
+    std::array<VkPipelineShaderStageCreateInfo, 2> shader_stages{};
+    // Vertex stage of the pipeline
+    shader_stages[0] = {
+        .sType  = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
+        .stage  = VK_SHADER_STAGE_VERTEX_BIT,
+        .module = this->load_shader_module(VERT_PATH),
+        .pName  = "main"};
+    // Fragment stage of the pipeline
+    shader_stages[1] = {
+        .sType  = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
+        .stage  = VK_SHADER_STAGE_FRAGMENT_BIT,
+        .module = this->load_shader_module(FRAG_PATH),
+        .pName  = "main"};
+    if (!this->g_MainWindowData.RenderPass) {
+        Utils::debug_printf("Renderpass cannot be null");
+        return false;
+    }
+    VkGraphicsPipelineCreateInfo pipe{
+        .sType               = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO,
+        .stageCount          = static_cast<uint32_t>(shader_stages.size()),
+        .pStages             = shader_stages.data(),
+        .pVertexInputState   = &vertex_input,
+        .pInputAssemblyState = &input_assembly,
+        .pViewportState      = &viewport,
+        .pRasterizationState = &raster,
+        .pMultisampleState   = &multisample,
+        .pDepthStencilState  = &depth_stencil,
+        .pColorBlendState    = &blend,
+        .pDynamicState       = &dynamic,
+        .layout              = this->_pipeline_layout,        // We need to specify the pipeline layout up front
+        .renderPass          = this->g_MainWindowData.RenderPass             // We need to specify the render pass up front
+    };
+    vk_result = vkCreateGraphicsPipelines(this->g_Device, VK_NULL_HANDLE, 1, &pipe, nullptr, &this->_pipeline);
+    if (VK_SUCCESS != vk_result) {
+        Utils::debug_printf("Failed to create pipeline");
+        return false;
+    }
+    // Pipeline is baked, we can delete the shader modules now.
+    vkDestroyShaderModule(this->g_Device, shader_stages[0].module, nullptr);
+    vkDestroyShaderModule(this->g_Device, shader_stages[1].module, nullptr);
+    return true;
+}
+#endif
+
+vk::raii::Pipeline VkRenderer::_create_pipeline()
+{
+    // Vertex input
+    vk::PipelineInputAssemblyStateCreateInfo input_assembly{
+        {},
+        vk::PrimitiveTopology::eTriangleList,
+        VK_FALSE
+    };
+    vk::VertexInputBindingDescription binding_description{
+        0,                          // binding
+        sizeof(Vertex),             // stride
+        vk::VertexInputRate::eVertex
+    };
+    std::array<vk::VertexInputAttributeDescription, 2> attribute_descriptions{
+        vk::VertexInputAttributeDescription{
+            0,                          // location
+            0,                          // binding
+            vk::Format::eR32G32Sfloat,
+            offsetof(Vertex, position)
+        },
+        vk::VertexInputAttributeDescription{
+            1,                          // location
+            0,                          // binding
+            vk::Format::eR32G32B32Sfloat,
+            offsetof(Vertex, color)
+        }
+    };
+    vk::PipelineVertexInputStateCreateInfo vertex_input{
+        {},
+        1,
+        &binding_description,
+        static_cast<uint32_t>(attribute_descriptions.size()),
+        attribute_descriptions.data()
+    };
+    // Rasterization
+    vk::PipelineRasterizationStateCreateInfo raster{
+        {},
+        VK_FALSE,                       // depthClampEnable
+        VK_FALSE,                       // rasterizerDiscardEnable
+        vk::PolygonMode::eFill,
+        vk::CullModeFlagBits::eNone,
+        vk::FrontFace::eClockwise,
+        VK_FALSE,                       // depthBiasEnable
+        0.0f,                           // depthBiasConstantFactor
+        0.0f,                           // depthBiasClamp
+        0.0f,                           // depthBiasSlopeFactor
+        1.0f                            // lineWidth
+    };
+    // Color blending
+    vk::PipelineColorBlendAttachmentState blend_attachment{
+        VK_TRUE, // blendEnable
+        vk::BlendFactor::eSrcAlpha,
+        vk::BlendFactor::eOneMinusSrcAlpha,
+        vk::BlendOp::eAdd,
+        vk::BlendFactor::eOne,
+        vk::BlendFactor::eOneMinusSrcAlpha,
+        vk::BlendOp::eAdd,
+        vk::ColorComponentFlagBits::eR |
+        vk::ColorComponentFlagBits::eG |
+        vk::ColorComponentFlagBits::eB |
+        vk::ColorComponentFlagBits::eA
+    };
+    vk::PipelineColorBlendStateCreateInfo blend{
+        {},
+        VK_FALSE, // logicOpEnable
+        vk::LogicOp::eCopy,
+        1,
+        &blend_attachment
+    };
+    // Viewport / scissor
+    vk::PipelineViewportStateCreateInfo viewport{
+        {},
+        1,      // viewportCount
+        nullptr,
+        1,      // scissorCount
+        nullptr
+    };
+    // Depth / stencil
+    vk::PipelineDepthStencilStateCreateInfo depth_stencil{
+        {},
+        VK_TRUE,                         // depthTestEnable
+        VK_TRUE,                         // depthWriteEnable
+        vk::CompareOp::eLessOrEqual,
+        VK_FALSE,                        // depthBoundsTestEnable
+        VK_FALSE,                        // stencilTestEnable
+        {},                               // front
+        {},                               // back
+        0.0f,                             // minDepthBounds
+        1.0f                              // maxDepthBounds
+    };
+    // Multisampling
+    vk::PipelineMultisampleStateCreateInfo multisample{
+        {},
+        vk::SampleCountFlagBits::e1
+    };
+    // Dynamic state
+    std::array<vk::DynamicState, 2> dynamics{
+        vk::DynamicState::eViewport,
+        vk::DynamicState::eScissor
+    };
+    vk::PipelineDynamicStateCreateInfo dynamic{
+        {},
+        static_cast<uint32_t>(dynamics.size()),
+        dynamics.data()
+    };
+    // Shaders
+    auto vert_shader = this->load_shader_module(VERT_PATH);
+    auto frag_shader = this->load_shader_module(FRAG_PATH);
+    std::array<vk::PipelineShaderStageCreateInfo, 2> shader_stages{
+        vk::PipelineShaderStageCreateInfo{
+            {},
+            vk::ShaderStageFlagBits::eVertex,
+            vert_shader,
+            "main"
+        },
+        vk::PipelineShaderStageCreateInfo{
+            {},
+            vk::ShaderStageFlagBits::eFragment,
+            frag_shader,
+            "main"
+        }
+    };
+    // Graphics pipeline
+    vk::GraphicsPipelineCreateInfo pipe{
+        {},
+        static_cast<uint32_t>(shader_stages.size()),
+        shader_stages.data(),
+        &vertex_input,
+        &input_assembly,
+        nullptr,        // tessellation
+        &viewport,
+        &raster,
+        &multisample,
+        &depth_stencil,
+        &blend,
+        &dynamic,
+        this->_pipeline_layout,
+        this->_render_pass
+    };
+
+    return VkUtils::vk_hpp(this->g_Device.createGraphicsPipeline(nullptr, pipe));
+}
+
 vk::raii::PipelineLayout VkRenderer::_create_pipeline_layout()
 {
     vk::PipelineLayoutCreateInfo layout_info{};
