@@ -111,8 +111,7 @@ void Gui::_deinit()
     // Unsubscribe from event manager
     this->_disconnect_events();
 
-    vk::Result err = VkRenderer::_get_singleton().g_Device.waitIdle();;
-    VkUtils::check_vk_result(static_cast<VkResult>(err));
+    VkRenderer::_get_singleton().g_Device.waitIdle();;
     ImGui_ImplVulkan_Shutdown();
     ImGui_ImplSDL3_Shutdown();
     ImGui::DestroyContext();

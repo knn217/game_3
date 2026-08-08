@@ -1,10 +1,8 @@
 module;
 // Dependencies
-// #define VMA_IMPLEMENTATION // This can only be defined onece in the entire code base (maybe some VMA impl fuctions are defined as static)
 #include <vk_mem_alloc.hpp>
 #include <vulkan/vulkan_raii.hpp>
 #include <volk.h>
-#include <VkBootstrap.h>
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_vulkan.h>
 
@@ -140,11 +138,11 @@ uint32_t VkRenderer::get_1st_graphics_queue_family_idx()
     return static_cast<uint32_t>( std::distance( this->g_QueuesProperties.cbegin(), graphicsQueueFamilyProperty ) );
 }
 
-vk::InstanceCreateInfo VkRenderer::_instance_create_info()
+vk::raii::Instance VkRenderer::_create_instance()
 {
     // Create the instance create info
-    static std::vector<const char*> layers{};
-    static vk::ApplicationInfo app_info{"My App", 1, "My Engine", 1, VK_API_VERSION_1_3}; // Use API version 1_3
+    std::vector<const char*> layers{};
+    vk::ApplicationInfo app_info{"My App", 1, "My Engine", 1, VK_API_VERSION_1_3}; // Use API version 1_3
 #ifndef NDEBUG
     layers.push_back("VK_LAYER_KHRONOS_validation");
 #endif
@@ -154,7 +152,7 @@ vk::InstanceCreateInfo VkRenderer::_instance_create_info()
     // Add extensions
     uint32_t extension_count = 0;
     const char* const* sdl_extensions = SDL_Vulkan_GetInstanceExtensions(&extension_count);
-    static std::vector<const char*> extensions(sdl_extensions, sdl_extensions + extension_count);
+    std::vector<const char*> extensions(sdl_extensions, sdl_extensions + extension_count);
 #ifndef NDEBUG
     extensions.push_back(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
 #endif
@@ -163,27 +161,28 @@ vk::InstanceCreateInfo VkRenderer::_instance_create_info()
     }
     instance_create_info.setEnabledExtensionCount(static_cast<uint32_t>(extensions.size()));
     instance_create_info.setPpEnabledExtensionNames(extensions.data());
-    return instance_create_info;
+    // return vk::raii::Instance{this->g_Context, instance_create_info}; // Only use without VULKAN_HPP_NO_EXCEPTIONS
+    return VkUtils::vk_hpp(this->g_Context.createInstance(instance_create_info));
 }
 
-vk::DeviceCreateInfo VkRenderer::_device_create_info()
+vk::raii::Device VkRenderer::_create_device()
 {
     assert(this->g_QueueFamily != (uint32_t)-1);
-    static float queue_priority[] { 1.0f };
-    static vk::DeviceQueueCreateInfo queue_create_info { {}, this->g_QueueFamily, 1, queue_priority };
-    static std::vector<const char*> device_extensions = { VK_KHR_SWAPCHAIN_EXTENSION_NAME };
+    float queue_priority[] { 1.0f };
+    vk::DeviceQueueCreateInfo queue_create_info { {}, this->g_QueueFamily, 1, queue_priority };
+    std::vector<const char*> device_extensions = { VK_KHR_SWAPCHAIN_EXTENSION_NAME };
     vk::DeviceCreateInfo device_create_info{};
     device_create_info.setQueueCreateInfoCount(1);
     device_create_info.setPQueueCreateInfos(&queue_create_info);
     device_create_info.setEnabledExtensionCount(static_cast<uint32_t>(device_extensions.size()));
     device_create_info.setPpEnabledExtensionNames(device_extensions.data());
-    return device_create_info;
+    return VkUtils::vk_hpp(this->g_PhysicalDevice.createDevice(device_create_info));
 }
 
-vk::DescriptorPoolCreateInfo VkRenderer::_desc_pool_create_info()
+vk::raii::DescriptorPool VkRenderer::_create_desc_pool()
 {
     // Define pool sizes using vk::DescriptorPoolSize
-    static std::vector<vk::DescriptorPoolSize> pool_sizes = {
+    std::vector<vk::DescriptorPoolSize> pool_sizes = {
         { vk::DescriptorType::eCombinedImageSampler, IMGUI_IMPL_VULKAN_MINIMUM_IMAGE_SAMPLER_POOL_SIZE }
     };
     // Calculate maxSets
@@ -196,8 +195,9 @@ vk::DescriptorPoolCreateInfo VkRenderer::_desc_pool_create_info()
     pool_info.flags = vk::DescriptorPoolCreateFlagBits::eFreeDescriptorSet;
     pool_info.maxSets = max_sets;
     pool_info.setPoolSizes(pool_sizes); // Automatically sets poolSizeCount and pPoolSizes
-    return pool_info;
+    return VkUtils::vk_hpp(this->g_Device.createDescriptorPool(pool_info));
 }
+
 void VkRenderer::set_viewport(VkCommandBuffer _cmd, float const &_w, float const &_h)
 {
     // Set viewport dynamically

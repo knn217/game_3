@@ -7,8 +7,6 @@ module;
 #include <vk_mem_alloc_imported.hpp>
 #include <vk_mem_alloc_static_assertions.hpp>
 #include <vulkan/vulkan_raii.hpp>
-#include <volk.h>
-#include <VkBootstrap.h>
 #include <glm/glm.hpp>
 #include <backends/imgui_impl_vulkan.h>
 #include <SDL3/SDL.h>
@@ -48,24 +46,24 @@ protected:
     void _create_buffers();
     void _upload_verts();
     void _upload_camera();
-    vk::InstanceCreateInfo _instance_create_info();
-    vk::DeviceCreateInfo _device_create_info();
-    vk::DescriptorPoolCreateInfo _desc_pool_create_info();
+    vk::raii::Instance _create_instance();
+    vk::raii::Device _create_device();
+    vk::raii::DescriptorPool _create_desc_pool();
 public:
     using QueueFamiliesProps = std::vector<vk::QueueFamilyProperties>;
     VkAllocationCallbacks*          g_Allocator = nullptr; // This is not used for now, pass in null to use the default allocators
     vk::raii::Context               g_Context{};
-    vk::raii::Instance              g_Instance = VkUtils::vk_hpp(g_Context.createInstance(this->_instance_create_info()));
+    vk::raii::Instance              g_Instance = this->_create_instance();
 #ifndef NDEBUG
     // vk::raii::DebugUtilsMessengerEXT debugUtilsMessenger;
 #endif
     vk::raii::PhysicalDevice        g_PhysicalDevice = VkUtils::vk_hpp(g_Instance.enumeratePhysicalDevices())[0];
     QueueFamiliesProps              g_QueuesProperties = this->g_PhysicalDevice.getQueueFamilyProperties();
     uint32_t                        g_QueueFamily = this->get_1st_graphics_queue_family_idx();
-    vk::raii::Device                g_Device = VkUtils::vk_hpp(g_PhysicalDevice.createDevice(this->_device_create_info()));
+    vk::raii::Device                g_Device = this->_create_device();
     vk::raii::Queue                 g_Queue = VkUtils::vk_hpp(g_Device.getQueue(this->g_QueueFamily, 0));
     vk::raii::PipelineCache         g_PipelineCache = VK_NULL_HANDLE;
-    vk::raii::DescriptorPool        g_DescriptorPool = VkUtils::vk_hpp(g_Device.createDescriptorPool(this->_desc_pool_create_info())); // Default empty handle
+    vk::raii::DescriptorPool        g_DescriptorPool = this->_create_desc_pool();
     ImGui_ImplVulkanH_Window        g_MainWindowData;
     uint32_t                        g_MinImageCount = 2;
     bool                            g_SwapChainRebuild = false;
