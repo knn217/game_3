@@ -291,14 +291,17 @@ void Gui::_setup_vulkan_window(int width, int height)
     );
 
     // Select Present Mode
-#ifdef APP_USE_UNLIMITED_FRAME_RATE
-    VkPresentModeKHR present_modes[] = { VK_PRESENT_MODE_MAILBOX_KHR, VK_PRESENT_MODE_IMMEDIATE_KHR, VK_PRESENT_MODE_FIFO_KHR };
-#else
-    VkPresentModeKHR present_modes[] = { VK_PRESENT_MODE_FIFO_KHR };
-#endif
+    std::vector<VkPresentModeKHR> present_modes;
+    if (VkRenderer::_get_singleton().g_FPS_uncap) {
+        // Unlimited frame rate (FPS)
+        present_modes = {VK_PRESENT_MODE_MAILBOX_KHR, VK_PRESENT_MODE_IMMEDIATE_KHR, VK_PRESENT_MODE_FIFO_KHR};
+    } else {
+        // Frame rate (FPS) capped at monitor refresh rate
+        present_modes = {VK_PRESENT_MODE_FIFO_KHR};
+    }
     wd->PresentMode = ImGui_ImplVulkanH_SelectPresentMode(
         *VkRenderer::_get_singleton().g_PhysicalDevice,
-        wd->Surface, &present_modes[0], IM_COUNTOF(present_modes)
+        wd->Surface, present_modes.data(), present_modes.size()
     );
     //printf("[vulkan] Selected PresentMode = %d\n", wd->PresentMode);
 

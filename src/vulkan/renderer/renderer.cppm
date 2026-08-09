@@ -72,6 +72,7 @@ public:
     ImGui_ImplVulkanH_Window        g_MainWindowData;
     uint32_t                        g_MinImageCount = 2;
     bool                            g_SwapChainRebuild = false;
+    bool                            g_FPS_uncap = false;
 private:
     bool _ready = false;
     vma::raii::Allocator            _VMA_allocator = nullptr;
