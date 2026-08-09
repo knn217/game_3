@@ -35,8 +35,6 @@ public:
     void _render(VkCommandBuffer _cmd);
     uint32_t get_1st_graphics_queue_family_idx();
     // bool create_descriptor_pool();
-    void set_viewport(VkCommandBuffer _cmd, float const &_w, float const &_h);
-    void set_scissor(VkCommandBuffer _cmd, float const &_w, float const &_h);
     void _move_camera(float const &_x = 0, float const &_y = 0, float const &_z = 0, float const &_yaw = 0, float const &_pitch = 0);
     void _create_pipeline_layout();
     void _create_pipeline();
@@ -49,6 +47,8 @@ protected:
     void _create_buffers();
     void _upload_verts();
     void _upload_camera();
+    void _set_viewport(vk::CommandBuffer _cmd, float const &_w, float const &_h);
+    void _set_scissor(vk::CommandBuffer _cmd, float const &_w, float const &_h);
     vk::raii::Instance _create_instance();
     vk::raii::Device _create_device();
     vk::raii::DescriptorPool _create_desc_pool();
@@ -75,7 +75,6 @@ public:
 private:
     bool _ready = false;
     vma::raii::Allocator            _VMA_allocator = nullptr;
-    // vma::raii::Allocation           _vert_buffer_alloc = nullptr;
     vma::raii::Buffer               _vertex_buffer = nullptr;
     vk::raii::RenderPass            _render_pass = nullptr; // A separate renderpass from imgui
     vk::raii::PipelineLayout        _pipeline_layout = nullptr;

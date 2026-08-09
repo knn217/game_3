@@ -75,8 +75,8 @@ void VkRenderer::_render(VkCommandBuffer _cmd)
 {
     vk::CommandBuffer vkhpp_cmd{_cmd};
     // Set viewport and scissor dynamically
-    this->set_viewport(_cmd, static_cast<float>(this->g_MainWindowData.Width) ,static_cast<float>(this->g_MainWindowData.Height));
-    this->set_scissor(_cmd, static_cast<float>(this->g_MainWindowData.Width) ,static_cast<float>(this->g_MainWindowData.Height));
+    this->_set_viewport(vkhpp_cmd, static_cast<float>(this->g_MainWindowData.Width) ,static_cast<float>(this->g_MainWindowData.Height));
+    this->_set_scissor(vkhpp_cmd, static_cast<float>(this->g_MainWindowData.Width) ,static_cast<float>(this->g_MainWindowData.Height));
     // [1] Bind pipeline
     // Bind the graphics pipeline.
     vkhpp_cmd.bindPipeline(vk::PipelineBindPoint::eGraphics, this->_pipeline);
@@ -385,21 +385,20 @@ void VkRenderer::_create_pipeline_layout()
     this->_pipeline_layout = VkUtils::vk_hpp(this->g_Device.createPipelineLayout(layout_info));
 }
 
-void VkRenderer::set_viewport(VkCommandBuffer _cmd, float const &_w, float const &_h)
+void VkRenderer::_set_viewport(vk::CommandBuffer _cmd, float const& _w, float const& _h)
 {
-    // Set viewport dynamically
-    VkViewport vp{};
+    vk::Viewport vp{};
     vp.width    = _w;
     vp.height   = _h;
     vp.minDepth = 0.0f;
     vp.maxDepth = 1.0f;
-    vkCmdSetViewport(_cmd, 0, 1, &vp);
+    _cmd.setViewport(0, vp);
 }
-void VkRenderer::set_scissor(VkCommandBuffer _cmd, float const &_w, float const &_h)
+
+void VkRenderer::_set_scissor(vk::CommandBuffer _cmd, float const& _w, float const& _h)
 {
-    // Set scissor dynamically
-    VkRect2D scissor{};
-    scissor.extent.width  = _w;
-    scissor.extent.height = _h;
-    vkCmdSetScissor(_cmd, 0, 1, &scissor);
+    vk::Rect2D scissor{};
+    scissor.extent.width  = static_cast<uint32_t>(_w);
+    scissor.extent.height = static_cast<uint32_t>(_h);
+    _cmd.setScissor(0, scissor);
 }
