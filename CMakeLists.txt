@@ -120,6 +120,10 @@ FetchContent_Declare(vma_hpp # Temporary: use fetchcontent to get vma hpp, since
     GIT_REPOSITORY https://github.com/YaaZ/VulkanMemoryAllocator-Hpp.git
     GIT_TAG        d3787b02e7cb22014531ac641a0984bd4d3758d2 # v3.4.0
 )
+FetchContent_Declare(tinygltf # Temporary: use fetchcontent to get vma hpp, since Vcpkg is not updated to version 3.4
+    GIT_REPOSITORY https://github.com/syoyo/tinygltf.git
+    GIT_TAG        0d9ce1a9561688c6c6e7471430d15a50a0b15f1a # v3.0.1
+)
 
 # Set custom args for dependencies
 set(SDL_STATIC ON CACHE BOOL "" FORCE)
@@ -153,6 +157,7 @@ FetchContent_MakeAvailable(
     tonic
     subprocess
     vma_hpp
+    tinygltf
     # input_lite
     # googletest
 )
@@ -233,6 +238,7 @@ file(GLOB_RECURSE DEP_SOURCES CONFIGURE_DEPENDS
     ${imgui_SOURCE_DIR}/backends/imgui_impl_sdlgpu3.cpp
     ${imgui_SOURCE_DIR}/backends/imgui_impl_vulkan.cpp
     ${imgui_SOURCE_DIR}/misc/cpp/imgui_stdlib.cpp
+    ${tinygltf_SOURCE_DIR}/tiny_gltf_v3.c
     )
 
 set(DEP_INCLUDE_DIRS 
@@ -253,6 +259,7 @@ set(DEP_INCLUDE_DIRS
     ${gns_SOURCE_DIR}/include
     ${subprocess_SOURCE_DIR}
     ${vma_hpp_SOURCE_DIR}/include
+    ${tinygltf_SOURCE_DIR}
     )
 
 set(DEP_TARGETS 
