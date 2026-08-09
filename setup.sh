@@ -126,14 +126,17 @@ setup_env_linux(){
         # Utilities
         tree
         # Clang
-        ninja-build clang-21 clang-tools-21
+        ninja-build clang clang-tools
         libc++-dev libc++abi-dev
+        # STD as c++ 20 module
+        # gcc-15 g++-15 libstdc++-15-dev
         # SDL dependencies for ubuntu
         build-essential git make
-        pkg-config cmake ninja-build gnome-desktop-testing libasound2-dev libpulse-dev
+        # cmake # This one is outdated on Ubuntu 24, use a custom build install instead
+        pkg-config ninja-build gnome-desktop-testing libasound2-dev libpulse-dev
         libaudio-dev libfribidi-dev
-        # For Vcpkg
-        python3.12-venv
+        # For Vcpkg, install the default package of the current Ubuntu version
+        python3-venv
         # For Vcpkg:SDL-shadercross:libxcrypt
         autoconf autoconf-archive automake libtool
         # libjack-dev (required by SDL but conflict with jack2 by chuck)
@@ -213,9 +216,14 @@ setup_vcpkg(){
 
     cd $SCRIPTDIR
     echo "Installing Vcpkg..."
-    git clone --branch "2026.06.01" https://github.com/microsoft/vcpkg
+    mkdir ./vcpkg
+    cd ./vcpkg
+    git clone "https://github.com/microsoft/vcpkg" .
+    git fetch
+    git checkout "2026.06.24"
     $SCRIPTDIR/vcpkg/bootstrap-vcpkg.sh
     $SCRIPTDIR/vcpkg/vcpkg install "${COMMON_SETTINGS[@]}" || exit $?
+    $SCRIPTDIR/vcpkg/vcpkg list
     cd $SCRIPTDIR
 }
 
@@ -281,8 +289,8 @@ build(){
     local CMAKE_CONFIG="$1"
     local CMAKE_DIR="$2"
     local BUILD_DIR="$3"
-    local C_COMPILER="clang-21"
-    local CXX_COMPILER="clang++-21"
+    local C_COMPILER="clang"
+    local CXX_COMPILER="clang++"
     if [ "$OSTYPE" = "msys" ]; then
         C_COMPILER="clang"
         CXX_COMPILER="clang++"
@@ -328,20 +336,22 @@ compile_shaders(){
     if [ "$OSTYPE" = "linux-gnu" ]; then
         VCPKG_OS="x64-linux"
     fi
-    local SDL_SHADER_CROSS_DIR="$SCRIPTDIR/vcpkg_installed/$VCPKG_OS/tools/sdl3-shadercross"
-    local SDL_SHADER_CROSS_EXE="$SDL_SHADER_CROSS_DIR/shadercross"
-    local SPIRV_DLL="$SCRIPTDIR/build/external/spirv_cross/src/spirv_cross-build/spirv-cross-c-shared.dll"
-    local SDL3_DLL="$SCRIPTDIR/build/external/sdl3/src/sdl3-build/SDL3.dll"
-    local DXC_DLL="$SCRIPTDIR/build/external/dxc/bin/x64/dxcompiler.dll"
-    cp -rf $SPIRV_DLL $SDL3_DLL $DXC_DLL $SDL_SHADER_CROSS_DIR
-    mkdir -p $SCRIPTDIR/resources/shaders_compiled/
-    cd $SCRIPTDIR/resources/shaders_compiled/
-    for file in $SCRIPTDIR/shaders/*.hlsl; do
+    local SHADER_SLANG_DIR="$SCRIPTDIR/vcpkg_installed/$VCPKG_OS/tools/shader-slang"
+    local SHADER_SLANG_EXE="$SHADER_SLANG_DIR/slangc"
+    local SHADER_COMPILE_DIR="$SCRIPTDIR/resources/shaders_compiled/"
+    mkdir -p $SHADER_COMPILE_DIR
+    for file in $SCRIPTDIR/shaders/*.slang; do
         if [ -f "$file" ]; then
             local FILENAME=$((basename "$file") || exit $?)
-            # ($SDL_SHADER_CROSS_EXE "$file" -o ./"$FILENAME".msl -I $SCRIPTDIR/shaders/include) || exit $?
-            # ($SDL_SHADER_CROSS_EXE "$file" -o ./"$FILENAME".dxil -I $SCRIPTDIR/shaders/include) || exit $?
-            ($SDL_SHADER_CROSS_EXE "$file" -o ./"$FILENAME".spv -I $SCRIPTDIR/shaders/include) || exit $? # only support vulkan for now
+            local OUT_FILE="$SHADER_COMPILE_DIR/$FILENAME.spv"
+            ($SHADER_SLANG_EXE \
+                "$file" -I $SCRIPTDIR/shaders/include \
+                -target spirv -profile spirv_1_0 \
+                -o $OUT_FILE) || exit $? # only support vulkan for now
+            if [ ! -s "$OUT_FILE" ]; then
+                echo "Error: Output file $OUT_FILE was not generated!" >&2
+                exit 1
+            fi
         fi
     done
     echo "Finished compiling shaders ..."

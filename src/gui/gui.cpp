@@ -1,13 +1,15 @@
 module;
 // Dependencies
-#define IMGUI_DEFINE_MATH_OPERATORS
-#include <imgui_internal.h>
+#include <vulkan/vulkan.hpp>
 #include <imgui.h>
 #include <backends/imgui_impl_sdl3.h>
-#include <backends/imgui_impl_sdlgpu3.h>
+#include <backends/imgui_impl_vulkan.h>
+#include <SDL3/SDL.h>
+#include <volk.h>
 
 // C++ standard
 #include <string>
+#include <vector>
 
 module gui;
 
@@ -20,6 +22,7 @@ import network;
 import interact;
 // For testing audio loop
 import audio.manager;
+import vk.utils;
 
 #define FONT_PATH           "./resources/font/"
 #define FONT_DEFAULT        FONT_PATH "NotoSans-Regular.ttf"
@@ -41,17 +44,19 @@ void Gui::_set_timer(std::string const &_text)
 #endif
 }
 
-bool Gui::_init(SDL_Window* _window, SDL_GPUDevice* _gpu_device)
+bool Gui::_init(SDL_Window* _window)
 {
     if (!_window) {
         Utils::debug_printf("_init(): Invalid SDL window");
         return false;
     }
-    if (!_gpu_device) {
-        Utils::debug_printf("_init(): Invalid SDL GPU device");
-        return false;
-    }
     LanguageManager::_get_singleton()._lang_try_load();
+
+    // Create Framebuffers
+    int w, h;
+    SDL_GetWindowSize(_window, &w, &h);
+    ImGui_ImplVulkanH_Window* wd = &VkRenderer::_get_singleton().g_MainWindowData;
+    this->_setup_vulkan_window(w, h);
 
     // Setup Dear ImGui context
     IMGUI_CHECKVERSION();
@@ -74,13 +79,23 @@ bool Gui::_init(SDL_Window* _window, SDL_GPUDevice* _gpu_device)
 
     // Setup Platform/Renderer backends
     ImGui_ImplSDL3_InitForSDLGPU(_window);
-    ImGui_ImplSDLGPU3_InitInfo init_info = {};
-    init_info.Device = _gpu_device;
-    init_info.ColorTargetFormat = SDL_GetGPUSwapchainTextureFormat(_gpu_device, _window);
-    init_info.MSAASamples = SDL_GPU_SAMPLECOUNT_1;                      // Only used in multi-viewports mode.
-    init_info.SwapchainComposition = SDL_GPU_SWAPCHAINCOMPOSITION_SDR;  // Only used in multi-viewports mode.
-    init_info.PresentMode = SDL_GPU_PRESENTMODE_VSYNC;
-    ImGui_ImplSDLGPU3_Init(&init_info);
+    ImGui_ImplVulkan_InitInfo init_info = {};
+    init_info.ApiVersion = VK_API_VERSION_1_3;              // Pass in your value of VkApplicationInfo::apiVersion, otherwise will default to header version.
+    init_info.Instance = *VkRenderer::_get_singleton().g_Instance;
+    init_info.PhysicalDevice = *VkRenderer::_get_singleton().g_PhysicalDevice;
+    init_info.Device = *VkRenderer::_get_singleton().g_Device;
+    init_info.QueueFamily = VkRenderer::_get_singleton().g_QueueFamily;
+    init_info.Queue = *VkRenderer::_get_singleton().g_Queue;
+    init_info.PipelineCache = *VkRenderer::_get_singleton().g_PipelineCache;
+    init_info.DescriptorPool = *VkRenderer::_get_singleton().g_DescriptorPool;
+    init_info.MinImageCount = VkRenderer::_get_singleton().g_MinImageCount;
+    init_info.ImageCount = wd->ImageCount;
+    init_info.Allocator = VkRenderer::_get_singleton().g_Allocator;
+    init_info.PipelineInfoMain.RenderPass = wd->RenderPass;
+    init_info.PipelineInfoMain.Subpass = 0;
+    init_info.PipelineInfoMain.MSAASamples = VK_SAMPLE_COUNT_1_BIT;
+    init_info.CheckVkResultFn = VkUtils::check_vk_result;
+    ImGui_ImplVulkan_Init(&init_info);
 
     // Load Fonts at size 30.0f
     ImFont* font = io.Fonts->AddFontFromFileTTF(FONT_DEFAULT, 30.0f);
@@ -96,9 +111,11 @@ void Gui::_deinit()
     // Unsubscribe from event manager
     this->_disconnect_events();
 
+    VkRenderer::_get_singleton().g_Device.waitIdle();;
+    ImGui_ImplVulkan_Shutdown();
     ImGui_ImplSDL3_Shutdown();
-    ImGui_ImplSDLGPU3_Shutdown();
     ImGui::DestroyContext();
+    this->_cleanup_vulkan_window();
 }
 
 void Gui::_connect_events()
@@ -116,10 +133,34 @@ void Gui::_event_sdl(SDL_Event const &_event)
     ImGui_ImplSDL3_ProcessEvent(&_event);
 }
 
-void Gui::_construct_frame(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture* _swapchain_texture)
+void Gui::_construct_frame(SDL_Window* _window)
 {
+    // [If using SDL_MAIN_USE_CALLBACKS: all code below would likely be your SDL_AppIterate() function]
+    if (SDL_GetWindowFlags(_window) & SDL_WINDOW_MINIMIZED) {
+        SDL_Delay(10);
+        return;
+    }
+
+    // Resize swap chain?
+    int fb_width, fb_height;
+    SDL_GetWindowSize(_window, &fb_width, &fb_height);
+    ImGui_ImplVulkanH_Window* wd = &VkRenderer::_get_singleton().g_MainWindowData;
+    if (fb_width > 0 && fb_height > 0 && (VkRenderer::_get_singleton().g_SwapChainRebuild || wd->Width != fb_width || wd->Height != fb_height)) {
+        ImGui_ImplVulkan_SetMinImageCount(VkRenderer::_get_singleton().g_MinImageCount);
+        ImGui_ImplVulkanH_CreateOrResizeWindow(
+            *VkRenderer::_get_singleton().g_Instance,
+            *VkRenderer::_get_singleton().g_PhysicalDevice,
+            *VkRenderer::_get_singleton().g_Device, wd,
+            VkRenderer::_get_singleton().g_QueueFamily,
+            VkRenderer::_get_singleton().g_Allocator, fb_width, fb_height,
+            VkRenderer::_get_singleton().g_MinImageCount, 0
+        );
+        wd->FrameIndex = 0;
+        VkRenderer::_get_singleton().g_SwapChainRebuild = false;
+    }
+
     // Start the Dear ImGui frame
-    ImGui_ImplSDLGPU3_NewFrame();
+    ImGui_ImplVulkan_NewFrame();
     ImGui_ImplSDL3_NewFrame();
     ImGui::NewFrame();
 
@@ -130,23 +171,9 @@ void Gui::_construct_frame(SDL_GPUCommandBuffer* _command_buffer, SDL_GPUTexture
 
     ImDrawData* draw_data = ImGui::GetDrawData();
     const bool is_minimized = (draw_data->DisplaySize.x <= 0.0f || draw_data->DisplaySize.y <= 0.0f);
-    if (_swapchain_texture != nullptr && !is_minimized) {
-        // GUI will have it's own render pass
-        SDL_GPUColorTargetInfo target_info = {};
-        target_info.texture = _swapchain_texture;
-        target_info.clear_color = SDL_FColor{0.0f, 0.0f, 0.0f, 1.00f};
-        target_info.load_op = SDL_GPU_LOADOP_LOAD; // Load previous pass instead of clearing, GUI must not clear background
-        target_info.store_op = SDL_GPU_STOREOP_STORE;
-        target_info.mip_level = 0;
-        target_info.layer_or_depth_plane = 0;
-        target_info.cycle = false;
-
-        // This is mandatory: call ImGui_ImplSDLGPU3_PrepareDrawData() to upload the vertex/index buffer!
-        ImGui_ImplSDLGPU3_PrepareDrawData(draw_data, _command_buffer);
-        SDL_GPURenderPass* render_pass = SDL_BeginGPURenderPass(_command_buffer, &target_info, 1, nullptr);
-        // Render ImGui
-        ImGui_ImplSDLGPU3_RenderDrawData(draw_data, _command_buffer, render_pass);
-        SDL_EndGPURenderPass(render_pass);
+    if (!is_minimized) {
+        this->_frame_render(draw_data);
+        this->_frame_present();
     }
 }
 
@@ -237,3 +264,167 @@ void Gui::_find_menu()
     }
 }
 
+void Gui::_setup_vulkan_window(int width, int height)
+{
+    ImGui_ImplVulkan_LoadFunctions(VK_API_VERSION_1_3, [](const char* function_name, void*) {
+        return vkGetInstanceProcAddr(*VkRenderer::_get_singleton().g_Instance, function_name);
+    });
+    // Check for WSI support
+    VkBool32 res;
+    ImGui_ImplVulkanH_Window* wd = &VkRenderer::_get_singleton().g_MainWindowData;
+    vkGetPhysicalDeviceSurfaceSupportKHR(
+        *VkRenderer::_get_singleton().g_PhysicalDevice,
+        VkRenderer::_get_singleton().g_QueueFamily, wd->Surface, &res);
+    if (res != VK_TRUE)
+    {
+        fprintf(stderr, "Error no WSI support on physical device 0\n");
+        exit(-1);
+    }
+
+    // Select Surface Format
+    const VkFormat requestSurfaceImageFormat[] = { VK_FORMAT_B8G8R8A8_UNORM, VK_FORMAT_R8G8B8A8_UNORM, VK_FORMAT_B8G8R8_UNORM, VK_FORMAT_R8G8B8_UNORM };
+    const VkColorSpaceKHR requestSurfaceColorSpace = VK_COLORSPACE_SRGB_NONLINEAR_KHR;
+    wd->SurfaceFormat = ImGui_ImplVulkanH_SelectSurfaceFormat(
+        *VkRenderer::_get_singleton().g_PhysicalDevice,
+        wd->Surface, requestSurfaceImageFormat,
+        (size_t)IM_COUNTOF(requestSurfaceImageFormat), requestSurfaceColorSpace
+    );
+
+    // Select Present Mode
+    std::vector<VkPresentModeKHR> present_modes;
+    if (VkRenderer::_get_singleton().g_FPS_uncap) {
+        // Unlimited frame rate (FPS)
+        present_modes = {VK_PRESENT_MODE_MAILBOX_KHR, VK_PRESENT_MODE_IMMEDIATE_KHR, VK_PRESENT_MODE_FIFO_KHR};
+    } else {
+        // Frame rate (FPS) capped at monitor refresh rate
+        present_modes = {VK_PRESENT_MODE_FIFO_KHR};
+    }
+    wd->PresentMode = ImGui_ImplVulkanH_SelectPresentMode(
+        *VkRenderer::_get_singleton().g_PhysicalDevice,
+        wd->Surface, present_modes.data(), present_modes.size()
+    );
+    //printf("[vulkan] Selected PresentMode = %d\n", wd->PresentMode);
+
+    // Create SwapChain, RenderPass, Framebuffer, etc.
+    IM_ASSERT(VkRenderer::_get_singleton().g_MinImageCount >= 2);
+    ImGui_ImplVulkanH_CreateOrResizeWindow(
+        *VkRenderer::_get_singleton().g_Instance,
+        *VkRenderer::_get_singleton().g_PhysicalDevice,
+        *VkRenderer::_get_singleton().g_Device, wd,
+        VkRenderer::_get_singleton().g_QueueFamily,
+        VkRenderer::_get_singleton().g_Allocator, width, height,
+        VkRenderer::_get_singleton().g_MinImageCount, 0
+    );
+}
+
+void Gui::_cleanup_vulkan_window()
+{
+    ImGui_ImplVulkanH_Window* wd = &VkRenderer::_get_singleton().g_MainWindowData;
+    ImGui_ImplVulkanH_DestroyWindow(
+        *VkRenderer::_get_singleton().g_Instance,
+        *VkRenderer::_get_singleton().g_Device, wd,
+        VkRenderer::_get_singleton().g_Allocator
+    );
+    vkDestroySurfaceKHR(
+        *VkRenderer::_get_singleton().g_Instance, wd->Surface,
+        VkRenderer::_get_singleton().g_Allocator
+    );
+}
+
+void Gui::_frame_render(ImDrawData* draw_data)
+{
+    ImGui_ImplVulkanH_Window* wd = &VkRenderer::_get_singleton().g_MainWindowData;
+    VkSemaphore image_acquired_semaphore  = wd->FrameSemaphores[wd->SemaphoreIndex].ImageAcquiredSemaphore;
+    VkSemaphore render_complete_semaphore = wd->FrameSemaphores[wd->SemaphoreIndex].RenderCompleteSemaphore;
+    VkResult err = vkAcquireNextImageKHR(
+        *VkRenderer::_get_singleton().g_Device, wd->Swapchain, UINT64_MAX,
+        image_acquired_semaphore, VK_NULL_HANDLE, &wd->FrameIndex
+    );
+    if (err == VK_ERROR_OUT_OF_DATE_KHR || err == VK_SUBOPTIMAL_KHR)
+        VkRenderer::_get_singleton().g_SwapChainRebuild = true;
+    if (err == VK_ERROR_OUT_OF_DATE_KHR)
+        return;
+    if (err != VK_SUBOPTIMAL_KHR)
+        VkUtils::check_vk_result(err);
+
+    ImGui_ImplVulkanH_Frame* fd = &wd->Frames[wd->FrameIndex];
+    {
+        err = vkWaitForFences(*VkRenderer::_get_singleton().g_Device, 1, &fd->Fence, VK_TRUE, UINT64_MAX);    // wait indefinitely instead of periodically checking
+        VkUtils::check_vk_result(err);
+
+        err = vkResetFences(*VkRenderer::_get_singleton().g_Device, 1, &fd->Fence);
+        VkUtils::check_vk_result(err);
+    }
+    {
+        err = vkResetCommandPool(*VkRenderer::_get_singleton().g_Device, fd->CommandPool, 0);
+        VkUtils::check_vk_result(err);
+        VkCommandBufferBeginInfo info = {};
+        info.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
+        info.flags |= VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
+        err = vkBeginCommandBuffer(fd->CommandBuffer, &info);
+        VkUtils::check_vk_result(err);
+    }
+    {
+        VkRenderPassBeginInfo info = {};
+        info.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
+        info.renderPass = wd->RenderPass;
+        info.framebuffer = fd->Framebuffer;
+        info.renderArea.extent.width = wd->Width;
+        info.renderArea.extent.height = wd->Height;
+        info.clearValueCount = 1;
+        info.pClearValues = &wd->ClearValue;
+        vkCmdBeginRenderPass(fd->CommandBuffer, &info, VK_SUBPASS_CONTENTS_INLINE);
+    }
+
+    // Draw custom stuff (a triangle) here, before imgui draw
+    // [1] Bind pipeline
+    // [2] Bind vertex/index buffers
+    // [3] draw call
+    VkRenderer::_get_singleton()._render(fd->CommandBuffer);
+
+    // Record dear imgui primitives into command buffer
+    ImGui_ImplVulkan_RenderDrawData(draw_data, fd->CommandBuffer);
+
+    // Submit command buffer
+    vkCmdEndRenderPass(fd->CommandBuffer);
+    {
+        VkPipelineStageFlags wait_stage = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
+        VkSubmitInfo info = {};
+        info.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
+        info.waitSemaphoreCount = 1;
+        info.pWaitSemaphores = &image_acquired_semaphore;
+        info.pWaitDstStageMask = &wait_stage;
+        info.commandBufferCount = 1;
+        info.pCommandBuffers = &fd->CommandBuffer;
+        info.signalSemaphoreCount = 1;
+        info.pSignalSemaphores = &render_complete_semaphore;
+
+        err = vkEndCommandBuffer(fd->CommandBuffer);
+        VkUtils::check_vk_result(err);
+        err = vkQueueSubmit(*VkRenderer::_get_singleton().g_Queue, 1, &info, fd->Fence);
+        VkUtils::check_vk_result(err);
+    }
+}
+
+void Gui::_frame_present()
+{
+    if (VkRenderer::_get_singleton().g_SwapChainRebuild)
+        return;
+    ImGui_ImplVulkanH_Window* wd = &VkRenderer::_get_singleton().g_MainWindowData;
+    VkSemaphore render_complete_semaphore = wd->FrameSemaphores[wd->SemaphoreIndex].RenderCompleteSemaphore;
+    VkPresentInfoKHR info = {};
+    info.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
+    info.waitSemaphoreCount = 1;
+    info.pWaitSemaphores = &render_complete_semaphore;
+    info.swapchainCount = 1;
+    info.pSwapchains = &wd->Swapchain;
+    info.pImageIndices = &wd->FrameIndex;
+    VkResult err = vkQueuePresentKHR(*VkRenderer::_get_singleton().g_Queue, &info);
+    if (err == VK_ERROR_OUT_OF_DATE_KHR || err == VK_SUBOPTIMAL_KHR)
+        VkRenderer::_get_singleton().g_SwapChainRebuild = true;
+    if (err == VK_ERROR_OUT_OF_DATE_KHR)
+        return;
+    if (err != VK_SUBOPTIMAL_KHR)
+        VkUtils::check_vk_result(err);
+    wd->SemaphoreIndex = (wd->SemaphoreIndex + 1) % wd->SemaphoreCount; // Now we can use the next set of semaphores
+}

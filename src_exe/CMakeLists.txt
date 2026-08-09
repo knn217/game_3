@@ -20,7 +20,7 @@ target_sources(${GAME_EXE} PRIVATE
     ${CMAKE_SOURCE_DIR}/src_exe/main.cpp
     )
 target_compile_definitions(${GAME_EXE} PRIVATE
-    IMGUI_DISABLE_DEFAULT_FONT
+    ${DEP_DEFINITIONS}
     )
 target_compile_options(${GAME_EXE} PRIVATE
     # -Werror

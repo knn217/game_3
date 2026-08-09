@@ -6,7 +6,6 @@ module;
 export module app;
 
 import singleton;
-import renderer;
 import gui;
 
 using tsl_set = tsl::ordered_set<std::int32_t,
@@ -30,14 +29,12 @@ protected:
     std::size_t _get_kb_index(std::int32_t const &_kb_id);
     void _event_sdl(SDL_Event &event);
     void _event_app(SDL_Event &event);
-    void _render_on() { this->_renderer._setup(); }
-    void _render_off() { this->_renderer._release(); }
+    void _render_on() { /*this->_renderer._setup();*/ }
+    void _render_off() { /*this->_renderer._release();*/ }
     void _exit() { this->_done = true; }
 private:
     SDL_WindowFlags _window_flags{};
     SDL_Window* _window = nullptr;
-    SDL_GPUDevice* _gpu_device = nullptr;
-    Renderer _renderer{};
     Gui _gui{};
     bool _done{false}, _fullscreen{false}, _wait_mode{false};
     std::uint8_t _fps = 60; // if fps = 0 -> uncap

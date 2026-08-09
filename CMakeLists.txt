@@ -1,4 +1,20 @@
-cmake_minimum_required(VERSION 3.13)
+cmake_minimum_required(VERSION 3.30...4.4)
+
+# either set the experimental gate here or via CLI
+if( NOT CMAKE_EXPERIMENTAL_CXX_IMPORT_STD )
+    if( ${CMAKE_VERSION} VERSION_GREATER_EQUAL 4.4 )
+        set(CMAKE_EXPERIMENTAL_CXX_IMPORT_STD f35a9ac6-8463-4d38-8eec-5d6008153e7d)
+    elseif( ${CMAKE_VERSION} VERSION_GREATER_EQUAL 4.3 )
+        set(CMAKE_EXPERIMENTAL_CXX_IMPORT_STD 451f2fe2-a8a2-47c3-bc32-94786d8fc91b)
+    elseif( ${CMAKE_VERSION} VERSION_GREATER_EQUAL 4.2 )
+        set(CMAKE_EXPERIMENTAL_CXX_IMPORT_STD d0edc3af-4c50-42ea-a356-e2862fe7a444)
+    elseif( ${CMAKE_VERSION} VERSION_GREATER_EQUAL 4.0 )
+        set(CMAKE_EXPERIMENTAL_CXX_IMPORT_STD 1942b4fa-b2c5-4546-9385-83f254070067)
+	elseif( ${CMAKE_VERSION} VERSION_GREATER_EQUAL 3.30 )
+        set(CMAKE_EXPERIMENTAL_CXX_IMPORT_STD 0e5b6991-d74f-4b3d-a41c-cf096e0b2508)
+    endif()
+endif()
+
 # =================================================================================
 # Call project here, ${CMAKE_SOURCE_DIR} will point to this dir
 project(game_3)
@@ -11,9 +27,12 @@ set(CMAKE_CXX_SCAN_FOR_MODULES ON)
 # Include toolchain files to find packages
 # include(${CMAKE_SOURCE_DIR}/build/conan/conandeps_legacy.cmake)
 # include(${CMAKE_SOURCE_DIR}/vcpkg/scripts/buildsystems/vcpkg.cmake)
-find_package(GameNetworkingSockets CONFIG REQUIRED)
-find_package(FlatBuffers CONFIG REQUIRED)
-find_package(SDL3_shadercross CONFIG REQUIRED)
+find_package(GameNetworkingSockets REQUIRED)
+find_package(FlatBuffers REQUIRED)
+find_package(Vulkan REQUIRED)
+find_package(volk REQUIRED)
+find_package(vk-bootstrap REQUIRED)
+find_package(VulkanHeaders CONFIG)
 
 # Ignore legacy syntax
 # set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fmodules")
@@ -97,6 +116,10 @@ FetchContent_Declare(atomic_queue
     GIT_REPOSITORY https://github.com/max0x7ba/atomic_queue.git
     GIT_TAG        bce850fdce9010db3111e79bfe45040d42c678b1
 )
+FetchContent_Declare(vma_hpp # Temporary: use fetchcontent to get vma hpp, since Vcpkg is not updated to version 3.4
+    GIT_REPOSITORY https://github.com/YaaZ/VulkanMemoryAllocator-Hpp.git
+    GIT_TAG        d3787b02e7cb22014531ac641a0984bd4d3758d2 # v3.4.0
+)
 
 # Set custom args for dependencies
 set(SDL_STATIC ON CACHE BOOL "" FORCE)
@@ -129,6 +152,7 @@ FetchContent_MakeAvailable(
     # cycfi_q
     tonic
     subprocess
+    vma_hpp
     # input_lite
     # googletest
 )
@@ -144,6 +168,22 @@ FetchContent_MakeAvailable(
 # set(RATS_SHARED_LIBRARY OFF CACHE BOOL "" FORCE)
 # set(RATS_STATIC_LIBRARY ON CACHE BOOL "" FORCE)
 # FetchContent_MakeAvailable(librats)
+
+# =================================================================================
+# manually create vulkan-hpp module target if it was not previously provided
+# if( NOT TARGET Vulkan::HppModule )
+#     add_library( Vulkan-HppModule OBJECT )
+#     add_library( Vulkan::HppModule ALIAS Vulkan-HppModule )
+#     target_sources( Vulkan-HppModule PUBLIC
+#         FILE_SET CXX_MODULES
+#         BASE_DIRS ${Vulkan_INCLUDE_DIR}
+#         FILES
+#             ${Vulkan_INCLUDE_DIR}/vulkan/vulkan.cppm
+#             ${Vulkan_INCLUDE_DIR}/vulkan/vulkan_video.cppm)
+#     target_compile_features( Vulkan-HppModule PUBLIC cxx_std_23 )
+#     set_target_properties( Vulkan-HppModule PROPERTIES CXX_MODULE_STD ON )
+#     target_include_directories( Vulkan-HppModule PUBLIC ${Vulkan_INCLUDE_DIR} )
+# endif()
 
 # =================================================================================
 # Create common functions
@@ -191,6 +231,7 @@ file(GLOB_RECURSE DEP_SOURCES CONFIGURE_DEPENDS
     ${imgui_SOURCE_DIR}/imgui_widgets.cpp
     ${imgui_SOURCE_DIR}/backends/imgui_impl_sdl3.cpp
     ${imgui_SOURCE_DIR}/backends/imgui_impl_sdlgpu3.cpp
+    ${imgui_SOURCE_DIR}/backends/imgui_impl_vulkan.cpp
     ${imgui_SOURCE_DIR}/misc/cpp/imgui_stdlib.cpp
     )
 
@@ -211,6 +252,7 @@ set(DEP_INCLUDE_DIRS
     ${thread-pool_SOURCE_DIR}/include
     ${gns_SOURCE_DIR}/include
     ${subprocess_SOURCE_DIR}
+    ${vma_hpp_SOURCE_DIR}/include
     )
 
 set(DEP_TARGETS 
@@ -219,8 +261,19 @@ set(DEP_TARGETS
     SDL3::SDL3-static
     SDL3_mixer-static
     GameNetworkingSockets::static
+    Vulkan::Vulkan
+    volk::volk
+    vk-bootstrap::vk-bootstrap
+    # Vulkan::HppModule
+    # VulkanMemoryAllocator-Hpp::VulkanMemoryAllocator-HppModule
     )
 
-# Add subdirectories at the end, so that they can detect the fetched contents
+set(DEP_DEFINITIONS 
+    IMGUI_DISABLE_DEFAULT_FONT
+    VK_NO_PROTOTYPES
+    VULKAN_HPP_NO_EXCEPTIONS
+    )
+
+    # Add subdirectories at the end, so that they can detect the fetched contents
 add_subdirectory(${CMAKE_SOURCE_DIR}/src_exe)
 # add_subdirectory(${CMAKE_SOURCE_DIR}/src_test)
