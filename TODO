@@ -20,6 +20,7 @@ Meshing + raycast hybrid
 - The track 1 synth sounds off, like it goes into an envelope each loop (amp up, then down in later loops), need to investigate
 
 <!-- TODO -->
+- Update Imgui after this PR is merged (to fix the swapchain validation error when uncap FPS): https://github.com/ocornut/imgui/pull/8923
 - Revert this when Vcpkg is ready (Temporary: use fetchcontent to get vma hpp, since Vcpkg is not updated to version 3.4. Earlier versions cannot build with clang c++ 20 modules)
 - Next step: Vulkan bootstrap
 - Learn render graphs (https://github.com/vsg-dev/VulkanSceneGraph.git)
