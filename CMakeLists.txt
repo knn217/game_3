@@ -279,6 +279,7 @@ set(DEP_DEFINITIONS
     IMGUI_DISABLE_DEFAULT_FONT
     VK_NO_PROTOTYPES
     VULKAN_HPP_NO_EXCEPTIONS
+    TINYGLTF3_ENABLE_FS
     )
 
     # Add subdirectories at the end, so that they can detect the fetched contents

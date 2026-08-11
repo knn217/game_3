@@ -1,4 +1,6 @@
 module;
+//  Dependencies
+#include <tiny_gltf_v3.h>
 
 // C++ standard
 #include <filesystem>
@@ -99,7 +101,28 @@ namespace Utils{
     }
 
 
-    std::uint8_t extract_bits(std::uint16_t number, std::uint8_t size, std::uint8_t pos){ return (((1 << size) - 1) & (number >> pos)); }
+    std::uint8_t extract_bits(std::uint16_t number, std::uint8_t size, std::uint8_t pos)
+    {
+        return (((1 << size) - 1) & (number >> pos));
+    }
+
+    bool load_model(tg3_model &_model, const char *_filename) {
+        tg3_parse_options opts;
+        tg3_error_stack errors;
+        tg3_parse_options_init(&opts);
+        tg3_error_stack_init(&errors);
+        tg3_error_code err = tg3_parse_file(&_model, &errors, _filename, 10, &opts);
+        if (TG3_OK != err) {
+            for (uint32_t i = 0; i < errors.count; i++) {
+                fprintf(stderr, "[%d] %s\n", (int)errors.entries[i].severity,
+                        errors.entries[i].message ? errors.entries[i].message : "(null)");
+            }
+        }
+        // ... use model ...
+        // tg3_model_free(&_model);
+        // tg3_error_stack_free(&errors);
+        return true;
+    }
 }
 
 std::size_t get_next_type_id()

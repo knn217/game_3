@@ -1,4 +1,6 @@
 module;
+//  Dependencies
+#include <tiny_gltf_v3.h>
 
 // C++ standard
 #include <filesystem>
@@ -21,6 +23,7 @@ export namespace Utils{
     std::uint8_t extract_bits(std::uint16_t number, std::uint8_t size, std::uint8_t pos);
     FilesVec list_dir_files(std::string const &_dir);
     int stoi_or_zero(std::string const &_string);
+    bool loadModel(tg3_model &_model, const char *_filename);
     template <typename T>
     chrono::steady_clock::time_point yield_time(T _interval, chrono::steady_clock::time_point _last_time)
     {
