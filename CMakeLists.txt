@@ -32,7 +32,8 @@ find_package(FlatBuffers REQUIRED)
 find_package(Vulkan REQUIRED)
 find_package(volk REQUIRED)
 find_package(vk-bootstrap REQUIRED)
-find_package(VulkanHeaders CONFIG)
+find_package(VulkanHeaders REQUIRED)
+find_package(fastgltf REQUIRED)
 
 # Ignore legacy syntax
 # set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fmodules")
@@ -273,6 +274,7 @@ set(DEP_TARGETS
     vk-bootstrap::vk-bootstrap
     # Vulkan::HppModule
     # VulkanMemoryAllocator-Hpp::VulkanMemoryAllocator-HppModule
+    fastgltf::fastgltf
     )
 
 set(DEP_DEFINITIONS 

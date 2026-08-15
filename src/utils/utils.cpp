@@ -1,6 +1,8 @@
 module;
 //  Dependencies
 #include <tiny_gltf_v3.h>
+#include <fastgltf/core.hpp>
+#include <fastgltf/types.hpp>
 
 // C++ standard
 #include <filesystem>
@@ -114,7 +116,7 @@ namespace Utils{
         tg3_error_code err = tg3_parse_file(&_model, &errors, _filename, 10, &opts);
         if (TG3_OK != err) {
             for (uint32_t i = 0; i < errors.count; i++) {
-                fprintf(stderr, "[%d] %s\n", (int)errors.entries[i].severity,
+                Utils::debug_printf("[%d] %s", (int)errors.entries[i].severity,
                         errors.entries[i].message ? errors.entries[i].message : "(null)");
             }
         }
@@ -123,6 +125,51 @@ namespace Utils{
         // tg3_error_stack_free(&errors);
         return true;
     }
+
+    bool load_asset(std::filesystem::path path)
+    {
+        // Creates a Parser instance. Optimally, you should reuse this across loads, but don't use it
+        // across threads. To enable extensions, you have to pass them into the parser's constructor.
+        fastgltf::Parser parser;
+
+        // The GltfDataBuffer class contains static factories which create a buffer for holding the
+        // glTF data. These return Expected<GltfDataBuffer>, which can be checked if an error occurs.
+        // The parser accepts any subtype of GltfDataGetter, which defines an interface for reading
+        // chunks of the glTF file for the Parser to handle. fastgltf provides a few predefined classes
+        // which inherit from GltfDataGetter, so choose whichever fits your usecase the best.
+        auto data = fastgltf::GltfDataBuffer::FromPath(path);
+        if (fastgltf::Error::None != data.error()) {
+            Utils::debug_printf("Load gltf from path (%s) failed with error: (%d)", path.c_str(), data.error());
+            // The file couldn't be loaded, or the buffer could not be allocated.
+            return false;
+        }
+
+        // This loads the glTF file into the gltf object and parses the JSON.
+        // It automatically detects whether this is a JSON-based or binary glTF.
+        // If you know the type, you can also use loadGltfJson or loadGltfBinary.
+        auto asset = parser.loadGltf(data.get(), path.parent_path(), fastgltf::Options::None);
+        if (fastgltf::Error::None != asset.error()) {
+            Utils::debug_printf("Load gltf from path (%s) failed with error: (%d)", path.c_str(), data.error());
+            // Some error occurred while reading the buffer, parsing the JSON, or validating the data.
+            return false;
+        }
+
+        // The glTF 2.0 asset is now ready to be used. Simply call asset.get(), asset.get_if() or
+        // asset-> to get a direct reference to the Asset class. You can then access the glTF data
+        // structures, like, for example, with buffers:
+        for (auto& buffer : asset->buffers) {
+            // Process the buffers.
+        }
+
+        // Optionally, you can now also call the fastgltf::validate method. This will more strictly
+        // enforce the glTF spec and is not needed most of the time, though I would certainly
+        // recommend it in a development environment or when debugging to avoid mishaps.
+
+        // fastgltf::validate(asset.get());
+
+        return true;
+}
+
 }
 
 std::size_t get_next_type_id()
