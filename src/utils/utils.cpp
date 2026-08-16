@@ -126,7 +126,7 @@ namespace Utils{
         return true;
     }
 
-    bool load_asset(std::filesystem::path path)
+    bool load_asset(fastgltf::Asset &_asset, std::filesystem::path path)
     {
         // Creates a Parser instance. Optimally, you should reuse this across loads, but don't use it
         // across threads. To enable extensions, you have to pass them into the parser's constructor.
@@ -154,21 +154,15 @@ namespace Utils{
             return false;
         }
 
-        // The glTF 2.0 asset is now ready to be used. Simply call asset.get(), asset.get_if() or
-        // asset-> to get a direct reference to the Asset class. You can then access the glTF data
-        // structures, like, for example, with buffers:
-        for (auto& buffer : asset->buffers) {
-            // Process the buffers.
-        }
-
         // Optionally, you can now also call the fastgltf::validate method. This will more strictly
         // enforce the glTF spec and is not needed most of the time, though I would certainly
         // recommend it in a development environment or when debugging to avoid mishaps.
 
         // fastgltf::validate(asset.get());
+        _asset = std::move(asset.get());
 
         return true;
-}
+    }
 
 }
 

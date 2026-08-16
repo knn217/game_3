@@ -91,6 +91,14 @@ void VkRenderer::_render(VkCommandBuffer _cmd)
 
 void VkRenderer::_create_vertex_buffer()
 {
+    Utils::load_asset(this->_asset, "./resources/models/Cube/Cube.gltf");
+    // The glTF 2.0 asset is now ready to be used. Simply call asset.get(), asset.get_if() or
+    // asset-> to get a direct reference to the Asset class. You can then access the glTF data
+    // structures, like, for example, with buffers:
+    for (auto& buffer : this->_asset.buffers) {
+        // Process the buffers.
+    }
+
     // Vertex data for a single colored triangle
     const std::vector<Vertex> vertices = {
         {{0.5f, -1, 0.5f}, {1.0f, 0.0f, 0.0f}}, // red

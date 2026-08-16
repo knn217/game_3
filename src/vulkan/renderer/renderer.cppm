@@ -11,6 +11,7 @@ VULKAN_HPP_DEFAULT_DISPATCH_LOADER_DYNAMIC_STORAGE
 #include <glm/glm.hpp>
 #include <backends/imgui_impl_vulkan.h>
 #include <SDL3/SDL.h>
+#include <fastgltf/types.hpp>
 
 // C++ standard
 #include <filesystem>
@@ -81,6 +82,7 @@ private:
     vk::raii::PipelineLayout        _pipeline_layout = nullptr;
     vk::raii::Pipeline              _pipeline = nullptr;
 
+    fastgltf::Asset                 _asset;
     Camera _camera{};
     // bool _camera_changed = false; // Turns out uniform buffer does not persist in SDL GPU design
 };
