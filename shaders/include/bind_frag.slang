@@ -6,19 +6,19 @@ module BindFrag;
 public struct FragUniforms
 {
     public float2 resolution;
-    public float2 _pad0;
+    // public float2 _pad0;
 
     public float3 cameraPos;
-    public float  _pad1;
+    // public float  _pad1;
 
     public float3 cameraDir;
-    public float  _pad2;
+    // public float  _pad2;
 
     public float3 cameraRight;
-    public float  _pad3;
+    // public float  _pad3;
 
     public float3 cameraUp;
-    public float  _pad4;
+    // public float  _pad4;
 };
 
 // Bind constant buffer using Slang layout attributes.
