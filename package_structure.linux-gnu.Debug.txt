@@ -22,8 +22,16 @@
     │   ├── memmap/
     │   │   └── EN_default.json
     │   └── VIET.json
+    ├── models/
+    │   ├── box01.glb
+    │   └── Cube/
+    │       ├── Cube_BaseColor.png
+    │       ├── Cube.bin
+    │       ├── Cube.gltf
+    │       ├── Cube_MetallicRoughness.png
+    │       └── README.md
     └── shaders_compiled/
         ├── RawTriangle.vert.slang.spv
         └── SolidColor.frag.slang.spv
 
-12 directories, 15 files
+14 directories, 21 files
