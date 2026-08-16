@@ -4,7 +4,7 @@
 
 // In Slang, structs auto-align to std140/std430 scalar rules.
 // You can keep explicit fields or omit pads if you prefer Slang's struct layout engine.
-public struct FragUniforms
+export __extern_cpp public struct FragUniforms
 {
     public float2 resolution;
     // public float2 _pad0;

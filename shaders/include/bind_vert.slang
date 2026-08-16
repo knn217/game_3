@@ -2,7 +2,7 @@
 // module BindVert;
 #pragma once
 
-public struct VertUniforms
+export __extern_cpp public struct VertUniforms
 {
     public float4x4 viewProjection;
 };
@@ -12,14 +12,14 @@ public struct VertUniforms
 public ConstantBuffer<VertUniforms> vertUniforms;
 
 // Vertex input structure
-public struct Vertex
+export __extern_cpp public struct Vertex
 {
     public float3 pos : POSITION0;
     // public uint colorId : TEXCOORD0;
 };
 
 // Shader output / material data structure
-public struct ColorData
+export __extern_cpp public struct ColorData
 {
     public float4 colorRgba;
 };
