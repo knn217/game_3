@@ -30,6 +30,7 @@ void clean_track_audio(MIX_Track *_track) {
     if (audio_ptr){
         Utils::debug_printf("Track has valid adio, destroying audio too");
         MIX_DestroyAudio(audio_ptr); // Destroy audio too, this count as leak if not cleaned
+        Utils::debug_printf("Audio destroyed");
     }
 }
 
@@ -38,6 +39,7 @@ void clean_track_audstream(MIX_Track *_track) {
     if (audio_stream){
         Utils::debug_printf("Track has valid adio stream, destroying audio stream too");
         SDL_DestroyAudioStream(audio_stream); // Destroy audio stream too, this count as leak if not cleaned
+        Utils::debug_printf("Audio stream destroyed");
     }
 }
 
