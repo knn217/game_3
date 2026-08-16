@@ -1,5 +1,6 @@
 // BindVert.slang
-module BindVert;
+// module BindVert;
+#pragma once
 
 public struct VertUniforms
 {

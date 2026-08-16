@@ -1,5 +1,6 @@
 // BindFrag.slang
-module BindFrag;
+// module BindFrag;
+#pragma once
 
 // In Slang, structs auto-align to std140/std430 scalar rules.
 // You can keep explicit fields or omit pads if you prefer Slang's struct layout engine.
