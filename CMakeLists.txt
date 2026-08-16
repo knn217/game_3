@@ -192,8 +192,7 @@ FetchContent_MakeAvailable(
 # endif()
 
 # =================================================================================
-# Create common functions
-function(gen_language_flatbuf TARGET)
+if(NOT TARGET language_fbs)
     set(SCHEMA ${CMAKE_SOURCE_DIR}/src/language/language.fbs)
     set(GEN_DIR   ${CMAKE_SOURCE_DIR}/src/language/generated/)
     set(GEN_HEADER ${GEN_DIR}/language_generated.h)
@@ -212,13 +211,9 @@ function(gen_language_flatbuf TARGET)
         DEPENDS ${SCHEMA}
         COMMENT "Generating FlatBuffers for ${SCHEMA}"
     )
-    # Add dependency to ensure faltc run before building the input TARGET
-    if(NOT TARGET language_fbs)
-        add_custom_target(language_fbs DEPENDS ${GEN_HEADER})
-    endif()
-    # add_dependencies(language_fbs flatbuffers)
-    add_dependencies(${TARGET} language_fbs)
-endfunction()
+    add_custom_target(language_fbs DEPENDS ${GEN_HEADER})
+endif()
+# =================================================================================
 
 # Setup target source
 file(GLOB_RECURSE PROJECT_SOURCES CONFIGURE_DEPENDS 
