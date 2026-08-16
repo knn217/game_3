@@ -28,6 +28,7 @@ target_compile_options(${GAME_EXE} PRIVATE
 
 # Generate language flatbuf with flatc before building this target
 add_dependencies(${GAME_EXE} language_fbs) # Add dependency to ensure flatc generate header before building ${GAME_EXE}
+add_dependencies(${GAME_EXE} slangc_header) # Add dependency to ensure slangc generate header before building ${GAME_EXE}
 
 # include
 target_include_directories(${GAME_EXE} PRIVATE 

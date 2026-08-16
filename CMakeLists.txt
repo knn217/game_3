@@ -212,6 +212,31 @@ if(NOT TARGET language_fbs)
         COMMENT "Generating FlatBuffers for ${SCHEMA}"
     )
     add_custom_target(language_fbs DEPENDS ${GEN_HEADER})
+    message("Generated flatc header")
+endif()
+# =================================================================================
+if(NOT TARGET slangc_header)
+    file(GLOB CONFIGURE_DEPENDS SLANG_SOURCES "${CMAKE_SOURCE_DIR}/shaders/*.slang")
+    set(GEN_DIR   ${CMAKE_SOURCE_DIR}/src/shader/)
+    set(GEN_HEADER ${GEN_DIR}/types.h)
+
+    if(UNIX)
+        set(SLANGC_EXE ${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/tools/flatbuffers/slangc)
+    elseif(WIN32)
+        set(SLANGC_EXE ${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/tools/flatbuffers/slangc.exe)
+    endif()
+    add_custom_command(
+        OUTPUT ${GEN_HEADER}
+        COMMAND ${SLANGC_EXE}
+                ${SLANG_SOURCES}
+                -target c-header
+                -o ${GEN_DIR}
+        DEPENDS ${SLANG_SOURCES}
+        COMMENT "Generating unified ShaderTypes.h from Slang sources"
+        VERBATIM
+    )
+    add_custom_target(slangc_header DEPENDS "${GEN_DIR}")
+    message("Generated slangc header")
 endif()
 # =================================================================================
 

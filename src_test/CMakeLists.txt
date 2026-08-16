@@ -35,6 +35,7 @@ target_compile_options(${TEST_EXE} PRIVATE
 
 # Generate language flatbuf with flatc before building this target
 add_dependencies(${TEST_EXE} language_fbs) # Add dependency to ensure flatc generate header before building ${TEST_EXE}
+add_dependencies(${TEST_EXE} slangc_header) # Add dependency to ensure slangc generate header before building ${TEST_EXE}
 
 # include
 target_include_directories(${TEST_EXE} PRIVATE 
