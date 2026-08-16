@@ -1,5 +1,6 @@
 build/
 src/language/generated/
+src/shader/types.h
 resources/input
 resources/language/memmap/
 resources/shaders_compiled

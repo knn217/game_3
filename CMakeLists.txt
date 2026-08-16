@@ -216,26 +216,31 @@ if(NOT TARGET language_fbs)
 endif()
 # =================================================================================
 if(NOT TARGET slangc_header)
-    file(GLOB CONFIGURE_DEPENDS SLANG_SOURCES "${CMAKE_SOURCE_DIR}/shaders/*.slang")
+    file(GLOB_RECURSE SLANG_SOURCES CONFIGURE_DEPENDS
+        ${CMAKE_SOURCE_DIR}/shaders/bind_*.slang
+        )
+    # Print the list of matched files during CMake configuration
+    message(STATUS "Matched Slang sources: ${SLANG_SOURCES}")
     set(GEN_DIR   ${CMAKE_SOURCE_DIR}/src/shader/)
     set(GEN_HEADER ${GEN_DIR}/types.h)
 
     if(UNIX)
-        set(SLANGC_EXE ${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/tools/flatbuffers/slangc)
+        set(SLANGC_EXE ${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/tools/shader-slang/slangc)
     elseif(WIN32)
-        set(SLANGC_EXE ${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/tools/flatbuffers/slangc.exe)
+        set(SLANGC_EXE ${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/tools/shader-slang/slangc.exe)
     endif()
     add_custom_command(
         OUTPUT ${GEN_HEADER}
         COMMAND ${SLANGC_EXE}
                 ${SLANG_SOURCES}
-                -target c-header
-                -o ${GEN_DIR}
+                -I ${CMAKE_SOURCE_DIR}/shaders/include
+                -target hpp
+                -o ${GEN_HEADER}
         DEPENDS ${SLANG_SOURCES}
-        COMMENT "Generating unified ShaderTypes.h from Slang sources"
+        COMMENT "Generating unified types.h from Slang sources"
         VERBATIM
     )
-    add_custom_target(slangc_header DEPENDS "${GEN_DIR}")
+    add_custom_target(slangc_header DEPENDS ${GEN_HEADER})
     message("Generated slangc header")
 endif()
 # =================================================================================
