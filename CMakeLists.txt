@@ -222,7 +222,7 @@ if(NOT TARGET slangc_header)
     # Print the list of matched files during CMake configuration
     message(STATUS "Matched Slang sources: ${SLANG_SOURCES}")
     set(GEN_DIR   ${CMAKE_SOURCE_DIR}/src/shader/)
-    set(GEN_HEADER ${GEN_DIR}/types.h)
+    set(GEN_HEADER ${GEN_DIR}/shader_structs.hpp)
 
     if(UNIX)
         set(SLANGC_EXE ${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/tools/shader-slang/slangc)
@@ -237,7 +237,7 @@ if(NOT TARGET slangc_header)
                 -target hpp
                 -o ${GEN_HEADER}
         DEPENDS ${SLANG_SOURCES}
-        COMMENT "Generating unified types.h from Slang sources"
+        COMMENT "Generating unified shader_structs.hpp from Slang sources"
         VERBATIM
     )
     add_custom_target(slangc_header DEPENDS ${GEN_HEADER})
