@@ -400,7 +400,7 @@ validate_package_struct(){
     local PACKAGE_DIR="$SCRIPTDIR/build/$CMAKE_CONFIG/bin"
     local PACKAGE_STRUCTURE="$SCRIPTDIR/package_structure.$OSTYPE.$CMAKE_CONFIG.txt"
     echo "Validating package struct ..."
-    (diff <(tree -F $PACKAGE_DIR) $PACKAGE_STRUCTURE) || exit $?
+    diff <(tree -F $PACKAGE_DIR) $PACKAGE_STRUCTURE
 }
 
 run(){

@@ -3,7 +3,7 @@ version 3
 
 # Walkthough
 ## Packaging
-- Support Linux (Ubuntu 24) and Windows 11, only tested on x64
+- Support Linux (Ubuntu 24, 26) and Windows 11, only tested on x64
 - The binary comes as a single executable (check file `package_structure.linux-gnu.Release.txt`)
 - SDL need to load a Vulkan bin at runtime (vulkan-1.dll, libvulkan.so). This binary is default on Linux, but not Windows, so Windows need to install Vulkan to run
 
@@ -28,3 +28,10 @@ version 3
 
 ## Audio
 - Use a custom port of Tonic, to support creating custom synths with simple operators
+
+# Building
+- Run this command in Linux terminal, or Windows Git bash:
+```Bash
+bash ./setup.sh --config=Release -b -r
+# For more info, run `bash ./setup.sh -h`
+```
